@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Expense Calculation - Tribe Tracker</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; }
+    h1 { color: #333; text-align: center; }
+    .content { max-width: 800px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    .expense-details { margin-bottom: 20px; }
+    .participants { margin-top: 20px; }
+    .participant { padding: 10px; border-bottom: 1px solid #ddd; }
+    .participant:last-child { border-bottom: none; }
+    a { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>Expense Calculation</h1>
+    <div class="content">
+      <% 
+        const formatDate = (dateStr) => {
+          const date = new Date(dateStr);
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          const day = String(date.getDate()).padStart(2, '0');
+          const month = months[date.getMonth()];
+          const year = date.getFullYear();
+          return `${day}-${month}-${year}`;
+        };
+      %>
+      <div class="expense-details">
+        <p><strong>Description:</strong> <%= description %></p>
+        <p><strong>Total Amount:</strong> ₹<%= amount %></p>
+        <p><strong>Date:</strong> <%= formatDate(date) %></p>
+      </div>
+      <div class="participants">
+        <h3>Split Among:</h3>
+        <% participants.forEach(participant => { %>
+          <div class="participant">
+            <%= participant.name %>: ₹<%= participant.share %>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+    <a href="/expense-list/<%= tribeId %>">View Expense List</a>
+    <a href="/page3/<%= tribeId %>">Enter Another Expense</a>
+    <a href="/menu" class="back-button">Back to Menu</a>
+  </main>
+  <%- include('footer.ejs') %>
+</body>
+</html>

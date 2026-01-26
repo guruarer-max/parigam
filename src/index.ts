@@ -1,0 +1,1898 @@
+import "reflect-metadata";
+import { DataSource, Repository } from "typeorm";
+import { User } from "./entities/User";
+import { Message } from "./entities/Message";
+import { Tribe } from "./entities/Tribe";
+import { TribeMember } from "./entities/TribeMember";
+import { Expense } from "./entities/Expense";
+import { TribeMedia } from "./entities/TribeMedia";
+import express from 'express';
+import session from 'express-session';
+import path from 'path';
+import multer from 'multer';
+import { uploadFileToS3, deleteFileFromS3, getDecompressedFile } from './services/s3Service';
+import 'dotenv/config';
+import { createServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
+
+function formatDate(dateStr: string): string {
+  const date = new Date(dateStr);
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = date.toLocaleString('en-US', { month: 'short' });
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+}
+
+declare module 'express-session' {
+  interface SessionData {
+    loggedIn: boolean;
+    userName: string;
+    currentTribeId?: number;
+    userId?: number;
+  }
+}
+
+const app = express();
+const port = 3000;
+
+// Setup multer for file uploads (stores in memory before local upload)
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
+  fileFilter: (req: any, file: any, cb: any) => {
+    const allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'video/mp4', 'video/quicktime'];
+    if (allowedMimes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only images and videos are allowed.'));
+    }
+  }
+});
+
+// Handle compressed media files - decompress on the fly
+app.get('/uploads/:filename', async (req, res) => {
+  const filename = req.params.filename;
+  
+  try {
+    // If file is compressed (ends with .gz), decompress and serve
+    if (filename.endsWith('.gz')) {
+      const decompressedBuffer = await getDecompressedFile(filename);
+      
+      // Determine mime type based on original file extension
+      const originalName = filename.replace('.gz', '');
+      const mimeType = getMimeType(originalName);
+      
+      res.setHeader('Content-Type', mimeType);
+      res.setHeader('Content-Length', decompressedBuffer.length);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('Accept-Ranges', 'bytes');
+      
+      // Handle range requests for video streaming
+      const range = req.headers.range;
+      if (range) {
+        const parts = range.replace(/bytes=/, '').split('-');
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : decompressedBuffer.length - 1;
+        
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${start}-${end}/${decompressedBuffer.length}`);
+        res.setHeader('Content-Length', end - start + 1);
+        res.send(decompressedBuffer.slice(start, end + 1));
+      } else {
+        res.send(decompressedBuffer);
+      }
+    } else {
+      // Serve regular files normally
+      res.sendFile(path.join(__dirname, '../uploads', filename));
+    }
+  } catch (error) {
+    console.error('Error serving file:', error);
+    res.status(404).send('File not found');
+  }
+});
+
+// Serve static files from uploads directory (for non-gz files)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+// Serve static files from views directory (for CSS, etc.)
+app.use('/views', express.static(path.join(__dirname, '../src/views')));
+
+// Helper function to determine mime type
+function getMimeType(filename: string): string {
+  const ext = path.extname(filename).toLowerCase();
+  const mimeTypes: { [key: string]: string } = {
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.png': 'image/png',
+    '.gif': 'image/gif',
+    '.webp': 'image/webp',
+    '.mp4': 'video/mp4',
+    '.webm': 'video/webm',
+    '.mov': 'video/quicktime',
+    '.avi': 'video/avi'
+  };
+  return mimeTypes[ext] || 'application/octet-stream';
+}
+
+app.use(express.json());
+
+app.use(express.urlencoded({ extended: true }));
+app.use(session({
+  secret: 'secret',
+  resave: false,
+  saveUninitialized: true
+}));
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, '../src/views'));
+
+// Middleware to pass loggedIn status to all views
+app.use((req, res, next) => {
+  res.locals.loggedIn = req.session.loggedIn || false;
+  res.locals.userName = req.session.userName || null;
+  res.locals.userId = req.session.userId || null;
+  next();
+});
+
+async function initializeDatabase(): Promise<{ userRepo: Repository<User>, messageRepo: Repository<Message>, tribeRepo: Repository<Tribe>, tribeMemberRepo: Repository<TribeMember>, expenseRepo: Repository<Expense>, tribeMediaRepo: Repository<TribeMedia> }> {
+  const AppDataSource = new DataSource({
+    type: "postgres",
+    host: process.env.DB_HOST || "localhost",
+    port: parseInt(process.env.DB_PORT || "5432"),
+    username: process.env.DB_USER || "postgres",
+    password: process.env.DB_PASSWORD || "password",
+    database: process.env.DB_NAME || "tribe_tracker",
+    synchronize: true,
+    logging: false,
+    entities: [User, Message, Tribe, TribeMember, Expense, TribeMedia],
+  });
+
+  await AppDataSource.initialize();
+  console.log("PostgreSQL Database connected");
+
+  const userRepo = AppDataSource.getRepository(User);
+  const messageRepo = AppDataSource.getRepository(Message);
+  const tribeRepo = AppDataSource.getRepository(Tribe);
+  const tribeMemberRepo = AppDataSource.getRepository(TribeMember);
+  const expenseRepo = AppDataSource.getRepository(Expense);
+  const tribeMediaRepo = AppDataSource.getRepository(TribeMedia);
+
+  // Check if users exist, if not, create default
+  let users = await userRepo.find();
+  if (users.length === 0) {
+    const defaultUser = new User();
+    defaultUser.name = "Admin";
+    defaultUser.email = "admin@example.com";
+    defaultUser.password = "password";
+    await userRepo.save(defaultUser);
+    console.log("Default user created: admin@example.com / password");
+  }
+
+  return { userRepo, messageRepo, tribeRepo, tribeMemberRepo, expenseRepo, tribeMediaRepo };
+}
+
+async function main() {
+  const { userRepo, messageRepo, tribeRepo, tribeMemberRepo, expenseRepo, tribeMediaRepo } = await initializeDatabase();
+
+  app.get('/', (req, res) => {
+    if (req.session.loggedIn) {
+      res.redirect('/dashboard');
+    } else {
+      res.render('login', { message: null });
+    }
+  });
+
+  app.post('/login', async (req, res) => {
+    const { email, password } = req.body;
+    const user = await userRepo.findOne({ where: { email } });
+    if (user && user.password === password) {
+      req.session.loggedIn = true;
+      req.session.userName = user.name;
+      req.session.userId = user.id;
+      res.redirect('/menu');
+    } else {
+      res.render('login', { message: 'Invalid credentials' });
+    }
+  });
+
+  app.post('/signup', async (req, res) => {
+    const { name, email, password, confirmPassword } = req.body;
+    
+    // Validate inputs
+    if (!name || !email || !password || !confirmPassword) {
+      return res.render('login', { message: 'Please fill in all fields' });
+    }
+    
+    if (password !== confirmPassword) {
+      return res.render('login', { message: 'Passwords do not match' });
+    }
+    
+    // Check if user already exists
+    const existingUser = await userRepo.findOne({ where: { email } });
+    if (existingUser) {
+      return res.render('login', { message: 'Email already registered. Please login.' });
+    }
+    
+    // Create new user
+    const user = new User();
+    user.name = name;
+    user.email = email;
+    user.password = password;
+    
+    try {
+      await userRepo.save(user);
+      res.render('login', { message: 'Account created successfully! You can now login.' });
+    } catch (error: any) {
+      res.render('login', { message: 'Error creating account. Please try again.' });
+    }
+  });
+
+  app.get('/menu', (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    res.render('menu', { userName: req.session.userName });
+  });
+
+  // Cleanup route - DELETE ALL EXPENSES
+  app.get('/cleanup', async (req, res) => {
+    try {
+      // Delete all expenses using query builder
+      await expenseRepo.createQueryBuilder().delete().from(Expense).execute();
+      
+      res.json({ success: true, message: 'All expenses deleted successfully' });
+    } catch (error) {
+      console.error('Error cleaning up data:', error);
+      res.status(500).json({ error: 'Error cleaning up data' });
+    }
+  });
+
+  app.get('/balance', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    try {
+      // Prevent caching to ensure fresh data is always fetched
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      
+      const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+      if (!currentUser) {
+        return res.redirect('/menu');
+      }
+      
+      // Fetch all users for mapping
+      const allUsers = await userRepo.find();
+      const userMap: { [key: number]: string } = {};
+      allUsers.forEach(user => {
+        userMap[user.id] = user.name;
+      });
+      
+      // Fetch all expenses including settled ones (cash transfers)
+      const allExpenses = await expenseRepo.find({
+        relations: ['tribe', 'payer']
+      });
+      
+      console.log('Total expenses fetched:', allExpenses.length);
+      allExpenses.forEach((exp, idx) => {
+        console.log(`Expense ${idx}:`, { id: exp.id, tribeId: exp.tribeId, tribe: exp.tribe, settledDate: exp.settledDate });
+      });
+      
+      // Separate unsettled and settled expenses
+      const unsettledExpenses = allExpenses.filter(expense => !expense.settledDate);
+      const settledExpenses = allExpenses.filter(expense => expense.settledDate); // All settled expenses (cash transfers)
+      
+      console.log('All expenses count:', allExpenses.length);
+      console.log('Unsettled expenses count:', unsettledExpenses.length);
+      console.log('Settled expenses count:', settledExpenses.length);
+      console.log('Settled expenses:', settledExpenses.map(e => ({ id: e.id, payerId: e.payerId, participants: e.participants, settledDate: e.settledDate, tribeId: e.tribeId })));
+      
+      // Filter unsettled and settled to only those where user is either payer or participant
+      const userExpenses = [...unsettledExpenses, ...settledExpenses].filter(expense => {
+        const isPayer = expense.payerId === currentUser.id;
+        const participants = Array.isArray(expense.participants) 
+          ? expense.participants 
+          : (expense.participants ? JSON.parse(expense.participants as any) : []);
+        const isParticipant = participants.includes(currentUser.id);
+        return isPayer || isParticipant;
+      });
+      
+      const formattedExpenses = userExpenses.map(exp => ({
+        ...exp,
+        participants: Array.isArray(exp.participants) ? exp.participants : (exp.participants ? JSON.parse(exp.participants as any) : [])
+      }));
+      
+      console.log('User expenses count:', userExpenses.length);
+      console.log('Formatted expenses:', formattedExpenses.map(e => ({ id: e.id, description: e.description, payerId: e.payerId, settledDate: e.settledDate })));
+      
+      
+      // Calculate settlement data - who owes user and who user owes
+      const settlementData: { [key: number]: { amount: number; name: string } } = {};
+      
+      formattedExpenses.forEach(expense => {
+        const numParticipants = expense.participants.length;
+        const yourShare = numParticipants > 0 ? parseFloat(expense.amount as any) / numParticipants : parseFloat(expense.amount as any);
+        const isPayer = expense.payerId === currentUser.id;
+        const isParticipant = expense.participants.includes(currentUser.id);
+        const payerName = expense.payer ? expense.payer.name : 'Unknown';
+        
+        if (isPayer && isParticipant) {
+          // User paid but also participated - others owe them their share
+          expense.participants.forEach((participantId: number) => {
+            if (participantId !== currentUser.id) {
+              if (!settlementData[participantId]) {
+                settlementData[participantId] = { amount: 0, name: userMap[participantId] || `User ${participantId}` };
+              }
+              settlementData[participantId].amount += yourShare; // Positive = they owe user
+            }
+          });
+        } else if (isPayer && !isParticipant) {
+          // User paid but didn't participate - all participants owe their share
+          expense.participants.forEach((participantId: number) => {
+            const sharePerPerson = parseFloat(expense.amount as any) / expense.participants.length;
+            if (!settlementData[participantId]) {
+              settlementData[participantId] = { amount: 0, name: userMap[participantId] || `User ${participantId}` };
+            }
+            settlementData[participantId].amount += sharePerPerson; // Positive = they owe user
+          });
+        } else if (!isPayer && isParticipant) {
+          // User didn't pay but participated - user owes payer their share
+          if (!settlementData[expense.payerId]) {
+            settlementData[expense.payerId] = { amount: 0, name: userMap[expense.payerId] || payerName };
+          }
+          settlementData[expense.payerId].amount -= yourShare; // Negative = user owes them
+        }
+      });
+      
+      // Deduct settled cash transfers from settlement data
+      settledExpenses.forEach(expense => {
+        const creditorId = expense.payerId;
+        const debtorId = Array.isArray(expense.participants) 
+          ? expense.participants[0] 
+          : (expense.participants ? JSON.parse(expense.participants as any)[0] : null);
+        const settledAmount = parseFloat(expense.amount as any);
+        
+        if (creditorId && debtorId && settledAmount > 0) {
+          // Adjust settlement data based on who the current user is
+          if (creditorId === currentUser.id && settlementData[debtorId]) {
+            // Current user is receiving payment from debtorId
+            settlementData[debtorId].amount = Math.max(0, settlementData[debtorId].amount - settledAmount);
+          } else if (debtorId === currentUser.id && settlementData[creditorId]) {
+            // Current user is paying to creditorId
+            settlementData[creditorId].amount = Math.max(0, settlementData[creditorId].amount - settledAmount);
+          }
+        }
+      });
+      
+      // Separate into whoOwesMe and whoINeedToPay based on net amounts
+      const whoOwesMe: { [key: number]: { amount: number; name: string } } = {};
+      const whoINeedToPay: { [key: number]: { amount: number; name: string } } = {};
+      
+      Object.entries(settlementData).forEach(([userId, data]) => {
+        const userId_num = parseInt(userId);
+        if (data.amount > 0) {
+          whoOwesMe[userId_num] = { amount: data.amount, name: data.name };
+        } else if (data.amount < 0) {
+          whoINeedToPay[userId_num] = { amount: Math.abs(data.amount), name: data.name };
+        }
+      });
+      
+      res.render('balance', { 
+        expenses: formattedExpenses, 
+        userName: req.session.userName, 
+        userId: currentUser.id, 
+        userMap,
+        whoOwesMe,
+        whoINeedToPay
+      });
+    } catch (error) {
+      console.error('Error fetching expenses:', error);
+      res.redirect('/menu');
+    }
+  });
+
+  app.post('/settle', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ success: false, error: 'Not authenticated' });
+    }
+    try {
+      const { creditorId, debtorId, amount } = req.body;
+      
+      if (!creditorId || !debtorId || !amount) {
+        return res.status(400).json({ success: false, error: 'Missing required fields' });
+      }
+      
+      // Convert IDs to integers
+      const creditorIdNum = parseInt(creditorId);
+      const debtorIdNum = parseInt(debtorId);
+      
+      // Get creditor details for verification
+      const creditor = await userRepo.findOne({ where: { id: creditorIdNum } });
+      if (!creditor) {
+        return res.status(400).json({ success: false, error: 'Creditor not found' });
+      }
+      
+      // Create cash transfer expense entry
+      const cashTransferExpense = expenseRepo.create({
+        amount: parseFloat(amount as any),
+        description: 'Cash entry to settlement',
+        payerId: debtorIdNum,
+        participants: JSON.stringify([creditorIdNum]),
+        tribeId: null, // Cash transfer - not tied to a tribe
+        date: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
+        settledDate: new Date().toISOString()
+      });
+      
+      const savedExpense = await expenseRepo.save(cashTransferExpense);
+      console.log('Settlement expense saved:', { id: savedExpense.id, payerId: savedExpense.payerId, participants: savedExpense.participants, settledDate: savedExpense.settledDate });
+      
+      
+      res.json({ success: true, message: 'Settlement recorded successfully' });
+    } catch (error) {
+      console.error('Error recording settlement:', error);
+      res.status(500).json({ success: false, error: 'Failed to record settlement' });
+    }
+  });
+
+  app.get('/dashboard', (req, res) => {
+    res.redirect('/menu');
+  });
+  app.get('/chat', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const users = await userRepo.find();
+    const currentUser = users.find(u => u.name === req.session.userName);
+    const currentUserId = currentUser?.id;
+    
+    // Get user's tribes
+    const createdTribes = await tribeRepo.find({ 
+      where: { creatorId: currentUserId },
+      relations: ['members']
+    });
+    
+    const memberTribes = await tribeMemberRepo.find({
+      where: { userId: currentUserId },
+      relations: ['tribe', 'tribe.members']
+    });
+    
+    const tribes = [
+      ...createdTribes,
+      ...memberTribes.map(m => m.tribe)
+    ];
+    
+    res.render('chat-with', { users, currentUserId, tribes });
+  });
+
+  app.get('/page1', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const users = await userRepo.find();
+    const currentUserId = users.find(u => u.name === req.session.userName)?.id;
+    const filteredUsers = users.filter(u => u.id !== currentUserId);
+    res.render('Buildyourtribe', { users: filteredUsers, tribe: null });
+  });
+
+  app.get('/page2', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    const tribe = await tribeRepo.findOne({ where: { creatorId: currentUser.id }, relations: ['members', 'members.user'] });
+    res.render('page2', { tribe, members: tribe ? tribe.members : [], currentUserId: currentUser.id, creatorId: tribe ? tribe.creatorId : null });
+  });
+
+  app.get('/tribes', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    
+    // Get tribes where user is creator
+    const createdTribes = await tribeRepo.find({ where: { creatorId: currentUser.id }, relations: ['members', 'members.user'] });
+    
+    // Get tribes where user is a member
+    const memberTribes = await tribeMemberRepo.find({ where: { userId: currentUser.id }, relations: ['tribe', 'tribe.members', 'tribe.members.user'] });
+    
+    // Combine tribes and remove duplicates using Set
+    const tribeIdSet = new Set<number>();
+    const allTribes: any[] = [];
+    
+    createdTribes.forEach(tribe => {
+      if (!tribeIdSet.has(tribe.id)) {
+        tribeIdSet.add(tribe.id);
+        allTribes.push(tribe);
+      }
+    });
+    
+    memberTribes.forEach(tm => {
+      if (!tribeIdSet.has(tm.tribe.id)) {
+        tribeIdSet.add(tm.tribe.id);
+        allTribes.push(tm.tribe);
+      }
+    });
+    
+    res.render('tribes', { tribes: allTribes });
+  });
+
+  app.get('/tribe-expenses/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    const tribe = await tribeRepo.findOne({ where: { id: parseInt(req.params.id) }, relations: ['members', 'members.user', 'creator'] });
+    if (!tribe) {
+      return res.redirect('/tribes');
+    }
+    
+    // Check if user is creator or member
+    const isCreator = tribe.creatorId === currentUser.id;
+    const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+    
+    if (!isCreator && !isMember) {
+      return res.redirect('/tribes');
+    }
+    
+    // Build list of all users (creator + members)
+    const memberIdSet = new Set<number>();
+    const allUsers: any[] = [];
+    
+    if (tribe.creator && tribe.creator.id) {
+      memberIdSet.add(tribe.creator.id);
+      allUsers.push(tribe.creator);
+    }
+    
+    if (tribe.members && tribe.members.length > 0) {
+      tribe.members.forEach(m => {
+        if (m.user && m.user.id && !memberIdSet.has(m.user.id)) {
+          memberIdSet.add(m.user.id);
+          allUsers.push(m.user);
+        }
+      });
+    }
+    
+    res.render('tribe-expenses', { tribe, members: tribe.members, allUsers, currentUserId: currentUser.id });
+  });
+
+  app.get('/tribe-tracking/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    const tribe = await tribeRepo.findOne({ where: { id: parseInt(req.params.id) }, relations: ['members', 'members.user', 'creator'] });
+    if (!tribe || (tribe.creatorId !== currentUser.id && !tribe.members.some(m => m.userId === currentUser.id))) {
+      return res.redirect('/tribes');
+    }
+    // Get all tribe members with location data
+    const memberIds = new Set<number>();
+    const uniqueUsersList: any[] = [];
+    
+    if (tribe.creator && tribe.creator.id) {
+      memberIds.add(tribe.creator.id);
+      uniqueUsersList.push(tribe.creator);
+    }
+    
+    if (tribe.members && tribe.members.length > 0) {
+      tribe.members.forEach(m => {
+        if (m.user && m.user.id && !memberIds.has(m.user.id)) {
+          memberIds.add(m.user.id);
+          uniqueUsersList.push(m.user);
+        }
+      });
+    }
+    
+    // Add default locations if not set (India center as default)
+    const membersWithLocation = uniqueUsersList.map(user => ({
+      ...user,
+      latitude: user.latitude ? parseFloat(user.latitude.toString()) : 20.5937,
+      longitude: user.longitude ? parseFloat(user.longitude.toString()) : 78.9629
+    }));
+    res.render('tribe-tracking', { tribe, members: membersWithLocation, googleMapsApiKey: 'AIzaSyCaqSAhuBSi0CpyVgz9HWCHQ8siLmspSr8' });
+  });
+
+  app.get('/track-your-tribe', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    // Find tribe where user is a member or creator
+    let tribe = null;
+    const tribeMember = await tribeMemberRepo.findOne({ where: { userId: currentUser.id }, relations: ['tribe', 'tribe.members', 'tribe.members.user', 'tribe.creator'] });
+    if (tribeMember) {
+      tribe = tribeMember.tribe;
+    } else {
+      tribe = await tribeRepo.findOne({ where: { creatorId: currentUser.id }, relations: ['members', 'members.user', 'creator'] });
+    }
+    if (!tribe) {
+      return res.redirect('/page1');
+    }
+    // Get all tribe members
+    const memberIdSet = new Set<number>();
+    const allUsersList: any[] = [];
+    
+    if (tribe.creator && tribe.creator.id) {
+      memberIdSet.add(tribe.creator.id);
+      allUsersList.push(tribe.creator);
+    }
+    
+    if (tribe.members && tribe.members.length > 0) {
+      tribe.members.forEach(m => {
+        if (m.user && m.user.id && !memberIdSet.has(m.user.id)) {
+          memberIdSet.add(m.user.id);
+          allUsersList.push(m.user);
+        }
+      });
+    }
+    
+    // Add default locations if not set (India center as default)
+    const membersWithLocation = allUsersList.map(user => ({
+      ...user,
+      latitude: user.latitude ? parseFloat(user.latitude.toString()) : 20.5937,
+      longitude: user.longitude ? parseFloat(user.longitude.toString()) : 78.9629
+    }));
+    res.render('track-your-tribe', { tribe, members: membersWithLocation, googleMapsApiKey: 'AIzaSyCaqSAhuBSi0CpyVgz9HWCHQ8siLmspSr8' });
+  });
+
+  app.get('/set-location', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    res.render('set-location');
+  });
+
+  app.post('/update-location', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.json({ success: false, message: 'Not logged in' });
+    }
+    
+    const { address } = req.body;
+    
+    if (!address) {
+      return res.json({ success: false, message: 'Address is required' });
+    }
+    
+    try {
+      const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+      if (!currentUser) {
+        return res.json({ success: false, message: 'User not found' });
+      }
+      
+      // Use Google Maps Geocoding API to convert address to coordinates
+      const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=AIzaSyCaqSAhuBSi0CpyVgz9HWCHQ8siLmspSr8`;
+      
+      const fetch_response = await fetch(geocodeUrl);
+      const geocodeData = await fetch_response.json();
+      
+      if (geocodeData.results && geocodeData.results.length > 0) {
+        const location = geocodeData.results[0].geometry.location;
+        currentUser.latitude = location.lat;
+        currentUser.longitude = location.lng;
+        await userRepo.save(currentUser);
+        
+        return res.json({ success: true, message: 'Location saved successfully' });
+      } else {
+        return res.json({ success: false, message: 'Address not found. Please try a different address.' });
+      }
+    } catch (error: unknown) {
+      console.error('Error updating location:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      return res.json({ success: false, message: 'Error updating location: ' + errorMessage });
+    }
+  });
+
+  app.get('/chatgpt', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    res.render('chatgpt');
+  });
+
+  app.post('/chatgpt-ask', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.json({ success: false, message: 'Not logged in' });
+    }
+    
+    const { prompt, tone, length, language, fromPlace, toPlace, date, modeOfTravel, numberOfDays } = req.body;
+    
+    if (!prompt || !tone || !length || !language || !fromPlace || !toPlace || !date || !modeOfTravel || !numberOfDays) {
+      return res.json({ success: false, message: 'All fields are required' });
+    }
+    
+    try {
+      // Create a refined prompt based on user inputs
+      const refinedPrompt = `${prompt}\\n\\nFrom: ${fromPlace}\\nTo: ${toPlace}\\nDate: ${date}\\nMode of Travel: ${modeOfTravel}\\n\\nRespond in ${tone} tone with ${length} length response in ${language} language.`;
+      
+      // Use Groq API (Free tier)
+      const apiKey = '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';
+      
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'llama-3.1-8b-instant',
+          messages: [
+            {
+              role: 'system',
+              content: `You are a helpful assistant. From place: ${fromPlace}, To place: ${toPlace}, Date: ${date}, Number of Days: ${numberOfDays}, Mode of Travel: ${modeOfTravel}. Respond in ${tone} tone with ${length} length response in ${language} language.`
+            },
+            {
+              role: 'user',
+              content: prompt
+            }
+          ],
+          temperature: 0.7,
+          max_tokens: length === 'Short' ? 300 : length === 'Medium' ? 600 : 1000
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (data.choices && data.choices[0] && data.choices[0].message) {
+        const aiResponse = data.choices[0].message.content;
+        return res.json({ success: true, response: aiResponse });
+      } else if (data.error) {
+        return res.json({ success: false, message: 'AI Error: ' + (data.error.message || JSON.stringify(data.error)) });
+      } else {
+        return res.json({ success: false, message: 'Unexpected response from AI' });
+      }
+    } catch (error: unknown) {
+      console.error('Error calling Groq API:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      return res.json({ success: false, message: 'Error: ' + errorMessage });
+    }
+  });
+
+  app.get('/edit-tribe/:id?', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    let tribe;
+    let isCreator = false;
+    
+    if (req.params.id) {
+      tribe = await tribeRepo.findOne({ where: { id: parseInt(req.params.id) }, relations: ['members', 'members.user', 'creator'] });
+    } else {
+      tribe = await tribeRepo.findOne({ where: { creatorId: currentUser.id }, relations: ['members', 'members.user', 'creator'] });
+    }
+    
+    if (!tribe) {
+      return res.redirect('/page1');
+    }
+    
+    // Check if current user is the creator
+    if (tribe.creatorId === currentUser.id) {
+      isCreator = true;
+    } else {
+      // Check if current user is a member of the tribe
+      const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+      if (!isMember) {
+        return res.redirect('/page1');
+      }
+    }
+    
+    // Fetch tribe media with uploader information
+    const tribeMedia = await tribeMediaRepo.find({ where: { tribeId: tribe.id }, relations: ['uploader'], order: { uploadedAt: 'DESC' } });
+    
+    // Only fetch available users if user is the creator
+    let availableUsers: User[] = [];
+    if (isCreator) {
+      const allUsers = await userRepo.find();
+      const memberIds = tribe.members.map(m => m.userId);
+      availableUsers = allUsers.filter(u => !memberIds.includes(u.id) && u.id !== currentUser.id);
+    }
+    
+    res.render('edit-tribe', { tribe, members: tribe.members, tribeMedia, availableUsers, isCreator, currentUserId: currentUser.id });
+  });
+
+  app.get('/upload-media/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+
+    const tribe = await tribeRepo.findOne({ where: { id: parseInt(req.params.id) }, relations: ['creator'] });
+    if (!tribe) {
+      return res.redirect('/tribes');
+    }
+
+    // Check if current user is the creator or a member
+    const isMember = await tribeMemberRepo.findOne({ where: { userId: currentUser.id, tribeId: tribe.id } });
+    const isCreator = tribe.creatorId === currentUser.id;
+    
+    if (!isCreator && !isMember) {
+      return res.redirect('/tribes');
+    }
+
+    res.render('upload-media', { tribe });
+  });
+
+  app.get('/tribe-details/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    
+    const tribe = await tribeRepo.findOne({ where: { id: parseInt(req.params.id) }, relations: ['members', 'members.user', 'creator'] });
+    
+    if (!tribe) {
+      return res.redirect('/page1');
+    }
+    
+    // Check if current user is the creator
+    let isCreator = false;
+    if (tribe.creatorId === currentUser.id) {
+      isCreator = true;
+    } else {
+      // Check if current user is a member of the tribe
+      const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+      if (!isMember) {
+        return res.redirect('/page1');
+      }
+    }
+    
+    // Fetch tribe media with uploader information
+    const tribeMedia = await tribeMediaRepo.find({ where: { tribeId: tribe.id }, relations: ['uploader'], order: { uploadedAt: 'DESC' } });
+    
+    // Only fetch available users if user is the creator
+    let availableUsers: User[] = [];
+    if (isCreator) {
+      const allUsers = await userRepo.find();
+      const memberIds = tribe.members.map(m => m.userId);
+      availableUsers = allUsers.filter(u => !memberIds.includes(u.id) && u.id !== currentUser.id);
+    }
+    
+    res.render('edit-tribe', { tribe, members: tribe.members, tribeMedia, availableUsers, isCreator, currentUserId: currentUser.id });
+  });
+
+  app.get('/add-member/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+
+    const tribe = await tribeRepo.findOne({ where: { id: parseInt(req.params.id) }, relations: ['members', 'members.user', 'creator'] });
+    if (!tribe) {
+      return res.redirect('/tribes');
+    }
+
+    // Check if current user is the creator
+    if (tribe.creatorId !== currentUser.id) {
+      return res.redirect(`/edit-tribe/${tribe.id}`);
+    }
+
+    // Get available users (not already members)
+    const allUsers = await userRepo.find();
+    const memberIds = tribe.members.map(m => m.userId);
+    const availableUsers = allUsers.filter(u => !memberIds.includes(u.id) && u.id !== currentUser.id);
+
+    res.render('add-member', { tribe, availableUsers });
+  });
+
+  app.get('/remove-member/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+
+    const tribe = await tribeRepo.findOne({ where: { id: parseInt(req.params.id) }, relations: ['members', 'members.user', 'creator'] });
+    if (!tribe) {
+      return res.redirect('/tribes');
+    }
+
+    // Check if current user is the creator
+    if (tribe.creatorId !== currentUser.id) {
+      return res.redirect(`/edit-tribe/${tribe.id}`);
+    }
+
+    res.render('remove-member', { tribe, members: tribe.members });
+  });
+
+  app.get('/page3/:tribeId?', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    // Find tribe where user is a member or creator
+    let tribe = null;
+    
+    // If tribeId is provided in URL, use that
+    if (req.params.tribeId) {
+      const tribeId = parseInt(req.params.tribeId);
+      tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['members', 'members.user', 'creator'] });
+      
+      // Verify user is creator or member
+      if (tribe) {
+        const isCreator = tribe.creatorId === currentUser.id;
+        const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+        if (!isCreator && !isMember) {
+          tribe = null;
+        } else {
+          // Save tribeId to session for back/forward navigation
+          req.session.currentTribeId = tribeId;
+        }
+      }
+    }
+    
+    // Try session tribeId if not found from URL
+    if (!tribe && req.session.currentTribeId) {
+      tribe = await tribeRepo.findOne({ where: { id: req.session.currentTribeId }, relations: ['members', 'members.user', 'creator'] });
+      
+      // Verify user is still a member or creator
+      if (tribe) {
+        const isCreator = tribe.creatorId === currentUser.id;
+        const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+        if (!isCreator && !isMember) {
+          tribe = null;
+        }
+      }
+    }
+    
+    // Otherwise find the first tribe user is a member of
+    if (!tribe) {
+      const tribeMember = await tribeMemberRepo.findOne({ where: { userId: currentUser.id }, relations: ['tribe', 'tribe.members', 'tribe.members.user', 'tribe.creator'] });
+      if (tribeMember) {
+        tribe = tribeMember.tribe;
+        req.session.currentTribeId = tribe.id;
+      } else {
+        // Check if user created a tribe
+        tribe = await tribeRepo.findOne({ where: { creatorId: currentUser.id }, relations: ['members', 'members.user', 'creator'] });
+        if (tribe) {
+          req.session.currentTribeId = tribe.id;
+        }
+      }
+    }
+    
+    if (!tribe) {
+      return res.redirect('/page1');
+    }
+    // Build list of all users (creator + members), ensuring no duplicates
+    const userIds = new Set<number>();
+    const allUsers: any[] = [];
+    
+    // Add creator first
+    if (tribe.creator && tribe.creator.id) {
+      userIds.add(tribe.creator.id);
+      allUsers.push(tribe.creator);
+    }
+    
+    // Add members that aren't already in the list
+    if (tribe.members && tribe.members.length > 0) {
+      tribe.members.forEach(m => {
+        if (m.user && m.user.id && !userIds.has(m.user.id)) {
+          userIds.add(m.user.id);
+          allUsers.push(m.user);
+        }
+      });
+    }
+    
+    console.log('All users for expense form:', allUsers.map(u => ({ id: u.id, name: u.name })));
+    res.render('expenseentry', { tribe, members: tribe.members, allUsers });
+  });
+
+  app.get('/chat/:userId', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const { userId } = req.params;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    const otherUser = await userRepo.findOne({ where: { id: parseInt(userId) } });
+    if (!currentUser || !otherUser) {
+      return res.redirect('/chat');
+    }
+    const messages = await messageRepo.find({
+      where: [
+        { senderId: currentUser.id, receiverId: otherUser.id },
+        { senderId: otherUser.id, receiverId: currentUser.id }
+      ],
+      relations: ['sender', 'receiver'],
+      order: { createdAt: 'ASC' }
+    });
+    
+    // Get all users except current user for the sidebar
+    const allUsers = await userRepo.find();
+    const usersList = allUsers.filter(u => u.id !== currentUser.id);
+    
+    // Get user's tribes (as creator or member)
+    const createdTribes = await tribeRepo.find({ 
+      where: { creatorId: currentUser.id },
+      relations: ['members']
+    });
+    
+    const memberTribes = await tribeMemberRepo.find({
+      where: { userId: currentUser.id },
+      relations: ['tribe', 'tribe.members']
+    });
+    
+    const tribes = [
+      ...createdTribes,
+      ...memberTribes.map(m => m.tribe)
+    ];
+    
+    console.log('User tribes:', tribes.length, tribes.map(t => ({ id: t.id, name: t.name })));
+    console.log('Rendering chat-with with tribes:', tribes.length);
+    
+    res.render('chat-with', { 
+      otherUser, 
+      messages, 
+      currentUserId: currentUser.id, 
+      users: usersList, 
+      tribes: tribes || [] 
+    });
+  });
+
+  // API endpoint to fetch messages for a specific user
+  app.get('/api/messages/:userId', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    const { userId } = req.params;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    
+    if (!currentUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const messages = await messageRepo.find({
+      where: [
+        { senderId: currentUser.id, receiverId: parseInt(userId) },
+        { senderId: parseInt(userId), receiverId: currentUser.id }
+      ],
+      relations: ['sender', 'receiver'],
+      order: { createdAt: 'ASC' }
+    });
+
+    res.json(messages);
+  });
+
+  // API endpoint to get user's tribes
+  app.get('/api/user/tribes', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    
+    if (!currentUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Get user's tribes (as creator or member)
+    const createdTribes = await tribeRepo.find({ 
+      where: { creatorId: currentUser.id }
+    });
+    
+    const memberTribes = await tribeMemberRepo.find({
+      where: { userId: currentUser.id },
+      relations: ['tribe']
+    });
+    
+    const tribes = [
+      ...createdTribes,
+      ...memberTribes.map(m => m.tribe)
+    ];
+
+    const tribeIds = tribes.map(t => t.id);
+    res.json({ tribeIds });
+  });
+
+  // API endpoint to fetch messages for a tribe
+  app.get('/api/messages/tribe/:tribeId', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    const { tribeId } = req.params;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    
+    if (!currentUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Verify user is a member of this tribe
+    const tribe = await tribeRepo.findOne({ 
+      where: { id: parseInt(tribeId) },
+      relations: ['members', 'members.user']
+    });
+
+    if (!tribe) {
+      return res.status(404).json({ error: 'Tribe not found' });
+    }
+
+    const isMember = tribe.creatorId === currentUser.id || 
+                     tribe.members.some(m => m.userId === currentUser.id);
+
+    if (!isMember) {
+      return res.status(403).json({ error: 'Not a member of this tribe' });
+    }
+
+    const messages = await messageRepo.find({
+      where: { tribeId: parseInt(tribeId) },
+      relations: ['sender'],
+      order: { createdAt: 'ASC' }
+    });
+
+    res.json(messages);
+  });
+
+  // API endpoint to send a message (both 1-on-1 and group)
+  app.post('/api/messages', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    
+    if (!currentUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const { content, receiverId, tribeId } = req.body;
+
+    if (!content || content.trim() === '') {
+      return res.status(400).json({ error: 'Message content is required' });
+    }
+
+    const message = new Message();
+    message.senderId = currentUser.id;
+    message.content = content.trim();
+
+    if (tribeId) {
+      // Group message
+      const tribe = await tribeRepo.findOne({ 
+        where: { id: parseInt(tribeId) },
+        relations: ['members']
+      });
+
+      if (!tribe) {
+        return res.status(404).json({ error: 'Tribe not found' });
+      }
+
+      const isMember = tribe.creatorId === currentUser.id || 
+                       tribe.members.some(m => m.userId === currentUser.id);
+
+      if (!isMember) {
+        return res.status(403).json({ error: 'Not a member of this tribe' });
+      }
+
+      message.tribeId = parseInt(tribeId);
+    } else if (receiverId) {
+      // Private message
+      const receiver = await userRepo.findOne({ where: { id: parseInt(receiverId) } });
+
+      if (!receiver) {
+        return res.status(404).json({ error: 'Receiver not found' });
+      }
+
+      message.receiverId = parseInt(receiverId);
+    } else {
+      return res.status(400).json({ error: 'Either receiverId or tribeId is required' });
+    }
+
+    try {
+      const savedMessage = await messageRepo.save(message);
+      
+      // Fetch the message with relations for the response
+      const fullMessage = await messageRepo.findOne({
+        where: { id: savedMessage.id },
+        relations: ['sender', 'receiver']
+      });
+
+      if (!fullMessage) {
+        return res.status(500).json({ error: 'Failed to retrieve message' });
+      }
+
+      // Emit socket event for real-time delivery
+      if (tribeId) {
+        // Emit to tribe room
+        io.to(`tribe_${tribeId}`).emit('receive_message', {
+          id: fullMessage.id,
+          senderId: fullMessage.senderId,
+          tribeId: fullMessage.tribeId,
+          content: fullMessage.content,
+          createdAt: fullMessage.createdAt,
+          sender: { id: currentUser.id, name: currentUser.name }
+        });
+      } else if (receiverId) {
+        // Emit to both sender and receiver rooms
+        const messageData = {
+          id: fullMessage.id,
+          senderId: fullMessage.senderId,
+          receiverId: fullMessage.receiverId,
+          content: fullMessage.content,
+          createdAt: fullMessage.createdAt,
+          sender: { id: currentUser.id, name: currentUser.name }
+        };
+        io.to(`user_${receiverId}`).emit('receive_message', messageData);
+        io.to(`user_${currentUser.id}`).emit('receive_message', messageData);
+      }
+
+      res.json(fullMessage);
+    } catch (error) {
+      console.error('Error saving message:', error);
+      res.status(500).json({ error: 'Failed to send message' });
+    }
+  });
+
+  // Handle sending a message to another user
+  app.post('/send-message/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+
+    const receiverId = parseInt(req.params.id);
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    const receiver = await userRepo.findOne({ where: { id: receiverId } });
+
+    if (!currentUser || !receiver) {
+      return res.redirect('/chat');
+    }
+
+    const { content } = req.body;
+    if (!content || content.trim() === '') {
+      return res.redirect(`/chat/${receiverId}`);
+    }
+
+    const message = new Message();
+    message.senderId = currentUser.id;
+    message.receiverId = receiver.id;
+    message.content = content.trim();
+
+    try {
+      await messageRepo.save(message);
+    } catch (error) {
+      console.error('Error saving message:', error);
+    }
+
+    res.redirect(`/chat/${receiverId}`);
+  });
+
+  app.post('/set-tribe-name', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const { name } = req.body;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    let tribe = await tribeRepo.findOne({ where: { creatorId: currentUser.id } });
+    if (!tribe) {
+      tribe = new Tribe();
+      tribe.creatorId = currentUser.id;
+    }
+    tribe.name = name;
+    await tribeRepo.save(tribe);
+    res.redirect('/page1');
+  });
+
+  app.post('/create-tribe-with-members', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const { tribeName, members } = req.body;
+    
+    if (!tribeName || tribeName.trim() === '') {
+      return res.redirect('/page1');
+    }
+    
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    
+    try {
+      // Create tribe
+      const tribe = new Tribe();
+      tribe.name = tribeName.trim();
+      tribe.creatorId = currentUser.id;
+      const savedTribe = await tribeRepo.save(tribe);
+      
+      // Add members to tribe
+      if (members) {
+        const memberIds = Array.isArray(members) ? members : [members];
+        for (const memberId of memberIds) {
+          const userId = parseInt(memberId);
+          if (!isNaN(userId)) {
+            const user = await userRepo.findOne({ where: { id: userId } });
+            if (user) {
+              const tribeMember = new TribeMember();
+              tribeMember.tribeId = savedTribe.id;
+              tribeMember.userId = user.id;
+              tribeMember.user = user;
+              await tribeMemberRepo.save(tribeMember);
+            }
+          }
+        }
+      }
+      
+      res.redirect('/tribes');
+    } catch (error) {
+      console.error('Error creating tribe:', error);
+      res.redirect('/page1');
+    }
+  });
+
+  app.post('/update-tribe-name', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const { name } = req.body;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    const tribe = await tribeRepo.findOne({ where: { creatorId: currentUser.id } });
+    if (!tribe) {
+      return res.redirect('/page1');
+    }
+    tribe.name = name;
+    await tribeRepo.save(tribe);
+    res.redirect('/edit-tribe');
+  });
+
+  app.post('/remove-from-tribe/:userId', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const { userId } = req.params;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    const tribe = await tribeRepo.findOne({ where: { creatorId: currentUser.id } });
+    if (!tribe) {
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+    }
+    const memberToRemove = await tribeMemberRepo.findOne({ where: { tribeId: tribe.id, userId: parseInt(userId) } });
+    if (memberToRemove) {
+      await tribeMemberRepo.remove(memberToRemove);
+      return res.status(200).json({ success: true, message: 'Member removed' });
+    }
+    res.status(404).json({ success: false, message: 'Member not found' });
+  });
+
+  app.post('/add-to-tribe', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.json({ success: false, message: 'Not logged in' });
+    }
+    const { userId, tribeId } = req.body;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.json({ success: false, message: 'User not found' });
+    }
+    const tribe = await tribeRepo.findOne({ where: { id: parseInt(tribeId), creatorId: currentUser.id } });
+    if (!tribe) {
+      return res.json({ success: false, message: 'Tribe not found or unauthorized' });
+    }
+    
+    // Check if user is already a member
+    const existingMember = await tribeMemberRepo.findOne({ where: { tribeId: tribe.id, userId: parseInt(userId) } });
+    if (existingMember) {
+      return res.json({ success: false, message: 'User is already a member of this tribe' });
+    }
+    
+    // Add user to tribe
+    const newMember = new TribeMember();
+    newMember.tribeId = tribe.id;
+    newMember.userId = parseInt(userId);
+    await tribeMemberRepo.save(newMember);
+    
+    res.json({ success: true, message: 'Member added successfully' });
+  });
+
+  app.post('/calculate-expense', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const { description, amount, date, splitWith, tribeId, payerId } = req.body;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    console.log('=== CALCULATE EXPENSE ===');
+    console.log('User:', currentUser.name, '(ID:', currentUser.id, ')');
+    console.log('Tribe ID from form:', tribeId);
+    console.log('Description:', description);
+    console.log('Amount:', amount);
+    
+    // Find tribe by id and verify user is a member
+    const tribe = await tribeRepo.findOne({ where: { id: parseInt(tribeId) }, relations: ['members', 'members.user'] });
+    if (!tribe) {
+      console.log('Tribe not found:', tribeId);
+      return res.redirect('/page1');
+    }
+    console.log('Found tribe:', tribe.name, '(ID:', tribe.id, ')');
+    console.log('Tribe creator ID:', tribe.creatorId);
+    console.log('Tribe members:', tribe.members.map(m => ({ id: m.userId, name: m.user?.name })));
+    // Check if user is a member or creator
+    const isMemberOrCreator = tribe.members.some(member => member.userId === currentUser.id) || tribe.creatorId === currentUser.id;
+    if (!isMemberOrCreator) {
+      console.log('User is not member or creator');
+      return res.redirect('/page1');
+    }
+    // Check if payer is a member or creator
+    const payerIdNum = parseInt(payerId);
+    const isPayerMemberOrCreator = tribe.members.some(member => member.userId === payerIdNum) || tribe.creatorId === payerIdNum;
+    if (!isPayerMemberOrCreator) {
+      console.log('Payer is not member or creator');
+      return res.redirect('/page1');
+    }
+    // splitWith is array of userIds - only selected members are included
+    const selectedUserIds = Array.isArray(splitWith) ? splitWith.map(id => parseInt(id)) : [parseInt(splitWith)].filter(id => id);
+    // Only include selected members (payer is NOT automatically included)
+    const allParticipants = selectedUserIds.length > 0 ? selectedUserIds : [];
+    
+    if (allParticipants.length === 0) {
+      console.log('No participants selected');
+      return res.status(400).send('Please select at least one member to split the expense');
+    }
+    
+    const numPeople = allParticipants.length;
+    const share = parseFloat(amount) / numPeople;
+    // Get user names
+    const participants = [];
+    for (const id of allParticipants) {
+      const user = await userRepo.findOne({ where: { id } });
+      if (user) participants.push({ id, name: user.name, share: share.toFixed(2) });
+    }
+    // Save expense
+    const expense = new Expense();
+    expense.description = description;
+    expense.amount = parseFloat(amount);
+    expense.date = date; // Keep as string (YYYY-MM-DD format)
+    expense.tribeId = tribe.id;
+    expense.payerId = payerIdNum;
+    expense.participants = JSON.stringify(allParticipants); // Convert array to JSON string
+    console.log('About to save expense:', {
+      description,
+      amount: expense.amount,
+      date: expense.date,
+      tribeId: expense.tribeId,
+      payerId: expense.payerId,
+      participants: expense.participants
+    });
+    try {
+      const savedExpense = await expenseRepo.save(expense);
+      console.log('Expense saved successfully:', savedExpense);
+      // Save tribeId to session for back/forward navigation
+      req.session.currentTribeId = tribe.id;
+    } catch (error: any) {
+      console.error('Error saving expense:', error.message);
+      return res.status(500).send('Error saving expense: ' + error.message);
+    }
+    res.render('expense-result', { description, amount, date: formatDate(date), participants, tribeId: tribe.id });
+  });
+
+  app.get('/expense-list/:tribeId?', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    // Find tribe where user is a member or creator
+    let tribe = null;
+    
+    // If tribeId is provided in URL, use that
+    if (req.params.tribeId) {
+      const tribeId = parseInt(req.params.tribeId);
+      tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['members'] });
+      
+      // Verify user is creator or member
+      if (tribe) {
+        const isCreator = tribe.creatorId === currentUser.id;
+        const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+        if (!isCreator && !isMember) {
+          tribe = null;
+        } else {
+          // Save tribeId to session for back/forward navigation
+          req.session.currentTribeId = tribeId;
+        }
+      }
+    }
+    
+    // Try session tribeId if not found from URL
+    if (!tribe && req.session.currentTribeId) {
+      tribe = await tribeRepo.findOne({ where: { id: req.session.currentTribeId }, relations: ['members'] });
+      
+      // Verify user is still a member or creator
+      if (tribe) {
+        const isCreator = tribe.creatorId === currentUser.id;
+        const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+        if (!isCreator && !isMember) {
+          tribe = null;
+        }
+      }
+    }
+    
+    // Otherwise find the first tribe user is a member of
+    if (!tribe) {
+      const tribeMember = await tribeMemberRepo.findOne({ where: { userId: currentUser.id }, relations: ['tribe', 'tribe.members'] });
+      if (tribeMember) {
+        tribe = tribeMember.tribe;
+        req.session.currentTribeId = tribe.id;
+      } else {
+        tribe = await tribeRepo.findOne({ where: { creatorId: currentUser.id }, relations: ['members'] });
+        if (tribe) {
+          req.session.currentTribeId = tribe.id;
+        }
+      }
+    }
+    
+    if (!tribe) {
+      return res.redirect('/page1');
+    }
+    console.log('=== EXPENSE LIST ===');
+    console.log('Current User:', currentUser.name, '(ID:', currentUser.id, ')');
+    console.log('Found Tribe ID:', tribe.id);
+    
+    const expenses = await expenseRepo.find({ where: { tribeId: tribe.id }, relations: ['payer'], order: { date: 'DESC' } });
+    console.log('Found expenses for tribe:', expenses.length, 'count');
+    
+    // Parse participants JSON string back to array and convert amount to number
+    expenses.forEach(exp => {
+      exp.date = formatDate(exp.date);
+      exp.amount = parseFloat(exp.amount as any); // Convert to number
+      try {
+        if (typeof exp.participants === 'string') {
+          exp.participants = JSON.parse(exp.participants);
+        } else if (!Array.isArray(exp.participants)) {
+          exp.participants = [];
+        }
+      } catch (e) {
+        console.error('Error parsing participants:', e);
+        exp.participants = [];
+      }
+    });
+    // Get all tribe members including creator
+    const tribeWithMembers = await tribeRepo.findOne({ where: { id: tribe.id }, relations: ['members', 'members.user', 'creator'] });
+    const memberIdSet = new Set<number>();
+    const tribeMemberssList: any[] = [];
+    
+    if (tribeWithMembers?.creator && tribeWithMembers.creator.id) {
+      memberIdSet.add(tribeWithMembers.creator.id);
+      tribeMemberssList.push(tribeWithMembers.creator);
+    }
+    
+    if (tribeWithMembers?.members && tribeWithMembers.members.length > 0) {
+      tribeWithMembers.members.forEach(m => {
+        if (m.user && m.user.id && !memberIdSet.has(m.user.id)) {
+          memberIdSet.add(m.user.id);
+          tribeMemberssList.push(m.user);
+        }
+      });
+    }
+    
+    const tribeMembers = tribeMemberssList;
+    console.log('Expense list - tribe members:', tribeMembers.map(u => ({ id: u.id, name: u.name })));
+    console.log('Expenses with parsed participants:', expenses);
+    res.render('expense-list', { expenses, tribeMembers, tribeId: tribe.id });
+  });
+
+  app.post('/add-to-tribe', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const { userId } = req.body;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    const userToAdd = await userRepo.findOne({ where: { id: parseInt(userId) } });
+    if (!currentUser || !userToAdd) {
+      return res.redirect('/page1');
+    }
+
+    // Find tribe for current user
+    const tribe = await tribeRepo.findOne({ where: { creatorId: currentUser.id } });
+    if (!tribe) {
+      return res.redirect('/page1');
+    }
+
+    // Check if already member
+    const existingMember = await tribeMemberRepo.findOne({ where: { tribeId: tribe.id, userId: userToAdd.id } });
+    if (!existingMember) {
+      const member = new TribeMember();
+      member.tribeId = tribe.id;
+      member.userId = userToAdd.id;
+      await tribeMemberRepo.save(member);
+    }
+
+    res.redirect('/page1');
+  });
+  app.get('/logout', (req, res) => {
+    req.session.destroy(() => {
+      res.redirect('/');
+    });
+  });
+
+  // Upload tribe media route
+  app.post('/tribe/:id/upload-media', upload.single('media'), async (req: any, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ success: false, message: 'Not authenticated' });
+    }
+
+    try {
+      const tribeId = parseInt(req.params.id);
+      const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+      
+      if (!currentUser) {
+        return res.status(401).json({ success: false, message: 'User not found' });
+      }
+
+      // Check if user is the tribe creator or a member
+      const tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['members'] });
+      if (!tribe) {
+        return res.status(404).json({ success: false, message: 'Tribe not found' });
+      }
+      
+      const isCreator = tribe.creatorId === currentUser.id;
+      const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+      
+      if (!isCreator && !isMember) {
+        return res.status(403).json({ success: false, message: 'Not authorized to upload to this tribe' });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ success: false, message: 'No file provided' });
+      }
+
+      // Upload file to local storage
+      const uploadedFile = await uploadFileToS3(req.file.buffer, req.file.originalname, req.file.mimetype);
+
+      // Save to database
+      const tribeMedia = new TribeMedia();
+      tribeMedia.tribeId = tribeId;
+      tribeMedia.uploadedBy = currentUser.id;
+      tribeMedia.fileKey = uploadedFile.key;
+      tribeMedia.fileUrl = uploadedFile.url;
+      tribeMedia.fileType = uploadedFile.fileType;
+      
+      await tribeMediaRepo.save(tribeMedia);
+
+      res.json({ success: true, message: 'File uploaded successfully' });
+    } catch (error: any) {
+      console.error('Upload error:', error);
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
+
+  app.post('/upload-tribe-media/:id', upload.array('media', 10), async (req: any, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ success: false, message: 'Not authenticated' });
+    }
+
+    try {
+      const tribeId = parseInt(req.params.id);
+      const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+      
+      if (!currentUser) {
+        return res.status(401).json({ success: false, message: 'User not found' });
+      }
+
+      // Check if user is the tribe creator or a member
+      const tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['members'] });
+      if (!tribe) {
+        return res.status(404).json({ success: false, message: 'Tribe not found' });
+      }
+      
+      const isCreator = tribe.creatorId === currentUser.id;
+      const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+      
+      if (!isCreator && !isMember) {
+        return res.status(403).json({ success: false, message: 'Not authorized to upload to this tribe' });
+      }
+
+      if (!req.files || req.files.length === 0) {
+        return res.status(400).json({ success: false, message: 'No files provided' });
+      }
+
+      // Upload all files
+      const uploads = [];
+      for (const file of req.files) {
+        const uploadedFile = await uploadFileToS3(file.buffer, file.originalname, file.mimetype);
+        
+        const tribeMedia = new TribeMedia();
+        tribeMedia.tribeId = tribeId;
+        tribeMedia.uploadedBy = currentUser.id;
+        tribeMedia.fileKey = uploadedFile.key;
+        tribeMedia.fileUrl = uploadedFile.url;
+        tribeMedia.fileType = uploadedFile.fileType;
+        
+        await tribeMediaRepo.save(tribeMedia);
+        uploads.push(tribeMedia);
+      }
+
+      res.json({ success: true, message: `${uploads.length} file(s) uploaded successfully`, files: uploads });
+    } catch (error: any) {
+      console.error('Upload error:', error);
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
+
+  // Delete tribe media route
+  app.post('/delete-tribe-media/:id', async (req: any, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+
+    try {
+      const tribeId = parseInt(req.params.id);
+      const mediaKey = req.body.mediaKey;
+      const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+      
+      if (!currentUser) {
+        return res.redirect('/');
+      }
+
+      // Check if user is part of the tribe
+      const tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['members'] });
+      if (!tribe) {
+        return res.status(404).send('Tribe not found');
+      }
+      
+      const isCreator = tribe.creatorId === currentUser.id;
+      const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+      
+      if (!isCreator && !isMember) {
+        return res.status(403).send('Not authorized');
+      }
+
+      // Find media and check if user is the uploader
+      const media = await tribeMediaRepo.findOne({ where: { tribeId, fileKey: mediaKey } });
+      if (!media) {
+        return res.status(404).send('Media not found');
+      }
+      
+      // Only allow deletion if user is the uploader
+      if (media.uploadedBy !== currentUser.id) {
+        return res.status(403).send('You can only delete media you uploaded');
+      }
+
+      // Delete file from storage
+      await deleteFileFromS3(mediaKey);
+      // Delete from database
+      await tribeMediaRepo.remove(media);
+
+      res.redirect(`/edit-tribe/${tribeId}`);
+    } catch (error: any) {
+      console.error('Delete error:', error);
+      res.status(500).send('Error deleting media');
+    }
+  });
+
+  const httpServer = createServer(app);
+  const io = new SocketIOServer(httpServer, {
+    cors: {
+      origin: '*',
+      methods: ['GET', 'POST']
+    }
+  });
+
+  // Socket.io connection handling
+  io.on('connection', (socket) => {
+    // Join user to their own room (using userId)
+    socket.on('join_user_room', (userId: number) => {
+      socket.join(`user_${userId}`);
+    });
+
+    // Join a tribe chat room
+    socket.on('join_tribe', (tribeId: number) => {
+      socket.join(`tribe_${tribeId}`);
+    });
+
+    // Handle sending messages (1-on-1)
+    socket.on('send-message', async (data: { senderId: number; receiverId: number; content: string }) => {
+      try {
+        // Save message to PostgreSQL
+        const message = new Message();
+        message.senderId = data.senderId;
+        message.receiverId = data.receiverId;
+        message.content = data.content;
+        const savedMessage = await messageRepo.save(message);
+
+        // Get sender info
+        const sender = await userRepo.findOne({ where: { id: data.senderId } });
+
+        // Emit to receiver's room
+        io.to(`user_${data.receiverId}`).emit('receive_message', {
+          id: savedMessage.id,
+          senderId: savedMessage.senderId,
+          receiverId: savedMessage.receiverId,
+          content: savedMessage.content,
+          createdAt: savedMessage.createdAt,
+          sender: { id: data.senderId, name: sender?.name || 'Unknown' }
+        });
+
+        // Emit back to sender for confirmation
+        io.to(`user_${data.senderId}`).emit('receive_message', {
+          id: savedMessage.id,
+          senderId: savedMessage.senderId,
+          receiverId: savedMessage.receiverId,
+          content: savedMessage.content,
+          createdAt: savedMessage.createdAt,
+          senderName: sender?.name || 'Unknown'
+        });
+      } catch (error) {
+        console.error('Error saving message:', error);
+        socket.emit('message-error', { error: 'Failed to send message' });
+      }
+    });
+
+    // Handle sending group messages
+    socket.on('send-group-message', async (data: { senderId: number; tribeId: number; content: string }) => {
+      try {
+        // Save message to PostgreSQL
+        const message = new Message();
+        message.senderId = data.senderId;
+        message.tribeId = data.tribeId;
+        message.content = data.content;
+        const savedMessage = await messageRepo.save(message);
+
+        // Get sender info
+        const sender = await userRepo.findOne({ where: { id: data.senderId } });
+
+        // Emit to all members in the tribe room
+        io.to(`tribe_${data.tribeId}`).emit('receive_message', {
+          id: savedMessage.id,
+          senderId: savedMessage.senderId,
+          tribeId: savedMessage.tribeId,
+          content: savedMessage.content,
+          createdAt: savedMessage.createdAt,
+          sender: { id: data.senderId, name: sender?.name || 'Unknown' }
+        });
+      } catch (error) {
+        console.error('Error saving group message:', error);
+        socket.emit('message-error', { error: 'Failed to send group message' });
+      }
+    });
+
+    socket.on('disconnect', () => {
+      console.log('User disconnected:', socket.id);
+    });
+  });
+
+  httpServer.listen(port, () => {
+    console.log(`Server running at http://localhost:${port}`);
+  });
+}
+
+main().catch(console.error);

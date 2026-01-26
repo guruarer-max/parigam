@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chat - Tribe Tracker</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    main { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+    
+    h1 { color: #333; text-align: center; margin-bottom: 10px; }
+    .subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+    
+    .users-container { background: white; border-radius: 12px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); overflow: hidden; }
+    .users-header { background: #667eea; color: white; padding: 20px; font-size: 1.2em; font-weight: 600; text-align: center; }
+    
+    .users-list { list-style: none; padding: 0; margin: 0; }
+    .user-item { padding: 15px 20px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #333; }
+    .user-item:hover { background: #f8f9fa; }
+    
+    .section-header { padding: 12px 20px; font-size: 0.8em; color: #999; font-weight: 600; background: #f8f9fa; border-bottom: 1px solid #e9ecef; }
+    .tribe-avatar { background: linear-gradient(135deg, #f093fb, #f5576c) !important; }
+    
+    .user-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.3em; flex-shrink: 0; }
+    
+    .user-info { flex: 1; }
+    .user-name { font-weight: 600; font-size: 1.05em; color: #333; margin-bottom: 4px; }
+    .user-email { font-size: 0.85em; color: #666; }
+    
+    .arrow { color: #ccc; font-size: 1.2em; }
+    
+    .back-link { text-align: center; padding: 20px; }
+    .back-link a { color: #667eea; text-decoration: none; font-weight: 500; padding: 8px 20px; border-radius: 20px; transition: all 0.3s; }
+    .back-link a:hover { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>💬 Messages</h1>
+    <p class="subtitle">Select a user or group to start chatting</p>
+    
+    <div class="users-container">
+      <div class="users-header">Messages</div>
+      
+      <!-- Direct Messages Section -->
+      <div class="section-header">DIRECT MESSAGES</div>
+      <ul class="users-list">
+        <% users.forEach(user => { %>
+          <% if (user.id !== currentUserId) { %>
+            <a href="/chat/<%= user.id %>" class="user-item">
+              <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+              <div class="user-info">
+                <div class="user-name"><%= user.name %></div>
+                <div class="user-email"><%= user.email %></div>
+              </div>
+              <div class="arrow">›</div>
+            </a>
+          <% } %>
+        <% }) %>
+      </ul>
+      
+      <!-- Group Chats Section -->
+      <div class="section-header">GROUP CHATS (<%= tribes ? tribes.length : 0 %>)</div>
+      <% if (tribes && tribes.length > 0) { %>
+        <ul class="users-list">
+          <% tribes.forEach(tribe => { %>
+            <% const firstUser = users.find(u => u.id !== currentUserId); %>
+            <a href="/chat/<%= firstUser ? firstUser.id : users[0].id %>?openTribe=<%= tribe.id %>" class="user-item">
+              <div class="user-avatar tribe-avatar">👥</div>
+              <div class="user-info">
+                <div class="user-name"><%= tribe.name %></div>
+                <div class="user-email"><%= tribe.members ? tribe.members.length + 1 : 1 %> members</div>
+              </div>
+              <div class="arrow">›</div>
+            </a>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <div style="padding: 30px 20px; text-align: center; color: #999;">
+          <p>No group chats yet</p>
+          <p style="font-size: 0.9em; margin-top: 10px;">Create a tribe to start group chatting</p>
+        </div>
+      <% } %>
+    </div>
+    
+    <div class="back-link">
+      <a href="/menu">← Back to Menu</a>
+    </div>
+  </main>
+  <%- include('footer.ejs') %>
+  
+  <script>
+    // Clear chat notifications when viewing chat list
+    if (typeof window.clearChatNotifications === 'function') {
+      window.clearChatNotifications();
+    }
+  </script>
+</body>
+</html>

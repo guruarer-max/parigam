@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Menu - Tribe Tracker</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    h1 { color: #333; text-align: center; }
+    ul { list-style: none; padding: 0; max-width: 300px; margin: 20px auto; background: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    li { margin: 10px; }
+    a { display: block; padding: 10px; background: #2196F3; color: white; text-decoration: none; border-radius: 4px; text-align: center; }
+    a:hover { background: #1976D2; }
+    main { flex: 1; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+  <h1>Welcome, <%= userName %></h1>
+  <p style="text-align: center;">Choose an option:</p>
+  <ul>
+    <li><a href="/tribes">Tribe</a></li>
+    <li><a href="/chatgpt">AI Assistant</a></li>
+    <li><a href="/balance">Balance</a></li>
+  </ul>
+  </main>
+  <%- include('footer.ejs') %>
+</body>
+</html>

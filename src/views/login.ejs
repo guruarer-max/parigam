@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login - Tribe Tracker</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    h1 { color: #333; text-align: center; }
+    h2 { color: #555; font-size: 18px; margin-top: 30px; text-align: center; border-top: 2px solid #ddd; padding-top: 20px; }
+    .container { max-width: 500px; margin: 20px auto; }
+    .form-wrapper { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    label { display: block; margin-bottom: 10px; font-weight: bold; }
+    input { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    button { background: #4CAF50; color: white; padding: 10px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; }
+    button:hover { background: #45a049; }
+    p { text-align: center; color: red; }
+    .toggle-link { text-align: center; margin-top: 15px; }
+    .toggle-link a { color: #2196F3; text-decoration: none; cursor: pointer; }
+    .toggle-link a:hover { text-decoration: underline; }
+    main { flex: 1; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <div class="container">
+      <!-- Login Form -->
+      <div id="loginForm" class="form-wrapper">
+        <h1>Login</h1>
+        <form action="/login" method="POST">
+          <label>Email: <input type="email" name="email" required></label>
+          <label>Password: <input type="password" name="password" required></label>
+          <button type="submit">Login</button>
+        </form>
+        <% if (message && message.includes('Invalid')) { %>
+          <p><%= message %></p>
+        <% } %>
+        <div class="toggle-link">
+          Don't have an account? <a onclick="toggleForms()">Sign Up</a>
+        </div>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signupForm" class="form-wrapper hidden">
+        <h1>Sign Up</h1>
+        <form action="/signup" method="POST">
+          <label>Full Name: <input type="text" name="name" required></label>
+          <label>Email: <input type="email" name="email" required></label>
+          <label>Password: <input type="password" name="password" required></label>
+          <label>Confirm Password: <input type="password" name="confirmPassword" required></label>
+          <button type="submit">Create Account</button>
+        </form>
+        <% if (message && !message.includes('Invalid')) { %>
+          <p style="color: green;"><%= message %></p>
+        <% } %>
+        <div class="toggle-link">
+          Already have an account? <a onclick="toggleForms()">Login</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function toggleForms() {
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+      
+      loginForm.classList.toggle('hidden');
+      signupForm.classList.toggle('hidden');
+    }
+
+    // Check if signup query param is set to show signup form
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('signup') === 'true') {
+      toggleForms();
+    }
+  </script>
+</body>
+</html>

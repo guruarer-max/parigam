@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Remove Member - Tribe Tracker</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; }
+    h1 { color: #333; text-align: center; margin-top: 20px; }
+    .content { max-width: 600px; margin: 20px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    .member-list { margin-top: 20px; }
+    .member-item { padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .member-item:hover { background-color: #fff5f5; }
+    .member-name { font-weight: bold; color: #333; }
+    .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; }
+    .btn-remove { background-color: #f44336; color: white; }
+    .btn-remove:hover { background-color: #d32f2f; }
+    .message { padding: 15px; margin: 15px 0; border-radius: 4px; }
+    .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    a.back-link { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
+    a.back-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>Remove Member from <%= tribe.name %></h1>
+    <div class="content">
+      <div id="message" class="message" style="display: none;"></div>
+
+      <% if(members && members.length > 0) { %>
+        <p style="color: #666; margin-bottom: 20px;">Select a member to remove from this tribe:</p>
+        <div class="member-list">
+          <% members.forEach(member => { %>
+            <div class="member-item">
+              <span class="member-name"><%= member.user.name %></span>
+              <button type="button" class="btn btn-remove remove-member-btn" data-user-id="<%= member.userId %>" data-user-name="<%= member.user.name %>">Remove</button>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="message" style="display: block; text-align: center; color: #666;">
+          <p>No members to remove from this tribe.</p>
+        </div>
+      <% } %>
+    </div>
+    <a href="/edit-tribe/<%= tribe.id %>" class="back-link">Back to Tribe</a>
+  </main>
+  <%- include('footer.ejs') %>
+
+  <script>
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.textContent = text;
+      messageDiv.className = 'message ' + type;
+      messageDiv.style.display = 'block';
+    }
+
+    document.querySelectorAll('.remove-member-btn').forEach(btn => {
+      btn.addEventListener('click', async function() {
+        const userId = this.getAttribute('data-user-id');
+        const userName = this.getAttribute('data-user-name');
+        
+        if (!confirm('Are you sure you want to remove ' + userName + ' from the tribe?')) {
+          return;
+        }
+        
+        try {
+          const response = await fetch('/remove-from-tribe/' + userId, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+          
+          if (response.ok) {
+            showMessage('✓ ' + userName + ' removed from tribe!', 'success');
+            this.disabled = true;
+            this.textContent = 'Removed';
+            setTimeout(() => {
+              window.location.href = '/edit-tribe/<%= tribe.id %>';
+            }, 1500);
+          } else {
+            showMessage('Error: Failed to remove member', 'error');
+          }
+        } catch (error) {
+          showMessage('Error: ' + error.message, 'error');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

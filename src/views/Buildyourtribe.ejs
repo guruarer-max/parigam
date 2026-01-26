@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Build Your Tribe - Tribe Tracker</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; }
+    h1 { color: #333; text-align: center; }
+    .content { max-width: 800px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    form { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 10px; }
+    input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 10px; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+    li:last-child { border-bottom: none; }
+    button { background: #4CAF50; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #45a049; }
+    a { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>Build Your Tribe</h1>
+    <div class="content">
+    <% if (!tribe) { %>
+      <h2>Create Your Tribe</h2>
+      <form action="/create-tribe-with-members" method="POST">
+        <div style="margin-bottom: 20px;">
+          <label for="tribeName" style="display: block; margin-bottom: 5px; font-weight: bold;">Tribe Name: *</label>
+          <input type="text" id="tribeName" name="tribeName" placeholder="Enter tribe name" required style="margin-bottom: 10px;">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label style="display: block; margin-bottom: 10px; font-weight: bold;">Select Members to Add:</label>
+          <div style="border: 1px solid #ccc; border-radius: 4px; padding: 10px; max-height: 300px; overflow-y: auto;">
+            <% users.forEach(user => { %>
+              <div style="padding: 8px; border-bottom: 1px solid #eee;">
+                <input type="checkbox" id="user_<%= user.id %>" name="members" value="<%= user.id %>">
+                <label for="user_<%= user.id %>" style="display: inline; margin: 0; cursor: pointer;">
+                  <%= user.name %> - <%= user.email %>
+                </label>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <button type="submit">Create Tribe</button>
+      </form>
+    <% } else { %>
+      <h2>Your Tribe: <%= tribe.name %></h2>
+      <h3>Add Members</h3>
+      <form action="/add-to-tribe" method="POST">
+        <label>Select User to Add:
+          <select name="userId" required>
+            <option value="">-- Choose a user --</option>
+            <% users.forEach(user => { %>
+              <% if (!tribe.members.some(m => m.userId === user.id)) { %>
+                <option value="<%= user.id %>"><%= user.name %> - <%= user.email %></option>
+              <% } %>
+            <% }); %>
+          </select>
+        </label>
+        <button type="submit">Add to Tribe</button>
+      </form>
+    <% } %>
+    </div>
+    <a href="/menu" class="back-button">Back to Menu</a>
+  </main>
+  <%- include('footer.ejs') %>
+</body>
+</html>

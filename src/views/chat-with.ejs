@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Messages</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+    main { max-width: 900px; margin: 20px auto; padding: 0 20px; }
+    
+    /* Main Container */
+    .chat-container { background: white; border-radius: 12px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); overflow: hidden; height: calc(100vh - 120px); max-height: 800px; display: flex; flex-direction: column; }
+    
+    /* List View */
+    .list-view { display: flex; flex-direction: column; height: 100%; }
+    .list-view.hidden { display: none; }
+    
+    /* Chat View */
+    .chat-view { display: none; flex-direction: column; height: 100%; }
+    .chat-view.active { display: flex; }
+    
+    /* Header */
+    .chat-header { background: #667eea; color: white; padding: 20px; font-size: 1.2em; font-weight: 600; display: flex; align-items: center; gap: 15px; }
+    .back-btn { background: none; border: none; color: white; font-size: 1.5em; cursor: pointer; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; transition: opacity 0.2s; }
+    .back-btn:hover { opacity: 0.8; }
+    
+    /* Users List */
+    .users-list { flex: 1; overflow-y: auto; }
+    .section-header { padding: 10px 20px; font-size: 0.8em; color: #999; font-weight: 600; background: #f8f9fa; }
+    .user-item { padding: 15px 20px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 12px; }
+    .user-item:hover { background: #f8f9fa; }
+    .user-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.3em; flex-shrink: 0; }
+    .tribe-avatar { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .user-info { flex: 1; min-width: 0; }
+    .user-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .user-name { font-weight: 600; font-size: 1.05em; color: #333; }
+    .message-time { font-size: 0.75em; color: #999; white-space: nowrap; }
+    .last-message { font-size: 0.85em; color: #999; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .unread-badge { background: #667eea; color: white; font-size: 0.75em; font-weight: 600; padding: 2px 8px; border-radius: 10px; min-width: 20px; text-align: center; flex-shrink: 0; }
+    .user-item.has-unread { background: #f0f4ff; }
+    .user-item.has-unread .user-name { color: #667eea; font-weight: 700; }
+    
+    /* Red Dot Notification */
+    .red-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: #ff3b30; border: 2px solid white; border-radius: 50%; display: none; animation: pulse 2s infinite; }
+    .user-avatar { position: relative; }
+    .user-item.has-unread .red-dot { display: block; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } }
+    
+    /* Messages */
+    .messages { flex: 1; padding: 20px; overflow-y: auto; background: #f8f9fa; }
+    .messages::-webkit-scrollbar { width: 5px; }
+    .messages::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+    
+    .message { display: flex; margin-bottom: 12px; animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .message.received { justify-content: flex-start; }
+    .message.sent { justify-content: flex-end; }
+    
+    .bubble { max-width: 75%; padding: 10px 14px; border-radius: 16px; position: relative; word-wrap: break-word; }
+    .message.received .bubble { background: #e9ecef; color: #333; border-bottom-left-radius: 4px; }
+    .message.sent .bubble { background: #667eea; color: white; border-bottom-right-radius: 4px; }
+    
+    .bubble .sender-name { font-size: 0.75em; font-weight: 600; margin-bottom: 3px; opacity: 0.8; }
+    .bubble .text { font-size: 0.9em; line-height: 1.4; }
+    .bubble .time { font-size: 0.65em; margin-top: 4px; opacity: 0.7; text-align: right; }
+    
+    /* Input Area */
+    .input-area { padding: 15px; background: white; border-top: 1px solid #e9ecef; display: flex; gap: 10px; }
+    .input-area textarea { flex: 1; border: 2px solid #e9ecef; border-radius: 20px; padding: 10px 15px; font-size: 0.9em; font-family: inherit; resize: none; outline: none; transition: border 0.3s; max-height: 100px; }
+    .input-area textarea:focus { border-color: #667eea; }
+    .input-area button { background: #667eea; color: white; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; font-size: 1.2em; transition: all 0.3s; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .input-area button:hover { background: #764ba2; transform: scale(1.05); }
+    .input-area button:active { transform: scale(0.95); }
+    
+    .back-link { text-align: center; margin-top: 20px; }
+    .back-link a { color: #667eea; text-decoration: none; font-weight: 500; }
+    .back-link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <div class="chat-container">
+      <!-- List View -->
+      <div class="list-view" id="listView">
+        <div class="chat-header">
+          Messages
+        </div>
+        <div class="users-list">
+          <!-- All Chats (Unified List) -->
+          <div id="allChatsList">
+            <% users.forEach(user => { %>
+              <div class="user-item" data-chat-id="user-<%= user.id %>" data-type="user" data-id="<%= user.id %>" onclick="openChat(<%= user.id %>, '<%= user.name.replace(/'/g, "\\'") %>', 'user')">
+                <div class="user-avatar">
+                  <%= user.name.charAt(0).toUpperCase() %>
+                  <span class="red-dot"></span>
+                </div>
+                <div class="user-info">
+                  <div class="user-header">
+                    <div class="user-name"><%= user.name %></div>
+                    <div class="message-time" data-time="user-<%= user.id %>"></div>
+                  </div>
+                  <div class="last-message" data-last-msg="user-<%= user.id %>"></div>
+                </div>
+                <div class="unread-badge" data-unread="user-<%= user.id %>" style="display: none;">0</div>
+              </div>
+            <% }); %>
+            <% if (tribes && tribes.length > 0) { %>
+              <% tribes.forEach(function(tribe) { %>
+                <div class="user-item" data-chat-id="tribe-<%= tribe.id %>" data-type="tribe" data-id="<%= tribe.id %>" onclick="openChat(<%= tribe.id %>, '<%= tribe.name.replace(/'/g, "\\'") %>', 'tribe')">
+                  <div class="user-avatar tribe-avatar">
+                    <%= tribe.name.charAt(0).toUpperCase() %>
+                    <span class="red-dot"></span>
+                  </div>
+                  <div class="user-info">
+                    <div class="user-header">
+                      <div class="user-name"><%= tribe.name %></div>
+                      <div class="message-time" data-time="tribe-<%= tribe.id %>"></div>
+                    </div>
+                    <div class="last-message" data-last-msg="tribe-<%= tribe.id %>"></div>
+                  </div>
+                  <div class="unread-badge" data-unread="tribe-<%= tribe.id %>" style="display: none;">0</div>
+                </div>
+              <% }); %>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat View -->
+      <div class="chat-view" id="chatView">
+        <div class="chat-header">
+          <button class="back-btn" onclick="backToList()">←</button>
+          <div id="chatTitle">Chat</div>
+        </div>
+        <div class="messages" id="messages"></div>
+        <div class="input-area">
+          <textarea id="messageInput" placeholder="Type a message..." rows="1"></textarea>
+          <button onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+    <div class="back-link">
+      <a href="/menu">← Back to Menu</a>
+    </div>
+  </main>
+  <%- include('footer.ejs') %>
+  
+  <script>
+    const currentUserId = <%= currentUserId %>;
+    
+    // Use existing socket from header
+    const socket = window.socket || io();
+    if (!window.socket) window.socket = socket;
+    
+    let currentChatId = null;
+    let currentChatType = null; // 'user' or 'tribe'
+    let loadedMessages = new Map();
+    let unreadCounts = {}; // Track unread messages per chat
+    let lastMessages = {}; // Track last message per chat
+    
+    // Restore unread counts from localStorage (but don't update DOM yet - will do after initializeChatOrder)
+    try {
+      const storedCounts = localStorage.getItem('chatUnreadCounts');
+      if (storedCounts) {
+        const parsedCounts = JSON.parse(storedCounts);
+        unreadCounts = parsedCounts;
+      }
+    } catch (e) {
+      // Ignore errors
+    }
+    
+    // Get all tribe IDs from the page
+    const tribeElements = document.querySelectorAll('[data-type="tribe"]');
+    const tribeIds = Array.from(tribeElements).map(el => parseInt(el.getAttribute('data-id')));
+    
+    if (socket.connected) {
+      socket.emit('join_user_room', currentUserId);
+      // Join all tribe rooms
+      tribeIds.forEach(tribeId => {
+        socket.emit('join_tribe', tribeId);
+      });
+    } else {
+      socket.on('connect', () => {
+        socket.emit('join_user_room', currentUserId);
+        // Join all tribe rooms
+        tribeIds.forEach(tribeId => {
+          socket.emit('join_tribe', tribeId);
+        });
+      });
+    }
+    
+    // Rejoin rooms on reconnection
+    socket.on('reconnect', () => {
+      socket.emit('join_user_room', currentUserId);
+      tribeIds.forEach(tribeId => {
+        socket.emit('join_tribe', tribeId);
+      });
+    });
+    
+    // Process pending chat updates from localStorage (messages received while on other pages)
+    try {
+      const pendingUpdates = JSON.parse(localStorage.getItem('pendingChatUpdates') || '[]');
+      if (pendingUpdates.length > 0) {
+        pendingUpdates.forEach(chatId => {
+          // Use setTimeout to ensure DOM is ready
+          setTimeout(() => {
+            moveToTop(chatId);
+          }, 100);
+        });
+        // Clear pending updates
+        localStorage.removeItem('pendingChatUpdates');
+      }
+    } catch (e) {
+      // Ignore errors
+    }
+    
+
+    
+    // Request notification permission
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+    
+    // Initialize and sort chat lists by most recent messages
+    async function initializeChatOrder() {
+      try {
+        // Fetch all messages to determine last message timestamps
+        const allChats = document.querySelectorAll('#allChatsList .user-item');
+        
+        // Get last message for each chat
+        const promises = [];
+        
+        allChats.forEach(chat => {
+          const chatType = chat.getAttribute('data-type');
+          const chatId = chat.getAttribute('data-id');
+          const apiUrl = chatType === 'tribe' ? `/api/messages/tribe/${chatId}` : `/api/messages/${chatId}`;
+          
+          promises.push(
+            fetch(apiUrl)
+              .then(r => r.json())
+              .then(messages => ({
+                chatId: `${chatType}-${chatId}`,
+                timestamp: messages.length > 0 ? new Date(messages[messages.length - 1].createdAt) : new Date(0),
+                lastMessage: messages.length > 0 ? messages[messages.length - 1].content : ''
+              }))
+              .catch(() => ({ chatId: `${chatType}-${chatId}`, timestamp: new Date(0), lastMessage: '' }))
+          );
+        });
+        
+        const results = await Promise.all(promises);
+        
+        // Update lastMessages and sort
+        results.forEach(result => {
+          if (result.lastMessage) {
+            lastMessages[result.chatId] = { content: result.lastMessage, timestamp: result.timestamp };
+            // Update UI
+            const lastMsgEl = document.querySelector(`[data-last-msg="${result.chatId}"]`);
+            if (lastMsgEl) {
+              const preview = result.lastMessage.length > 30 ? result.lastMessage.substring(0, 30) + '...' : result.lastMessage;
+              lastMsgEl.textContent = preview;
+            }
+            const timeEl = document.querySelector(`[data-time="${result.chatId}"]`);
+            if (timeEl && result.timestamp.getTime() > 0) {
+              timeEl.textContent = formatTime(result.timestamp);
+            }
+          }
+        });
+        
+        // Sort the unified list
+        sortChatList('allChatsList');
+        
+        console.log('✅ Chat list sorted by most recent messages');
+      } catch (e) {
+        console.log('Error initializing chat order:', e);
+      }
+    }
+    
+    function sortChatList(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      
+      const items = Array.from(container.querySelectorAll('.user-item'));
+      items.sort((a, b) => {
+        const chatIdA = a.getAttribute('data-chat-id');
+        const chatIdB = b.getAttribute('data-chat-id');
+        const timeA = lastMessages[chatIdA]?.timestamp || new Date(0);
+        const timeB = lastMessages[chatIdB]?.timestamp || new Date(0);
+        return timeB - timeA; // Most recent first
+      });
+      
+      items.forEach(item => container.appendChild(item));
+    }
+    
+    // Initialize chat order after a short delay to ensure DOM is ready
+    setTimeout(async () => {
+      await initializeChatOrder();
+      
+      // After DOM is fully ready, restore unread indicators from localStorage
+      try {
+        console.log('🔴 Restoring unread indicators after DOM ready...');
+        Object.keys(unreadCounts).forEach(chatId => {
+          const count = unreadCounts[chatId];
+          if (count > 0) {
+            const itemEl = document.querySelector(`[data-chat-id="${chatId}"]`);
+            const badgeEl = document.querySelector(`[data-unread="${chatId}"]`);
+            if (itemEl) {
+              itemEl.classList.add('has-unread');
+            }
+            if (badgeEl) {
+              badgeEl.textContent = count;
+              badgeEl.style.display = 'block';
+            }
+          }
+        });
+      } catch (e) {
+        // Ignore errors
+      }
+    }, 500);
+    
+    // Listen for incoming messages
+    socket.on('receive_message', (message) => {
+      const chatId = message.tribeId ? `tribe-${message.tribeId}` : `user-${message.senderId === currentUserId ? message.receiverId : message.senderId}`;
+      const type = message.tribeId ? 'tribe' : 'user';
+      const id = message.tribeId || (message.senderId === currentUserId ? message.receiverId : message.senderId);
+      
+      // Update last message
+      updateLastMessage(chatId, message.content, message);
+      
+      // Check if it's for current open chat
+      if (currentChatType === type && currentChatId === id) {
+        addMessageToUI(message);
+      } else {
+        incrementUnread(chatId);
+        showNotification(message);
+      }
+      
+      // Move chat to top of list
+      moveToTop(chatId);
+    });
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    function formatTime(date) {
+      const now = new Date();
+      const diff = now - date;
+      const seconds = Math.floor(diff / 1000);
+      const minutes = Math.floor(seconds / 60);
+      const hours = Math.floor(minutes / 60);
+      const days = Math.floor(hours / 24);
+      
+      if (seconds < 60) return 'Just now';
+      if (minutes < 60) return `${minutes}m`;
+      if (hours < 24) return `${hours}h`;
+      if (days < 7) return `${days}d`;
+      return date.toLocaleDateString();
+    }
+    
+    function updateLastMessage(chatId, content, message) {
+      const timestamp = new Date(message.createdAt || Date.now());
+      lastMessages[chatId] = { content, timestamp };
+      
+      // Update message preview
+      const lastMsgEl = document.querySelector(`[data-last-msg="${chatId}"]`);
+      if (lastMsgEl) {
+        const preview = content.length > 30 ? content.substring(0, 30) + '...' : content;
+        lastMsgEl.textContent = preview;
+      }
+      
+      // Update timestamp
+      const timeEl = document.querySelector(`[data-time="${chatId}"]`);
+      if (timeEl) {
+        timeEl.textContent = formatTime(timestamp);
+      }
+    }
+    
+    function formatTime(date) {
+      const now = new Date();
+      const diff = now - date;
+      const seconds = Math.floor(diff / 1000);
+      const minutes = Math.floor(seconds / 60);
+      const hours = Math.floor(minutes / 60);
+      const days = Math.floor(hours / 24);
+      
+      if (seconds < 60) return 'Just now';
+      if (minutes < 60) return `${minutes}m`;
+      if (hours < 24) return `${hours}h`;
+      if (days < 7) return `${days}d`;
+      return date.toLocaleDateString();
+    }
+    
+    function incrementUnread(chatId) {
+      unreadCounts[chatId] = (unreadCounts[chatId] || 0) + 1;
+      
+      // Save to localStorage
+      localStorage.setItem('chatUnreadCounts', JSON.stringify(unreadCounts));
+      
+      const badgeEl = document.querySelector(`[data-unread="${chatId}"]`);
+      const itemEl = document.querySelector(`[data-chat-id="${chatId}"]`);
+      if (badgeEl) {
+        badgeEl.textContent = unreadCounts[chatId]; // Show exact count
+        badgeEl.style.display = 'block';
+      }
+      if (itemEl) {
+        itemEl.classList.add('has-unread');
+      }
+    }
+    
+    function clearUnread(chatId) {
+      const previousCount = unreadCounts[chatId] || 0;
+      unreadCounts[chatId] = 0;
+      
+      // Save to localStorage
+      localStorage.setItem('chatUnreadCounts', JSON.stringify(unreadCounts));
+      
+      const badgeEl = document.querySelector(`[data-unread="${chatId}"]`);
+      const itemEl = document.querySelector(`[data-chat-id="${chatId}"]`);
+      if (badgeEl) {
+        badgeEl.style.display = 'none';
+      }
+      if (itemEl) {
+        itemEl.classList.remove('has-unread');
+      }
+      
+      // Clear from global header badge
+      if (window.clearChatNotifications && previousCount > 0) {
+        window.clearChatNotifications(chatId, previousCount);
+      }
+    }
+    
+    function moveToTop(chatId) {
+      console.log('moveToTop called with chatId:', chatId);
+      const itemEl = document.querySelector(`[data-chat-id="${chatId}"]`);
+      console.log('Found item element:', itemEl ? 'YES' : 'NO', itemEl);
+      
+      if (itemEl) {
+        const container = document.getElementById('allChatsList');
+        console.log('Target container:', container ? container.id : 'NOT FOUND');
+        
+        if (container && container.firstChild !== itemEl) {
+          console.log('Moving element to top of unified chat list');
+          container.insertBefore(itemEl, container.firstChild);
+          console.log('✓ Element moved successfully');
+          return true;
+        } else if (container && container.firstChild === itemEl) {
+          console.log('Element already at top');
+          return true;
+        } else {
+          console.log('❌ Container not found');
+          return false;
+        }
+      } else {
+        console.log('❌ Item element not found for chatId:', chatId);
+        return false;
+      }
+    }
+    
+    function showNotification(message) {
+      // Browser notification
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const title = message.sender ? message.sender.name : 'New Message';
+        new Notification(title, {
+          body: message.content,
+          icon: '/favicon.ico'
+        });
+      }
+      
+      // Play sound (optional)
+      try {
+        const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OWhUhEJT6Xl77BdGwc2jdXvxnMpBSh+zPDdkUELElyx6OyrWBQJQJre8cR0KwUqf87y2Ik2Bhxqv/DloVIRCU6k5O+xYBoHNIzU78d0KgUofs3x3I9ACxNbr+jrrVoVCT+Y3vLGdSwGKn/O8tmIMgYbab7w5qFSEgpNpOTwsmAaBzSM1O/HdCsFKH7M8tyQPwsUXLDo7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYpf87y2og2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxRcsOnrrVoVCUGY3vLGdSwGKn/O8tqJNgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8tyQPwsUXLDo7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1yw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3JA/CxRcsOnrrVoVCUGY3vLGdSwGKn/O8tqJNgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8tyQPwsTW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxNbsOjsrVoVCUGY3vLGdSwGKn/O8tqINgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8dyQPwsUW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxNbsOjsrVoVCUGY3vLGdSwGKn/O8tqINgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8dyQPwsUW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x');
+        audio.play().catch(() => {});
+      } catch (e) {}
+    }
+    
+    function openChat(id, name, type) {
+      currentChatId = id;
+      currentChatType = type;
+      
+      const chatId = `${type}-${id}`;
+      clearUnread(chatId);
+      
+      // Set global variable so header knows not to show notifications for this chat
+      window.currentOpenChatId = chatId;
+      
+      document.getElementById('chatTitle').textContent = name;
+      document.getElementById('listView').classList.add('hidden');
+      document.getElementById('chatView').classList.add('active');
+      document.getElementById('messageInput').value = '';
+      
+      // Join appropriate room
+      if (type === 'tribe') {
+        socket.emit('join_tribe', id);
+      }
+      
+      // Load messages
+      loadMessages(id, type);
+    }
+    
+    function backToList() {
+      document.getElementById('listView').classList.remove('hidden');
+      document.getElementById('chatView').classList.remove('active');
+      
+      // Leave tribe room if needed
+      if (currentChatType === 'tribe') {
+        socket.emit('leave_tribe', currentChatId);
+      }
+      
+      // Clear global variable so header resumes showing notifications
+      window.currentOpenChatId = null;
+      
+      currentChatId = null;
+      currentChatType = null;
+    }
+    
+    async function loadMessages(id, type) {
+      try {
+        const url = type === 'tribe' ? `/api/messages/tribe/${id}` : `/api/messages/${id}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        // Handle different response formats
+        const messages = Array.isArray(data) ? data : (data.messages || []);
+        
+        const messagesDiv = document.getElementById('messages');
+        messagesDiv.innerHTML = '';
+        
+        messages.forEach(msg => {
+          addMessageToUI(msg);
+        });
+        
+        scrollToBottom();
+      } catch (error) {
+        console.error('Error loading messages:', error);
+      }
+    }
+    
+    function addMessageToUI(message) {
+      const messagesDiv = document.getElementById('messages');
+      const messageDiv = document.createElement('div');
+      
+      const isSent = message.senderId === currentUserId;
+      messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+      
+      const time = new Date(message.createdAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+      
+      let bubbleHTML = '<div class="bubble">';
+      
+      // Show sender name in group chats for received messages
+      if (currentChatType === 'tribe' && !isSent && message.sender) {
+        bubbleHTML += `<div class="sender-name">${escapeHtml(message.sender.name)}</div>`;
+      }
+      
+      bubbleHTML += `<div class="text">${escapeHtml(message.content)}</div>`;
+      bubbleHTML += `<div class="time">${time}</div>`;
+      bubbleHTML += '</div>';
+      
+      messageDiv.innerHTML = bubbleHTML;
+      messagesDiv.appendChild(messageDiv);
+      
+      scrollToBottom();
+    }
+    
+    function scrollToBottom() {
+      const messagesDiv = document.getElementById('messages');
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+    
+    async function sendMessage() {
+      const input = document.getElementById('messageInput');
+      const content = input.value.trim();
+      
+      if (!content || !currentChatId) return;
+      
+      try {
+        const payload = {
+          content: content
+        };
+        
+        if (currentChatType === 'tribe') {
+          payload.tribeId = currentChatId;
+        } else {
+          payload.receiverId = currentChatId;
+        }
+        
+        const response = await fetch('/api/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        if (response.ok) {
+          input.value = '';
+          input.style.height = 'auto'; // Reset textarea height
+          // Don't add to UI here - socket event will handle it
+        }
+      } catch (error) {
+        console.error('Error sending message:', error);
+      }
+    }
+    
+    // Send on Enter (Shift+Enter for new line)
+    document.getElementById('messageInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    
+    // Auto-resize textarea
+    document.getElementById('messageInput').addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = this.scrollHeight + 'px';
+    });
+    
+    // Auto-open chat if specified in URL (removed otherUser check)
+    const urlParams = new URLSearchParams(window.location.search);
+    const openTribeId = urlParams.get('openTribe');
+    
+    if (openTribeId) {
+      // Find tribe name
+      <% if (tribes && tribes.length > 0) { %>
+        const tribes = <%- JSON.stringify(tribes.map(t => ({ id: t.id, name: t.name }))) %>;
+        const tribe = tribes.find(t => t.id === parseInt(openTribeId));
+        if (tribe) {
+          setTimeout(() => openChat(tribe.id, tribe.name, 'tribe'), 100);
+        }
+      <% } %>
+    }
+  </script>
+</body>
+</html>

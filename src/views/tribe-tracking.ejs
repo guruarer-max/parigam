@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Track Tribe Members - Tribe Tracker</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; }
+    h1 { color: #333; text-align: center; margin-top: 20px; }
+    .content { max-width: 1200px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    #map { width: 100%; height: 500px; margin-bottom: 20px; }
+    .members-list { padding: 20px 0; border-top: 1px solid #ddd; }
+    .member-item { padding: 10px 0; border-bottom: 1px solid #eee; }
+    .member-item:last-child { border-bottom: none; }
+    .member-name { font-weight: bold; color: #333; }
+    .member-location { color: #666; font-size: 14px; }
+    a { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>Track Tribe Members - <%= tribe.name %></h1>
+    <div class="content">
+      <div id="map"></div>
+      
+      <div class="members-list">
+        <h3>Members</h3>
+        <% if(members && members.length > 0) { %>
+          <% members.forEach(member => { %>
+            <div class="member-item">
+              <div class="member-name"><%= member.name %></div>
+              <div class="member-location">
+                <% if(member.latitude && member.longitude) { %>
+                  📍 Lat: <%= member.latitude %>, Lng: <%= member.longitude %>
+                <% } else { %>
+                  <span style="color: #999;">Location not set</span>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <p>No members in this tribe.</p>
+        <% } %>
+      </div>
+    </div>
+    <a href="/tribes">Back to Tribes</a>
+  </main>
+
+  <script>
+    let map;
+    const googleMapsApiKey = '<%= googleMapsApiKey %>';
+
+    function initMap() {
+      const defaultLocation = { lat: 20.5937, lng: 78.9629 };
+      
+      map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 5,
+        center: defaultLocation
+      });
+
+      // Add markers for each member with location
+      const members = <%- JSON.stringify(members) %>;
+      
+      if (members && members.length > 0) {
+        members.forEach(member => {
+          if (member.latitude && member.longitude) {
+            const marker = new google.maps.Marker({
+              position: {
+                lat: parseFloat(member.latitude),
+                lng: parseFloat(member.longitude)
+              },
+              map: map,
+              title: member.name
+            });
+
+            marker.addListener('click', () => {
+              const infoWindow = new google.maps.InfoWindow({
+                content: `<div><strong>${member.name}</strong><br/>${member.email}</div>`
+              });
+              infoWindow.open(map, marker);
+            });
+          }
+        });
+      }
+    }
+
+    window.addEventListener('load', initMap);
+  </script>
+
+  <script src="https://maps.googleapis.com/maps/api/js?key=<%= googleMapsApiKey %>&callback=initMap" async defer></script>
+  <%- include('footer.ejs') %>
+</body>
+</html>

@@ -6,22 +6,23 @@
     <link rel="stylesheet" href="/views/styles.css">
     <title>Upload Tribe Media - BuildYourTribe</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
             min-height: 100vh;
+        }
+        
+        main {
+            flex: 1;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
         }
-        
         .container {
             background: white;
             border-radius: 12px;
@@ -118,17 +119,18 @@
         }
         
         .preview-remove {
-            background: #f44336;
+            background: #FF9800;
             color: white;
             border: none;
             padding: 6px 12px;
             border-radius: 4px;
             cursor: pointer;
             font-size: 12px;
+            text-align: center;
         }
         
         .preview-remove:hover {
-            background: #d32f2f;
+            background: #F57C00;
         }
         
         .button-group {
@@ -146,17 +148,19 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
+            text-align: center;
         }
         
         .btn-upload {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #FF9800;
             color: white;
             flex: 1;
         }
         
         .btn-upload:hover {
+            background: #F57C00;
             transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 5px 20px rgba(255, 152, 0, 0.4);
         }
         
         .btn-upload:disabled {
@@ -166,13 +170,13 @@
         }
         
         .btn-cancel {
-            background: #e0e0e0;
-            color: #333;
+            background: #FF9800;
+            color: white;
             flex: 1;
         }
         
         .btn-cancel:hover {
-            background: #d0d0d0;
+            background: #F57C00;
         }
         
         .message {
@@ -249,6 +253,9 @@
     </style>
 </head>
 <body>
+    <%- include('header.ejs') %>
+    
+    <main>
     <div class="container">
         <h1>Upload Tribe Media</h1>
         <div class="tribe-name"><%= tribe.name %></div>
@@ -431,5 +438,8 @@
             }
         }
     </script>
+    </main>
+    
+    <%- include('footer.ejs') %>
 </body>
 </html>

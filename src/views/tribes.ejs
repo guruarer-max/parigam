@@ -2,6 +2,7 @@
 <html>
 <head>
   <title>Tribes - Tribe Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
     body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
@@ -15,15 +16,10 @@
     .tribe-info h3 a:hover { text-decoration: underline; }
     .tribe-info p { margin: 5px 0; color: #666; font-size: 14px; }
     .tribe-actions { display: none; }
-    .btn { padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; }
-    .btn-edit { background-color: #2196F3; color: white; }
-    .btn-edit:hover { background-color: #1976D2; }
-    .btn-create { background-color: #4CAF50; color: white; margin-bottom: 20px; padding: 12px 20px; font-size: 16px; }
-    .btn-create:hover { background-color: #45a049; }
     .empty-state { text-align: center; padding: 40px 20px; color: #666; }
     .empty-state p { font-size: 16px; margin-bottom: 20px; }
-    a[href="/menu"] { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
-    a[href="/menu"]:hover { text-decoration: underline; }
+    .tribes-header { margin-bottom: 20px; }
+    .back-menu-container { text-align: center; margin-top: 20px; }
   </style>
 </head>
 <body>
@@ -31,7 +27,9 @@
   <main>
     <h1>Your Tribes</h1>
     <div class="tribes-container">
-      <a href="/page1" class="btn btn-create">+ Create New Tribe</a>
+      <div class="tribes-header">
+        <a href="/page1" class="btn">+ Create New Tribe</a>
+      </div>
       
       <% if(tribes && tribes.length > 0) { %>
         <% tribes.forEach(tribe => { %>
@@ -48,11 +46,13 @@
       <% } else { %>
         <div class="empty-state">
           <p>You haven't created any tribes yet.</p>
-          <a href="/page1" class="btn btn-create">Create Your First Tribe</a>
+          <a href="/page1" class="btn">Create Your First Tribe</a>
         </div>
       <% } %>
     </div>
-    <a href="/menu" class="back-button">Back to Menu</a>
+    <div class="back-menu-container">
+      <a href="/menu" class="btn">Back to Menu</a>
+    </div>
   </main>
   <%- include('footer.ejs') %>
 </body>

@@ -1,11 +1,7 @@
 <header class="main-header">
   <div class="header-container">
-    <div class="header-logo-section">
-      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%234CAF50'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='24' font-weight='bold' fill='white' font-family='Arial'%3ETT%3C/text%3E%3C/svg%3E" alt="Logo" class="header-logo">
-      <span class="header-name">Tribe Tracker</span>
-    </div>
     <% if(loggedIn) { %>
-    <div class="header-icons">
+    <div class="header-icons-left">
       <a href="/menu" class="header-icon-link" title="Home">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -18,23 +14,74 @@
           <circle cx="12" cy="10" r="3"></circle>
         </svg>
       </a>
+    </div>
+    <% } %>
+    <div class="header-logo-section">
+      <img src="/uploads/Parigam_Logo.jpeg" alt="Parigam Logo" class="header-logo">
+      <span class="header-name">Parigam</span>
+    </div>
+    <% if(loggedIn) { %>
+    <div class="header-icons-right">
       <a href="/chat" class="header-icon-link" id="chatIconLink" title="Chat">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
         </svg>
         <span class="notification-badge" id="chatNotificationBadge">0</span>
       </a>
-      <a href="/logout" class="header-icon-link logout-link" title="Logout">
+      <a href="/profile" class="header-icon-link" title="Profile">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </a>
+      <a href="/sos" class="header-icon-link sos-link" title="SOS">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
       </a>
     </div>
     <% } %>
   </div>
 </header>
+
+<!-- Mobile Bottom Navigation -->
+<% if(loggedIn) { %>
+<nav class="mobile-bottom-nav">
+  <a href="/menu" class="mobile-nav-link" title="Home">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+      <polyline points="9 22 9 12 15 12 15 22"></polyline>
+    </svg>
+  </a>
+  <a href="/set-location" class="mobile-nav-link" title="Set Location">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+      <circle cx="12" cy="10" r="3"></circle>
+    </svg>
+  </a>
+  <a href="/chat" class="mobile-nav-link" id="mobileChatIconLink" title="Chat">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <span class="notification-badge" id="mobileChatNotificationBadge">0</span>
+  </a>
+  <a href="/profile" class="mobile-nav-link" title="Profile">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+      <circle cx="12" cy="7" r="4"></circle>
+    </svg>
+  </a>
+  <a href="/sos" class="mobile-nav-link" title="SOS">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+  </a>
+</nav>
+<% } %>
 
 <!-- Hidden element to store userId for JavaScript -->
 <% if(loggedIn && userId) { %>
@@ -48,6 +95,7 @@
     if (typeof io === 'undefined') return;
     
     const badge = document.getElementById('chatNotificationBadge');
+    const mobileBadge = document.getElementById('mobileChatNotificationBadge');
     if (!badge) return;
     
     // Load unread count from localStorage - count number of chats with unread messages
@@ -56,12 +104,24 @@
     updateBadge(totalUnread);
     
     function updateBadge(count) {
+      // Update desktop badge
       if (count > 0) {
         badge.textContent = count > 99 ? '99+' : count;
         badge.classList.add('show');
       } else {
         badge.classList.remove('show');
       }
+      
+      // Update mobile badge
+      if (mobileBadge) {
+        if (count > 0) {
+          mobileBadge.textContent = count > 99 ? '99+' : count;
+          mobileBadge.classList.add('show', 'has-notifications');
+        } else {
+          mobileBadge.classList.remove('show', 'has-notifications');
+        }
+      }
+      
       localStorage.setItem('totalUnreadMessages', count.toString());
     }
     

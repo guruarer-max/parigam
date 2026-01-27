@@ -11,6 +11,9 @@ export class User {
   @Column()
   email: string;
 
+  @Column({ nullable: true })
+  phoneNumber?: string;
+
   @Column()
   password: string;
 
@@ -24,5 +27,23 @@ export class User {
   profilePhotoUrl: string;
 
   @Column({ nullable: true })
-  profilePhotoKey: string;
+  profilePhotoKey?: string;
+
+  @Column({ nullable: true })
+  emailOtp?: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  otpExpiry?: Date;
+
+  @Column({ default: false })
+  isEmailVerified: boolean;
+
+  @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  createdAt: Date;
+
+  @Column({ nullable: true })
+  passwordResetToken?: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  passwordResetExpiry?: Date;
 }

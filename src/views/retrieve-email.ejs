@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retrieve Email - Parigam</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      background-color: #f0f0f0; 
+      margin: 0; 
+      padding: 0; 
+      display: flex; 
+      flex-direction: column; 
+      min-height: 100vh; 
+    }
+    
+    main { 
+      flex: 1; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .container { 
+      max-width: 500px; 
+      width: 100%;
+    }
+    
+    .form-wrapper { 
+      background: white; 
+      padding: 30px; 
+      border-radius: 12px; 
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+    }
+    
+    h1 { 
+      color: #333; 
+      text-align: center; 
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    
+    .subtitle {
+      color: #666;
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    
+    label { 
+      display: block; 
+      margin-bottom: 8px; 
+      font-weight: bold;
+      color: #333;
+    }
+    
+    input[type="tel"] { 
+      width: 100%; 
+      padding: 12px; 
+      margin-bottom: 20px; 
+      border: 1px solid #ddd; 
+      border-radius: 6px; 
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    input[type="tel"]:focus {
+      outline: none;
+      border-color: #FF9800;
+      box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.1);
+    }
+    
+    button { 
+      background: #FF9800; 
+      color: white; 
+      padding: 12px; 
+      border: none; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      width: 100%; 
+      font-weight: bold;
+      font-size: 16px;
+      transition: background 0.3s ease;
+    }
+    
+    button:hover { 
+      background: #FF6F00; 
+    }
+    
+    .message {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .message.error {
+      background: #ffebee;
+      color: #c62828;
+      border: 1px solid #ef9a9a;
+    }
+
+    .message.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #a5d6a7;
+    }
+
+    .email-display {
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+      border-left: 4px solid #FF9800;
+    }
+
+    .email-display-label {
+      font-size: 12px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .email-display-value {
+      font-size: 20px;
+      color: #333;
+      font-weight: bold;
+      word-break: break-all;
+    }
+    
+    .link-section { 
+      text-align: center; 
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+    
+    .link-section a { 
+      color: #FF9800; 
+      text-decoration: none; 
+    }
+    
+    .link-section a:hover { 
+      text-decoration: underline; 
+    }
+
+    @media (max-width: 480px) {
+      .form-wrapper {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  
+  <main>
+    <div class="container">
+      <div class="form-wrapper">
+        <h1>Retrieve Email Address</h1>
+        <p class="subtitle">Enter your phone number to retrieve your email address</p>
+        
+        <% if (message) { %>
+          <div class="message <%= success ? 'success' : 'error' %>">
+            <%= message %>
+          </div>
+        <% } %>
+
+        <% if (email) { %>
+          <div class="email-display">
+            <div class="email-display-label">Your Email Address</div>
+            <div class="email-display-value"><%= email %></div>
+          </div>
+          <p style="text-align: center; color: #666; margin-bottom: 20px;">
+            A password reset code has been sent to this email.
+          </p>
+          <form action="/continue-reset" method="POST">
+            <input type="hidden" name="email" value="<%= email %>">
+            <button type="submit">Continue to Reset Password</button>
+          </form>
+        <% } else { %>
+          <form action="/retrieve-email" method="POST">
+            <label for="phoneNumber">Phone Number:</label>
+            <input 
+              type="tel" 
+              id="phoneNumber" 
+              name="phoneNumber" 
+              placeholder="+1234567890" 
+              required
+              autofocus
+            >
+            <button type="submit">Retrieve Email</button>
+          </form>
+        <% } %>
+        
+        <div class="link-section">
+          <a href="/">Back to Login</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('footer') %>
+</body>
+</html>

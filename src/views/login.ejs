@@ -2,6 +2,7 @@
 <html>
 <head>
   <title>Login - Tribe Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
     body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
@@ -11,8 +12,8 @@
     .form-wrapper { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
     label { display: block; margin-bottom: 10px; font-weight: bold; }
     input { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-    button { background: #4CAF50; color: white; padding: 10px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; }
-    button:hover { background: #45a049; }
+    button { background: #FF9800; color: white; padding: 10px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; text-align: center; }
+    button:hover { background: #F57C00; }
     p { text-align: center; color: red; }
     .toggle-link { text-align: center; margin-top: 15px; }
     .toggle-link a { color: #2196F3; text-decoration: none; cursor: pointer; }
@@ -37,6 +38,10 @@
           <p><%= message %></p>
         <% } %>
         <div class="toggle-link">
+          <a href="/forgot-password">Forgot Password?</a> | 
+          <a href="/retrieve-email">Retrieve Email</a>
+        </div>
+        <div class="toggle-link">
           Don't have an account? <a onclick="toggleForms()">Sign Up</a>
         </div>
       </div>
@@ -44,11 +49,12 @@
       <!-- Signup Form -->
       <div id="signupForm" class="form-wrapper hidden">
         <h1>Sign Up</h1>
-        <form action="/signup" method="POST">
-          <label>Full Name: <input type="text" name="name" required></label>
-          <label>Email: <input type="email" name="email" required></label>
-          <label>Password: <input type="password" name="password" required></label>
-          <label>Confirm Password: <input type="password" name="confirmPassword" required></label>
+        <form id="signupFormElement" action="/signup" method="POST">
+          <label>Full Name: <input type="text" name="name" id="signupName" required></label>
+          <label>Email: <input type="email" name="email" id="signupEmail" required></label>
+          <label>Phone Number: <input type="tel" name="phoneNumber" id="signupPhone" placeholder="+1234567890" pattern="[\+]?[0-9]{10,15}"></label>
+          <label>Password: <input type="password" name="password" id="signupPassword" required></label>
+          <label>Confirm Password: <input type="password" name="confirmPassword" id="signupConfirmPassword" required></label>
           <button type="submit">Create Account</button>
         </form>
         <% if (message && !message.includes('Invalid')) { %>
@@ -56,6 +62,23 @@
         <% } %>
         <div class="toggle-link">
           Already have an account? <a onclick="toggleForms()">Login</a>
+        </div>
+      </div>
+
+      <!-- OTP Verification Form -->
+      <div id="otpForm" class="form-wrapper hidden">
+        <h1>Verify Email OTP</h1>
+        <p style="color: #666;">We've sent a verification code to your email</p>
+        <form action="/verify-otp" method="POST">
+          <input type="hidden" name="email" id="otpEmail">
+          <label>Enter 6-digit code: 
+            <input type="text" name="otp" id="otpInput" maxlength="6" pattern="\d{6}" required>
+          </label>
+          <button type="submit">Verify & Login</button>
+        </form>
+        <div class="toggle-link">
+          <a onclick="resendOTP()">Resend Code</a> | 
+          <a onclick="backToSignup()">Back to Signup</a>
         </div>
       </div>
     </div>
@@ -70,11 +93,64 @@
       signupForm.classList.toggle('hidden');
     }
 
+    function showOTPForm(email) {
+      document.getElementById('signupForm').classList.add('hidden');
+      document.getElementById('otpForm').classList.remove('hidden');
+      document.getElementById('otpEmail').value = email;
+    }
+
+    function backToSignup() {
+      document.getElementById('otpForm').classList.add('hidden');
+      document.getElementById('signupForm').classList.remove('hidden');
+    }
+
+    async function resendOTP() {
+      const email = document.getElementById('otpEmail').value;
+      try {
+        const response = await fetch('/resend-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await response.json();
+        alert(data.message);
+      } catch (error) {
+        alert('Error resending OTP');
+      }
+    }
+
+    // Handle signup form submission with AJAX
+    document.getElementById('signupFormElement')?.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData);
+
+      try {
+        const response = await fetch('/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+          showOTPForm(data.email);
+        } else {
+          alert(result.message || 'Error creating account');
+        }
+      } catch (error) {
+        alert('Error creating account. Please try again.');
+      }
+    });
+
     // Check if signup query param is set to show signup form
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('signup') === 'true') {
       toggleForms();
     }
   </script>
+  <%- include('footer.ejs') %>
 </body>
 </html>

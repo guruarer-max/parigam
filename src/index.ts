@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import "reflect-metadata";
 import { DataSource, Repository } from "typeorm";
 import { User } from "./entities/User";
@@ -11,7 +12,7 @@ import session from 'express-session';
 import path from 'path';
 import multer from 'multer';
 import { uploadFileToS3, deleteFileFromS3, getDecompressedFile } from './services/s3Service';
-import 'dotenv/config';
+import { generateOTP, sendEmailOTP, validateOTP, generateResetToken, sendPasswordResetEmail } from './services/emailService';
 import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 
@@ -196,34 +197,112 @@ async function main() {
   });
 
   app.post('/signup', async (req, res) => {
-    const { name, email, password, confirmPassword } = req.body;
+    const { name, email, phoneNumber, password, confirmPassword } = req.body;
     
     // Validate inputs
     if (!name || !email || !password || !confirmPassword) {
-      return res.render('login', { message: 'Please fill in all fields' });
+      return res.json({ success: false, message: 'Please fill in all fields' });
     }
     
     if (password !== confirmPassword) {
-      return res.render('login', { message: 'Passwords do not match' });
+      return res.json({ success: false, message: 'Passwords do not match' });
     }
     
     // Check if user already exists
     const existingUser = await userRepo.findOne({ where: { email } });
     if (existingUser) {
-      return res.render('login', { message: 'Email already registered. Please login.' });
+      return res.json({ success: false, message: 'Email already registered. Please login.' });
     }
+    
+    // Generate OTP
+    const otp = generateOTP();
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes from now
     
     // Create new user
     const user = new User();
     user.name = name;
     user.email = email;
+    user.phoneNumber = phoneNumber || undefined;
     user.password = password;
+    user.emailOtp = otp;
+    user.otpExpiry = otpExpiry;
+    user.isEmailVerified = false;
     
     try {
       await userRepo.save(user);
-      res.render('login', { message: 'Account created successfully! You can now login.' });
+      
+      // Send OTP via Email
+      const sent = await sendEmailOTP(email, otp);
+      
+      if (sent) {
+        res.json({ 
+          success: true, 
+          message: 'Account created! Please check your email for verification code.' 
+        });
+      } else {
+        res.json({ 
+          success: true, 
+          message: 'Account created! (Note: Email failed - check email configuration)' 
+        });
+      }
     } catch (error: any) {
-      res.render('login', { message: 'Error creating account. Please try again.' });
+      console.error('Error creating account:', error);
+      res.json({ success: false, message: 'Error creating account. Please try again.' });
+    }
+  });
+
+  // Verify OTP endpoint
+  app.post('/verify-otp', async (req, res) => {
+    const { email, otp } = req.body;
+    
+    const user = await userRepo.findOne({ where: { email } });
+    
+    if (!user) {
+      return res.render('login', { message: 'User not found' });
+    }
+    
+    if (validateOTP(otp, user.emailOtp || '', user.otpExpiry || new Date())) {
+      // OTP is valid - mark user as verified and log them in
+      user.isEmailVerified = true;
+      user.emailOtp = undefined as any;
+      user.otpExpiry = undefined as any;
+      await userRepo.save(user);
+      
+      req.session.loggedIn = true;
+      req.session.userName = user.name;
+      req.session.userId = user.id;
+      
+      res.redirect('/menu');
+    } else {
+      res.render('login', { message: 'Invalid or expired OTP code' });
+    }
+  });
+
+  // Resend OTP endpoint
+  app.post('/resend-otp', async (req, res) => {
+    const { email } = req.body;
+    
+    const user = await userRepo.findOne({ where: { email } });
+    
+    if (!user) {
+      return res.json({ success: false, message: 'User not found' });
+    }
+    
+    // Generate new OTP
+    const otp = generateOTP();
+    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+    
+    user.emailOtp = otp;
+    user.otpExpiry = otpExpiry;
+    await userRepo.save(user);
+    
+    // Send OTP via Email
+    const sent = await sendEmailOTP(email, otp);
+    
+    if (sent) {
+      res.json({ success: true, message: 'New OTP sent to your WhatsApp!' });
+    } else {
+      res.json({ success: false, message: 'Error sending OTP. Please try again.' });
     }
   });
 
@@ -232,6 +311,259 @@ async function main() {
       return res.redirect('/');
     }
     res.render('menu', { userName: req.session.userName });
+  });
+
+  // SOS page route
+  app.get('/sos', (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    res.render('sos', { 
+      loggedIn: req.session.loggedIn,
+      userId: req.session.userId 
+    });
+  });
+
+  // Profile page route
+  app.get('/profile', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    
+    try {
+      const userId = req.session.userId;
+      const user = await userRepo.findOne({ where: { id: userId } });
+      
+      if (!user) {
+        return res.redirect('/');
+      }
+      
+      res.render('profile', {
+        loggedIn: true,
+        userId: user.id,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          phoneNumber: user.phoneNumber,
+          createdAt: user.createdAt,
+          isEmailVerified: user.isEmailVerified
+        }
+      });
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+      res.status(500).send('Error loading profile');
+    }
+  });
+
+  // Retrieve email - GET
+  app.get('/retrieve-email', (req, res) => {
+    res.render('retrieve-email', { email: null, message: null, success: false });
+  });
+
+  // Retrieve email - POST
+  app.post('/retrieve-email', async (req, res) => {
+    try {
+      const { phoneNumber } = req.body;
+      
+      if (!phoneNumber) {
+        return res.render('retrieve-email', { 
+          email: null,
+          message: 'Please enter your phone number.',
+          success: false
+        });
+      }
+      
+      // Find user by phone number
+      const user = await userRepo.findOne({ where: { phoneNumber } });
+      
+      if (!user) {
+        return res.render('retrieve-email', { 
+          email: null,
+          message: 'No account found with this phone number.',
+          success: false
+        });
+      }
+      
+      // Generate 6-digit reset code
+      const resetCode = generateOTP();
+      const resetExpiry = new Date();
+      resetExpiry.setMinutes(resetExpiry.getMinutes() + 15); // 15 minutes expiry
+      
+      // Save code to user
+      user.passwordResetToken = resetCode;
+      user.passwordResetExpiry = resetExpiry;
+      await userRepo.save(user);
+      
+      // Send password reset email
+      const emailSent = await sendPasswordResetEmail(user.email, resetCode);
+      
+      if (emailSent) {
+        // Show email and inform that code was sent
+        return res.render('retrieve-email', { 
+          email: user.email,
+          message: null,
+          success: true
+        });
+      } else {
+        return res.render('retrieve-email', { 
+          email: user.email,
+          message: 'Email found, but failed to send reset code. Please try forgot password instead.',
+          success: false
+        });
+      }
+    } catch (error) {
+      console.error('Error retrieving email:', error);
+      return res.render('retrieve-email', { 
+        email: null,
+        message: 'An error occurred. Please try again.',
+        success: false
+      });
+    }
+  });
+
+  // Forgot password - GET
+  app.get('/forgot-password', (req, res) => {
+    res.render('forgot-password', { message: null, success: false });
+  });
+
+  // Continue to reset password (from email retrieval)
+  app.post('/continue-reset', async (req, res) => {
+    const { email } = req.body;
+    res.render('reset-password', { 
+      email: email,
+      message: 'Enter the verification code sent to your email.',
+      success: false
+    });
+  });
+
+  // Forgot password - POST
+  app.post('/forgot-password', async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      // Find user by email
+      const user = await userRepo.findOne({ where: { email } });
+      
+      if (!user) {
+        // Don't reveal if email exists or not for security
+        return res.render('reset-password', { 
+          email: email,
+          message: null,
+          success: false
+        });
+      }
+      
+      // Generate 6-digit reset code
+      const resetCode = generateOTP();
+      const resetExpiry = new Date();
+      resetExpiry.setMinutes(resetExpiry.getMinutes() + 15); // 15 minutes expiry
+      
+      // Save code to user
+      user.passwordResetToken = resetCode;
+      user.passwordResetExpiry = resetExpiry;
+      await userRepo.save(user);
+      
+      // Send email
+      const emailSent = await sendPasswordResetEmail(email, resetCode);
+      
+      if (emailSent) {
+        res.render('reset-password', { 
+          email: email,
+          message: 'Verification code has been sent to your email.',
+          success: false
+        });
+      } else {
+        res.render('forgot-password', { 
+          message: 'Error sending email. Please try again later.', 
+          success: false 
+        });
+      }
+    } catch (error) {
+      console.error('Forgot password error:', error);
+      res.render('forgot-password', { 
+        message: 'An error occurred. Please try again.', 
+        success: false 
+      });
+    }
+  });
+
+  // Reset password - POST
+  app.post('/reset-password', async (req, res) => {
+    const { email, code, password, confirmPassword } = req.body;
+    
+    if (!email || !code) {
+      return res.render('reset-password', { 
+        email: email,
+        message: 'Please enter verification code.', 
+        success: false
+      });
+    }
+    
+    if (!password || !confirmPassword) {
+      return res.render('reset-password', { 
+        email: email,
+        message: 'Please enter both password fields.', 
+        success: false
+      });
+    }
+    
+    if (password !== confirmPassword) {
+      return res.render('reset-password', { 
+        email: email,
+        message: 'Passwords do not match.', 
+        success: false
+      });
+    }
+    
+    if (password.length < 6) {
+      return res.render('reset-password', { 
+        email: email,
+        message: 'Password must be at least 6 characters.', 
+        success: false
+      });
+    }
+    
+    try {
+      // Find user by email
+      const user = await userRepo.findOne({ where: { email } });
+      
+      if (!user || !user.passwordResetToken || !user.passwordResetExpiry) {
+        return res.render('reset-password', { 
+          email: email,
+          message: 'Invalid verification code. Please request a new one.', 
+          success: false
+        });
+      }
+      
+      // Validate code using existing validateOTP function
+      if (!validateOTP(code, user.passwordResetToken, user.passwordResetExpiry)) {
+        return res.render('reset-password', { 
+          email: email,
+          message: 'Invalid or expired verification code.', 
+          success: false
+        });
+      }
+      
+      // Update password
+      user.password = password;
+      user.passwordResetToken = undefined;
+      user.passwordResetExpiry = undefined;
+      await userRepo.save(user);
+      
+      res.render('reset-password', { 
+        email: null,
+        message: 'Password reset successful! You can now login with your new password.', 
+        success: true
+      });
+    } catch (error) {
+      console.error('Reset password POST error:', error);
+      res.render('reset-password', { 
+        email: email,
+        message: 'An error occurred. Please try again.', 
+        success: false
+      });
+    }
   });
 
   // Cleanup route - DELETE ALL EXPENSES

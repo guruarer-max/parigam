@@ -3,8 +3,8 @@
 :root {
   --header-height: 70px !important;
   --footer-height: 60px !important;
-  --header-bg: #4CAF50;
-  --footer-bg: #333;
+  --header-bg: #FF9800;
+  --footer-bg: #FF9800;
   --max-width: 1200px;
   --header-padding: 15px 20px;
   --footer-padding: 20px;
@@ -36,6 +36,7 @@
   padding: 0 20px !important;
   gap: 20px !important;
   height: 100% !important;
+  position: relative !important;
 }
 
 .header-logo-section {
@@ -44,39 +45,45 @@
   gap: 15px !important;
   flex-shrink: 0 !important;
   height: 100% !important;
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+.header-icons-left,
+.header-icons-right {
+  display: flex !important;
+  gap: 15px !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  height: 100% !important;
+  z-index: 1 !important;
 }
 
 .header-logo {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 4px;
+  width: 50px !important;
+  height: 50px !important;
+  border-radius: 8px;
+  object-fit: contain;
   flex-shrink: 0 !important;
 }
 
 .header-name {
-  font-size: 20px !important;
+  font-size: 24px !important;
   font-weight: bold !important;
   white-space: nowrap !important;
   flex-shrink: 0 !important;
-}
-
-.header-icons {
-  display: flex !important;
-  gap: 12px !important;
-  align-items: center !important;
-  flex-shrink: 0 !important;
-  margin-left: auto !important;
-  height: 100% !important;
+  letter-spacing: 1px !important;
 }
 
 .header-icon-link {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 40px !important;
-  height: 40px !important;
+  width: 48px !important;
+  height: 48px !important;
   background-color: rgba(255, 255, 255, 0.2) !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: white !important;
   text-decoration: none !important;
   transition: background-color 0.3s ease !important;
@@ -85,6 +92,11 @@
   padding: 0 !important;
   margin: 0 !important;
   position: relative !important;
+}
+
+.header-icon-link svg {
+  width: 26px !important;
+  height: 26px !important;
 }
 
 .header-icon-link .notification-badge {
@@ -153,7 +165,7 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-top: 1px solid #555 !important;
+  border-top: 2px solid #FF9800 !important;
   flex-shrink: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -196,13 +208,34 @@ main {
   flex: 1 !important;
 }
 
+/* Global Button Styles - Orange theme with centered text */
+button, .btn, input[type="submit"], input[type="button"] {
+  background-color: #FF9800 !important;
+  color: white !important;
+  border: none !important;
+  padding: 10px 20px !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  display: inline-block !important;
+  transition: background-color 0.3s ease !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  box-sizing: border-box !important;
+}
+
+button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover {
+  background-color: #F57C00 !important;
+}
+
 /* Back to Menu Button - Consistent across all pages */
 .back-button {
   display: inline-block !important;
   text-align: center !important;
-  margin-top: 20px !important;
+  margin: 20px auto 0 auto !important;
   padding: 10px 20px !important;
-  background-color: #2196F3 !important;
+  background-color: #FF9800 !important;
   color: white !important;
   text-decoration: none !important;
   border-radius: 4px !important;
@@ -211,6 +244,231 @@ main {
 }
 
 .back-button:hover {
-  background-color: #1976D2 !important;
+  background-color: #F57C00 !important;
 }
+
+/* Mobile Bottom Navigation - Hidden by default, shown on mobile */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background-color: var(--header-bg) !important;
+  z-index: 1000;
+  justify-content: space-evenly;
+  align-items: center;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+}
+
+.mobile-nav-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  min-height: 50px !important;
+  color: white !important;
+  text-decoration: none !important;
+  position: relative !important;
+  transition: background-color 0.3s ease !important;
+  border-radius: 8px !important;
+  flex-shrink: 0 !important;
+  background-color: transparent !important;
+}
+
+.mobile-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: white !important;
+}
+
+.mobile-nav-link:visited,
+.mobile-nav-link:active,
+.mobile-nav-link:focus {
+  color: white !important;
+  text-decoration: none !important;
+}
+
+.mobile-nav-link svg {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  stroke: white !important;
+  fill: none !important;
+  flex-shrink: 0 !important;
+}
+
+.mobile-nav-link .notification-badge {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  background-color: #f44336 !important;
+  color: white !important;
+  border-radius: 50% !important;
+  width: 18px !important;
+  height: 18px !important;
+  font-size: 11px !important;
+  font-weight: bold !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.mobile-nav-link .notification-badge.has-notifications {
+  display: flex !important;
+}
+
+/* Mobile Responsive Styles */
+@media screen and (max-width: 768px) {
+  /* Keep header at top on mobile with logo and name only */
+  .main-header {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    z-index: 1000 !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
+  }
+  
+  .header-container {
+    padding: 10px !important;
+    gap: 0 !important;
+    justify-content: center !important;
+    width: 100% !important;
+    display: flex !important;
+  }
+  
+  /* Show logo and name centered on mobile header */
+  .header-logo-section {
+    display: flex !important;
+    position: relative !important;
+    left: auto !important;
+    transform: none !important;
+  }
+  
+  .header-logo {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  
+  .header-name {
+    font-size: 18px !important;
+  }
+  
+  /* Hide navigation icons from header on mobile */
+  .main-header .header-icons-left,
+  .main-header .header-icons-right {
+    display: none !important;
+  }
+  
+  /* Hide footer on mobile */
+  .main-footer {
+    display: none !important;
+  }
+  
+  /* Show mobile bottom navigation */
+  .mobile-bottom-nav {
+    display: flex !important;
+  }
+  
+  /* Add top and bottom padding to body */
+  body {
+    padding-top: 70px !important;
+    padding-bottom: 70px !important;
+  }
+  
+  /* Adjust main content */
+  main {
+    margin-bottom: 0 !important;
+    padding-bottom: 20px !important;
+  }
+  }
+  
+  /* Footer adjustments */
+  .main-footer p {
+    font-size: 12px !important;
+  }
+  
+  /* Content adjustments */
+  .content {
+    padding: 15px !important;
+    margin: 10px !important;
+  }
+  
+  /* Button improvements for touch */
+  button, .btn, .back-button {
+    min-height: 44px !important;
+    padding: 12px 20px !important;
+    font-size: 16px !important;
+  }
+  
+  /* Table responsiveness */
+  table {
+    display: block !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+  
+  /* Form inputs for touch */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  textarea,
+  select {
+    font-size: 16px !important;
+    min-height: 44px !important;
+    padding: 10px !important;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .header-container {
+    padding: 0 4px !important;
+    gap: 2px !important;
+  }
+  
+  .header-logo-section {
+    gap: 5px !important;
+  }
+  
+  .header-name {
+    font-size: 13px !important;
+  }
+  
+  .header-logo {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  
+  .header-icons-left,
+  .header-icons-right {
+    gap: 4px !important;
+  }
+  
+  .header-icon-link {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  
+  .header-icon-link svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  
+  h1 {
+    font-size: 24px !important;
+  }
+  
+  h2 {
+    font-size: 20px !important;
+  }
+  
+  h3 {
+    font-size: 18px !important;
+  }
 }

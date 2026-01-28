@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.git/
+.gitignore
+.env
+.env.local
+.env.*.local
+npm-debug.log
+.DS_Store
+*.ejs.bak
+android/
+capacitor.config.ts
+eas.json
+APK_BUILD_GUIDE.md
+*.md
+.vscode/

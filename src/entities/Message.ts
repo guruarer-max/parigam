@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn } from "typeorm";
 import { User } from "./User";
 import { Tribe } from "./Tribe";
+import { Trip } from "./Trip";
 
 @Entity()
 export class Message {
@@ -15,6 +16,9 @@ export class Message {
 
   @Column({ nullable: true })
   tribeId: number;
+
+  @Column({ nullable: true })
+  tripId: number;
 
   @Column()
   content: string;
@@ -33,4 +37,8 @@ export class Message {
   @ManyToOne(() => Tribe, { nullable: true })
   @JoinColumn({ name: 'tribeId' })
   tribe: Tribe;
+
+  @ManyToOne(() => Trip, { nullable: true })
+  @JoinColumn({ name: 'tripId' })
+  trip: Trip;
 }

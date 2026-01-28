@@ -62,6 +62,7 @@
       btn.addEventListener('click', async function() {
         const userId = this.getAttribute('data-user-id');
         const userName = this.getAttribute('data-user-name');
+        const tribeId = '<%= tribe.id %>';
         
         if (!confirm('Are you sure you want to remove ' + userName + ' from the tribe?')) {
           return;
@@ -72,7 +73,8 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json'
-            }
+            },
+            body: JSON.stringify({ tribeId: parseInt(tribeId) })
           });
           
           if (response.ok) {

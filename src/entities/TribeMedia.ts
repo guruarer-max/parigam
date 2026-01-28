@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
 import { Tribe } from "./Tribe";
+import { Trip } from "./Trip";
 import { User } from "./User";
 
 @Entity()
@@ -9,6 +10,9 @@ export class TribeMedia {
 
   @Column()
   tribeId: number;
+
+  @Column({ nullable: true })
+  tripId: number;
 
   @Column({ nullable: true })
   uploadedBy: number;

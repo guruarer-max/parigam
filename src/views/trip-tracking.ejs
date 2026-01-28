@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Track Trip Participants - Tribe Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    h1 { color: #333; text-align: center; margin-top: 20px; }
+    .content { max-width: 1200px; width: 100%; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    #map { width: 100%; height: 500px; margin-bottom: 20px; }
+    .participants-list { padding: 20px 0; border-top: 1px solid #ddd; }
+    .participant-item { padding: 10px 0; border-bottom: 1px solid #eee; }
+    .participant-item:last-child { border-bottom: none; }
+    .participant-name { font-weight: bold; color: #333; }
+    .participant-location { color: #666; font-size: 14px; }
+    .btn { padding: 2px 4px; border: none; border-radius: 3px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; font-size: 9px; white-space: nowrap; font-weight: normal; background-color: #FF9800; color: white; }
+    .btn:hover { background-color: #F57C00; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>Track Trip Participants - <%= trip.name %></h1>
+    <div class="content">
+      <div id="map"></div>
+      
+      <div class="participants-list">
+        <h3>Participants</h3>
+        <% if(participants && participants.length > 0) { %>
+          <% participants.forEach(participant => { %>
+            <div class="participant-item">
+              <div class="participant-name"><%= participant.name %></div>
+              <div class="participant-location">
+                <% if(participant.latitude && participant.longitude) { %>
+                  📍 Lat: <%= participant.latitude %>, Lng: <%= participant.longitude %>
+                <% } else { %>
+                  <span style="color: #999;">Location not set</span>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <p>No participants in this trip.</p>
+        <% } %>
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 20px; margin-bottom: 40px;">
+      <a href="/trip-details/<%= trip.id %>" class="btn">Back to Trip Details</a>
+    </div>
+  </main>
+
+  <script>
+    let map;
+    const googleMapsApiKey = '<%= googleMapsApiKey %>';
+
+    function initMap() {
+      const defaultLocation = { lat: 20.5937, lng: 78.9629 };
+      
+      map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 5,
+        center: defaultLocation
+      });
+
+      // Add markers for each participant with location
+      const participants = <%- JSON.stringify(participants) %>;
+      
+      if (participants && participants.length > 0) {
+        participants.forEach(participant => {
+          if (participant.latitude && participant.longitude) {
+            const marker = new google.maps.Marker({
+              position: {
+                lat: parseFloat(participant.latitude),
+                lng: parseFloat(participant.longitude)
+              },
+              map: map,
+              title: participant.name
+            });
+
+            marker.addListener('click', () => {
+              const infoWindow = new google.maps.InfoWindow({
+                content: `<div><strong>${participant.name}</strong><br/>${participant.email}</div>`
+              });
+              infoWindow.open(map, marker);
+            });
+          }
+        });
+      }
+    }
+
+    window.addEventListener('load', initMap);
+  </script>
+
+  <script src="https://maps.googleapis.com/maps/api/js?key=<%= googleMapsApiKey %>&callback=initMap" async defer></script>
+  <%- include('footer.ejs') %>
+</body>
+</html>

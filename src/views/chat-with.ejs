@@ -8,16 +8,16 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
-    main { max-width: 900px; margin: 0 auto; padding: 0; margin-top: 0 !important; display: block; }
+    main { max-width: 900px; width: 100%; margin: 0 auto; padding: 0; margin-top: 0 !important; display: block; }
     
     /* Main Container */
-    .chat-container { background: white; border-radius: 0; box-shadow: 0 2px 15px rgba(0,0,0,0.1); overflow: visible !important; height: calc(100vh - 60px); max-height: none; display: flex; flex-direction: column; position: relative !important; margin: 0; margin-top: -2px; }
+    .chat-container { background: white; border-radius: 0; box-shadow: 0 2px 15px rgba(0,0,0,0.1); overflow: visible !important; height: calc(100vh - 60px); max-height: none; display: flex; flex-direction: column; position: relative !important; margin: 0; margin-top: -2px; width: 100%; min-width: 0; }
     
     /* Mobile Responsive */
     @media (max-width: 768px) {
       body { margin: 0 !important; padding: 0 !important; overflow-x: hidden !important; }
-      main { margin: 60px 0 0 0 !important; padding: 0 !important; max-width: 100%; overflow: visible !important; }
-      .chat-container { border-radius: 0; box-shadow: none; height: calc(100vh - 120px); max-height: none; margin: 0 !important; overflow: visible !important; position: relative !important; }
+      main { margin: 60px 0 0 0 !important; padding: 0 !important; max-width: 100%; width: 100%; overflow: visible !important; }
+      .chat-container { border-radius: 0; box-shadow: none; height: calc(100vh - 120px); max-height: none; margin: 0 !important; overflow: visible !important; position: relative !important; width: 100%; }
       .chat-header { padding: 10px 15px; font-size: 1em; gap: 10px; min-height: 40px; }
       .header-title { font-size: 1.1em; white-space: normal; min-width: 50px; padding: 5px; }
       .back-btn { background: transparent !important; border: none !important; color: #01579B !important; width: 40px; height: 40px; min-width: 40px; font-size: 1.5em; flex-shrink: 0; margin: 0; padding: 5px; border-radius: 50%; }
@@ -55,6 +55,12 @@
     .search-input { width: 100%; padding: 10px 15px; border: 2px solid #e9ecef; border-radius: 20px; font-size: 0.9em; outline: none; transition: border 0.3s; background: #f8f9fa; }
     .search-input:focus { border-color: #81D4FA; background: white; }
     .search-input::placeholder { color: #999; }
+    
+    /* Filter Tabs */
+    .filter-tabs { display: flex; gap: 10px; margin-top: 10px; }
+    .filter-tab { flex: 1; padding: 8px 15px; border: 2px solid #e9ecef; border-radius: 15px; background: #f8f9fa; color: #666; font-size: 0.85em; font-weight: 600; text-align: center; cursor: pointer; transition: all 0.3s; }
+    .filter-tab:hover { background: #e9ecef; }
+    .filter-tab.active { background: #B3E5FC; color: #01579B; border-color: #81D4FA; }
     
     /* Users List */
     .users-list { flex: 1; overflow-y: auto; }
@@ -112,6 +118,7 @@
 </head>
 <body>
   <%- include('header.ejs') %>
+  <% if (typeof trips === 'undefined') { trips = []; } %>
   <main>
     <div class="chat-container">
       <!-- List View -->
@@ -121,6 +128,12 @@
         </div>
         <div class="search-section">
           <input type="text" id="searchInput" class="search-input" placeholder="Search users and tribes..." oninput="filterChats()">
+          <div class="filter-tabs">
+            <div class="filter-tab active" id="filterAll" onclick="setFilter('all')">All</div>
+            <div class="filter-tab" id="filterUsers" onclick="setFilter('users')">Users</div>
+            <div class="filter-tab" id="filterTribes" onclick="setFilter('tribes')">Tribes</div>
+            <div class="filter-tab" id="filterTrips" onclick="setFilter('trips')">Trips</div>
+          </div>
         </div>
         <div class="users-list">
           <!-- All Chats (Unified List) -->
@@ -159,6 +172,23 @@
                 </div>
               <% }); %>
             <% } %>
+            <% if (trips && trips.length > 0) { %>
+              <% trips.forEach(function(trip) { %>
+                <div class="user-item" data-chat-id="trip-<%= trip.id %>" data-type="trip" data-id="<%= trip.id %>" onclick="openChat(<%= trip.id %>, '<%= trip.name.replace(/'/g, "\\'") %>', 'trip')">
+                  <div class="user-avatar" style="background: linear-gradient(135deg, #FFE082, #FFD54F); color: #795548;">
+                    <%= trip.name.charAt(0).toUpperCase() %>
+                  </div>
+                  <div class="user-info">
+                    <div class="user-header">
+                      <div class="user-name"><%= trip.name %></div>
+                      <div class="message-time" data-time="trip-<%= trip.id %>"><%= trip.destination ? trip.destination : '' %></div>
+                    </div>
+                    <div class="last-message" data-last-msg="trip-<%= trip.id %>"><%= trip.description ? trip.description : '' %></div>
+                  </div>
+                  <div class="unread-badge" data-unread="trip-<%= trip.id %>" style="display: none;">0</div>
+                </div>
+              <% }); %>
+            <% } %>
           </div>
         </div>
       </div>
@@ -184,20 +214,68 @@
   
   <script>
     const currentUserId = <%= currentUserId %>;
+    let currentFilter = 'all'; // Track current filter state
     
-    // Search/Filter function
-    function filterChats() {
+    // Filter tab switching
+    function setFilter(filter) {
+      currentFilter = filter;
+      
+      // Update active state on tabs
+      document.getElementById('filterAll').classList.remove('active');
+      document.getElementById('filterUsers').classList.remove('active');
+      document.getElementById('filterTribes').classList.remove('active');
+      document.getElementById('filterTrips').classList.remove('active');
+      
+      if (filter === 'all') {
+        document.getElementById('filterAll').classList.add('active');
+      } else if (filter === 'users') {
+        document.getElementById('filterUsers').classList.add('active');
+      } else if (filter === 'tribes') {
+        document.getElementById('filterTribes').classList.add('active');
+      } else if (filter === 'trips') {
+        document.getElementById('filterTrips').classList.add('active');
+      }
+      
+      // Apply the filter
+      applyFilter();
+    }
+    
+    // Apply current filter and search
+    function applyFilter() {
       const searchTerm = document.getElementById('searchInput').value.toLowerCase();
       const userItems = document.querySelectorAll('.user-item');
       
       userItems.forEach(item => {
         const userName = item.querySelector('.user-name').textContent.toLowerCase();
-        if (userName.includes(searchTerm)) {
+        const chatType = item.getAttribute('data-type');
+        
+        // Check search term match
+        const matchesSearch = userName.includes(searchTerm);
+        
+        // Check filter match
+        let matchesFilter = false;
+        if (currentFilter === 'all') {
+          matchesFilter = true;
+        } else if (currentFilter === 'users') {
+          matchesFilter = chatType === 'user';
+        } else if (currentFilter === 'tribes') {
+          matchesFilter = chatType === 'tribe';
+        } else if (currentFilter === 'trips') {
+          matchesFilter = chatType === 'trip';
+        }
+        
+        // Show only if matches both search and filter
+        if (matchesSearch && matchesFilter) {
           item.style.display = 'flex';
         } else {
           item.style.display = 'none';
         }
       });
+    }
+    
+    // Search/Filter function (called on input)
+    function filterChats() {
+      applyFilter();
     }
     
     // Use existing socket from header
@@ -221,9 +299,22 @@
       // Ignore errors
     }
     
-    // Get all tribe IDs from the page
+    // Restore last messages from localStorage for persistent sorting
+    try {
+      const storedLastMessages = localStorage.getItem('chatLastMessages');
+      if (storedLastMessages) {
+        lastMessages = JSON.parse(storedLastMessages);
+        console.log('✅ Restored chat message history from localStorage');
+      }
+    } catch (e) {
+      console.error('Error restoring last messages from localStorage:', e);
+    }
+    
+    // Get all tribe and trip IDs from the page
     const tribeElements = document.querySelectorAll('[data-type="tribe"]');
     const tribeIds = Array.from(tribeElements).map(el => parseInt(el.getAttribute('data-id')));
+    const tripElements = document.querySelectorAll('[data-type="trip"]');
+    const tripIds = Array.from(tripElements).map(el => parseInt(el.getAttribute('data-id')));
     
     if (socket.connected) {
       socket.emit('join_user_room', currentUserId);
@@ -231,12 +322,20 @@
       tribeIds.forEach(tribeId => {
         socket.emit('join_tribe', tribeId);
       });
+      // Join all trip rooms
+      tripIds.forEach(tripId => {
+        socket.emit('join_trip', tripId);
+      });
     } else {
       socket.on('connect', () => {
         socket.emit('join_user_room', currentUserId);
         // Join all tribe rooms
         tribeIds.forEach(tribeId => {
           socket.emit('join_tribe', tribeId);
+        });
+        // Join all trip rooms
+        tripIds.forEach(tripId => {
+          socket.emit('join_trip', tripId);
         });
       });
     }
@@ -246,6 +345,9 @@
       socket.emit('join_user_room', currentUserId);
       tribeIds.forEach(tribeId => {
         socket.emit('join_tribe', tribeId);
+      });
+      tripIds.forEach(tripId => {
+        socket.emit('join_trip', tripId);
       });
     });
     
@@ -268,9 +370,21 @@
     
 
     
-    // Request notification permission
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
+    // Request notification permission with better handling
+    if ('Notification' in window) {
+      console.log('🔔 Notification API available. Current permission:', Notification.permission);
+      if (Notification.permission === 'default') {
+        console.log('🔔 Requesting notification permission...');
+        Notification.requestPermission().then((permission) => {
+          console.log('🔔 Notification permission result:', permission);
+        });
+      } else if (Notification.permission === 'granted') {
+        console.log('✅ Notifications already granted');
+      } else if (Notification.permission === 'denied') {
+        console.warn('⚠️ Notifications are blocked by the browser. User must enable them in browser settings.');
+      }
+    } else {
+      console.warn('⚠️ Notification API not available in this browser');
     }
     
     // Initialize and sort chat lists by most recent messages
@@ -285,15 +399,15 @@
         allChats.forEach(chat => {
           const chatType = chat.getAttribute('data-type');
           const chatId = chat.getAttribute('data-id');
-          const apiUrl = chatType === 'tribe' ? `/api/messages/tribe/${chatId}` : `/api/messages/${chatId}`;
+          const apiUrl = chatType === 'tribe' ? `/api/messages/tribe/${chatId}` : (chatType === 'trip' ? `/api/messages/trip/${chatId}` : `/api/messages/${chatId}`);
           
           promises.push(
             fetch(apiUrl)
               .then(r => r.json())
               .then(messages => ({
                 chatId: `${chatType}-${chatId}`,
-                timestamp: messages.length > 0 ? new Date(messages[messages.length - 1].createdAt) : new Date(0),
-                lastMessage: messages.length > 0 ? messages[messages.length - 1].content : ''
+                timestamp: messages.length > 0 ? new Date(messages[0].createdAt) : new Date(0),
+                lastMessage: messages.length > 0 ? messages[0].content : ''
               }))
               .catch(() => ({ chatId: `${chatType}-${chatId}`, timestamp: new Date(0), lastMessage: '' }))
           );
@@ -318,12 +432,20 @@
           }
         });
         
+        // Persist updated lastMessages to localStorage
+        try {
+          localStorage.setItem('chatLastMessages', JSON.stringify(lastMessages));
+          console.log('✅ Chat message history saved to localStorage');
+        } catch (e) {
+          console.warn('Could not save message history to localStorage:', e);
+        }
+        
         // Sort the unified list
         sortChatList('allChatsList');
         
-        console.log('✅ Chat list sorted by most recent messages');
       } catch (e) {
-        console.log('Error initializing chat order:', e);
+        // Error initializing chat order
+        console.warn('Error initializing chat order:', e);
       }
     }
     
@@ -335,21 +457,44 @@
       items.sort((a, b) => {
         const chatIdA = a.getAttribute('data-chat-id');
         const chatIdB = b.getAttribute('data-chat-id');
-        const timeA = lastMessages[chatIdA]?.timestamp || new Date(0);
-        const timeB = lastMessages[chatIdB]?.timestamp || new Date(0);
+        
+        // Get timestamps and convert to Date objects if they're strings
+        let timeA = lastMessages[chatIdA]?.timestamp;
+        let timeB = lastMessages[chatIdB]?.timestamp;
+        
+        // Convert strings to Date if needed
+        if (typeof timeA === 'string') {
+          timeA = new Date(timeA);
+        } else if (!(timeA instanceof Date)) {
+          timeA = new Date(0);
+        }
+        
+        if (typeof timeB === 'string') {
+          timeB = new Date(timeB);
+        } else if (!(timeB instanceof Date)) {
+          timeB = new Date(0);
+        }
+        
         return timeB - timeA; // Most recent first
       });
       
       items.forEach(item => container.appendChild(item));
+      console.log('✅ Chat list sorted - ' + items.length + ' chats reordered');
     }
     
     // Initialize chat order after a short delay to ensure DOM is ready
     setTimeout(async () => {
+      // First sort with existing data from localStorage (immediate feedback)
+      if (Object.keys(lastMessages).length > 0) {
+        console.log('📋 Sorting chats using persistent data from localStorage');
+        sortChatList('allChatsList');
+      }
+      
+      // Then fetch fresh data to ensure we have the latest message timestamps
       await initializeChatOrder();
       
       // After DOM is fully ready, restore unread indicators from localStorage
       try {
-        console.log('🔴 Restoring unread indicators after DOM ready...');
         Object.keys(unreadCounts).forEach(chatId => {
           const count = unreadCounts[chatId];
           if (count > 0) {
@@ -371,23 +516,73 @@
     
     // Listen for incoming messages
     socket.on('receive_message', (message) => {
-      const chatId = message.tribeId ? `tribe-${message.tribeId}` : `user-${message.senderId === currentUserId ? message.receiverId : message.senderId}`;
-      const type = message.tribeId ? 'tribe' : 'user';
-      const id = message.tribeId || (message.senderId === currentUserId ? message.receiverId : message.senderId);
+      console.log('📨 Received message:', { 
+        type: message.tribeId ? 'tribe' : message.tripId ? 'trip' : 'user',
+        content: message.content,
+        senderId: message.senderId,
+        currentUserId: currentUserId,
+        senderName: message.sender ? message.sender.name : 'Unknown'
+      });
+      
+      let chatId, type, id;
+      
+      if (message.tribeId) {
+        chatId = `tribe-${message.tribeId}`;
+        type = 'tribe';
+        id = message.tribeId;
+      } else if (message.tripId) {
+        chatId = `trip-${message.tripId}`;
+        type = 'trip';
+        id = message.tripId;
+      } else {
+        // For 1-on-1 messages, determine the chat ID based on whether it's sent or received
+        const otherUserId = message.senderId === currentUserId ? message.receiverId : message.senderId;
+        chatId = `user-${otherUserId}`;
+        type = 'user';
+        id = otherUserId;
+      }
+      
+      console.log('📨 Processed message:', { type, id, chatId, isSender: message.senderId === currentUserId });
       
       // Update last message
       updateLastMessage(chatId, message.content, message);
       
       // Check if it's for current open chat
       if (currentChatType === type && currentChatId === id) {
-        addMessageToUI(message);
+        console.log('📨 Message is for current open chat, adding to UI');
+        // Only add if not already added (prevent duplicates from REST API + socket)
+        const existingMessages = document.querySelectorAll('.message');
+        const isDuplicate = Array.from(existingMessages).some(msg => {
+          return msg.textContent.includes(message.content) && 
+                 msg.textContent.includes(new Date(message.createdAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}));
+        });
+        
+        if (!isDuplicate) {
+          addMessageToUI(message);
+        }
       } else {
+        // Message is for a different chat, mark as unread
+        console.log('📨 Message is for inactive chat, marking as unread');
         incrementUnread(chatId);
-        showNotification(message);
+        
+        // Only show notification if user is NOT the sender (receiver only)
+        if (message.senderId !== currentUserId) {
+          console.log('📨 Showing notification for receiver');
+          showNotification(message);
+        } else {
+          console.log('📨 Not showing notification (user is sender)');
+        }
       }
       
-      // Move chat to top of list
+      // Move chat to top of list and re-sort
       moveToTop(chatId);
+      sortChatList('allChatsList');
+    });
+    
+    // Listen for message errors
+    socket.on('message-error', (data) => {
+      console.error('❌ Message error:', data.error);
+      // Optionally show error to user in UI
     });
     
     function escapeHtml(text) {
@@ -414,6 +609,13 @@
     function updateLastMessage(chatId, content, message) {
       const timestamp = new Date(message.createdAt || Date.now());
       lastMessages[chatId] = { content, timestamp };
+      
+      // Persist to localStorage for persistent sorting across sessions
+      try {
+        localStorage.setItem('chatLastMessages', JSON.stringify(lastMessages));
+      } catch (e) {
+        console.warn('Could not save message history to localStorage:', e);
+      }
       
       // Update message preview
       const lastMsgEl = document.querySelector(`[data-last-msg="${chatId}"]`);
@@ -452,6 +654,8 @@
       
       const badgeEl = document.querySelector(`[data-unread="${chatId}"]`);
       const itemEl = document.querySelector(`[data-chat-id="${chatId}"]`);
+      const redDotEl = itemEl ? itemEl.querySelector('.red-dot') : null;
+      
       if (badgeEl) {
         badgeEl.textContent = unreadCounts[chatId]; // Show exact count
         badgeEl.style.display = 'block';
@@ -459,17 +663,30 @@
       if (itemEl) {
         itemEl.classList.add('has-unread');
       }
+      
+      // Show red dot on avatar
+      if (redDotEl) {
+        redDotEl.style.display = 'block';
+        console.log('🔴 Red dot added to chat:', chatId);
+      }
+      
+      // Call header function to update header badge if it exists
+      if (window.updateHeaderBadge) {
+        window.updateHeaderBadge();
+      }
     }
     
     function clearUnread(chatId) {
       const previousCount = unreadCounts[chatId] || 0;
       unreadCounts[chatId] = 0;
       
-      // Save to localStorage
+      // Save to localStorage immediately
       localStorage.setItem('chatUnreadCounts', JSON.stringify(unreadCounts));
       
       const badgeEl = document.querySelector(`[data-unread="${chatId}"]`);
       const itemEl = document.querySelector(`[data-chat-id="${chatId}"]`);
+      const redDotEl = itemEl ? itemEl.querySelector('.red-dot') : null;
+      
       if (badgeEl) {
         badgeEl.style.display = 'none';
       }
@@ -477,54 +694,100 @@
         itemEl.classList.remove('has-unread');
       }
       
-      // Clear from global header badge
-      if (window.clearChatNotifications && previousCount > 0) {
-        window.clearChatNotifications(chatId, previousCount);
+      // Hide red dot on avatar
+      if (redDotEl) {
+        redDotEl.style.display = 'none';
+        console.log('🔴 Red dot removed from chat:', chatId);
+      }
+      
+      // Clear from global header badge with retries if function not available yet
+      if (previousCount > 0) {
+        const clearGlobalBadge = () => {
+          if (window.clearChatNotifications) {
+            window.clearChatNotifications(chatId, previousCount);
+          } else {
+            // Retry after a short delay if function not available
+            setTimeout(clearGlobalBadge, 100);
+          }
+        };
+        clearGlobalBadge();
       }
     }
     
     function moveToTop(chatId) {
-      console.log('moveToTop called with chatId:', chatId);
       const itemEl = document.querySelector(`[data-chat-id="${chatId}"]`);
-      console.log('Found item element:', itemEl ? 'YES' : 'NO', itemEl);
       
       if (itemEl) {
         const container = document.getElementById('allChatsList');
-        console.log('Target container:', container ? container.id : 'NOT FOUND');
         
         if (container && container.firstChild !== itemEl) {
-          console.log('Moving element to top of unified chat list');
           container.insertBefore(itemEl, container.firstChild);
-          console.log('✓ Element moved successfully');
           return true;
         } else if (container && container.firstChild === itemEl) {
-          console.log('Element already at top');
           return true;
         } else {
-          console.log('❌ Container not found');
           return false;
         }
       } else {
-        console.log('❌ Item element not found for chatId:', chatId);
         return false;
       }
     }
     
+    function playNotificationSound() {
+      // Play sound notification
+      try {
+        const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OWhUhEJT6Xl77BdGwc2jdXvxnMpBSh+zPDdkUELElyx6OyrWBQJQJre8cR0KwUqf87y2Ik2Bhxqv/DloVIRCU6k5O+xYBoHNIzU78d0KgUofs3x3I9ACxNbr+jrrVoVCT+Y3vLGdSwGKn/O8tmIMgYbab7w5qFSEgpNpOTwsmAaBzSM1O/HdCsFKH7M8tyQPwsUXLDo7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYpf87y2og2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxRcsOnrrVoVCUGY3vLGdSwGKn/O8tqJNgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8tyQPwsUXLDo7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1yw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3JA/CxRcsOnrrVoVCUGY3vLGdSwGKn/O8tqJNgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8tyQPwsTW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxNbsOjsrVoVCUGY3vLGdSwGKn/O8tqINgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8dyQPwsUW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x');
+        audio.play().catch(() => {});
+        console.log('🔊 Notification sound played');
+      } catch (e) {
+        console.warn('Could not play notification sound:', e);
+      }
+    }
+    
     function showNotification(message) {
+      console.log('🔔 showNotification called with message:', {
+        content: message.content,
+        senderId: message.senderId,
+        currentUserId: currentUserId,
+        senderName: message.sender ? message.sender.name : 'Unknown',
+        notificationPermission: Notification.permission
+      });
+      
       // Browser notification
-      if ('Notification' in window && Notification.permission === 'granted') {
-        const title = message.sender ? message.sender.name : 'New Message';
-        new Notification(title, {
-          body: message.content,
-          icon: '/favicon.ico'
-        });
+      if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+          try {
+            const title = message.sender ? message.sender.name : 'New Message';
+            new Notification(title, {
+              body: message.content,
+              icon: '/favicon.ico',
+              tag: 'chat-notification'
+            });
+            console.log('✅ Browser notification shown successfully');
+          } catch (e) {
+            console.error('❌ Error showing browser notification:', e);
+          }
+        } else if (Notification.permission === 'default') {
+          console.log('🔔 Notification permission not yet granted. Requesting...');
+          Notification.requestPermission().then((permission) => {
+            console.log('🔔 Permission response:', permission);
+            if (permission === 'granted') {
+              const title = message.sender ? message.sender.name : 'New Message';
+              new Notification(title, {
+                body: message.content,
+                icon: '/favicon.ico',
+                tag: 'chat-notification'
+              });
+              console.log('✅ Browser notification shown after permission request');
+            }
+          });
+        } else if (Notification.permission === 'denied') {
+          console.warn('⚠️ Notifications are blocked. User needs to enable in browser settings.');
+        }
       }
       
-      // Play sound (optional)
-      try {
-        const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OWhUhEJT6Xl77BdGwc2jdXvxnMpBSh+zPDdkUELElyx6OyrWBQJQJre8cR0KwUqf87y2Ik2Bhxqv/DloVIRCU6k5O+xYBoHNIzU78d0KgUofs3x3I9ACxNbr+jrrVoVCT+Y3vLGdSwGKn/O8tmIMgYbab7w5qFSEgpNpOTwsmAaBzSM1O/HdCsFKH7M8tyQPwsUXLDo7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYpf87y2og2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxRcsOnrrVoVCUGY3vLGdSwGKn/O8tqJNgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8tyQPwsUXLDo7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1yw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3JA/CxRcsOnrrVoVCUGY3vLGdSwGKn/O8tqJNgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8tyQPwsTW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxNbsOjsrVoVCUGY3vLGdSwGKn/O8tqINgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8dyQPwsUW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxNbsOjsrVoVCUGY3vLGdSwGKn/O8tqINgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8dyQPwsUW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x');
-        audio.play().catch(() => {});
-      } catch (e) {}
+      // Play sound notification (always, regardless of notification permission)
+      playNotificationSound();
     }
     
     function openChat(id, name, type) {
@@ -545,6 +808,8 @@
       // Join appropriate room
       if (type === 'tribe') {
         socket.emit('join_tribe', id);
+      } else if (type === 'trip') {
+        socket.emit('join_trip', id);
       }
       
       // Load messages
@@ -555,9 +820,11 @@
       document.getElementById('listView').classList.remove('hidden');
       document.getElementById('chatView').classList.remove('active');
       
-      // Leave tribe room if needed
+      // Leave room if needed
       if (currentChatType === 'tribe') {
         socket.emit('leave_tribe', currentChatId);
+      } else if (currentChatType === 'trip') {
+        socket.emit('leave_trip', currentChatId);
       }
       
       // Clear global variable so header resumes showing notifications
@@ -569,8 +836,14 @@
     
     async function loadMessages(id, type) {
       try {
-        const url = type === 'tribe' ? `/api/messages/tribe/${id}` : `/api/messages/${id}`;
+        const url = type === 'tribe' ? `/api/messages/tribe/${id}` : (type === 'trip' ? `/api/messages/trip/${id}` : `/api/messages/${id}`);
         const response = await fetch(url);
+        
+        if (!response.ok) {
+          console.error(`Failed to load messages: ${response.status} ${response.statusText}`);
+          return;
+        }
+        
         const data = await response.json();
         
         // Handle different response formats
@@ -579,11 +852,13 @@
         const messagesDiv = document.getElementById('messages');
         messagesDiv.innerHTML = '';
         
-        messages.forEach(msg => {
+        // Reverse messages array so oldest messages are at bottom and newest at top
+        messages.reverse().forEach(msg => {
           addMessageToUI(msg);
         });
         
         scrollToBottom();
+        console.log(`✅ Loaded ${messages.length} messages for ${type} chat`);
       } catch (error) {
         console.error('Error loading messages:', error);
       }
@@ -596,12 +871,13 @@
       const isSent = message.senderId === currentUserId;
       messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
       
-      const time = new Date(message.createdAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+      const messageDate = new Date(message.createdAt);
+      const time = messageDate.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
       
       let bubbleHTML = '<div class="bubble">';
       
-      // Show sender name in group chats for received messages
-      if (currentChatType === 'tribe' && !isSent && message.sender) {
+      // Show sender name in group chats (tribe or trip) for received messages
+      if ((currentChatType === 'tribe' || currentChatType === 'trip') && !isSent && message.sender) {
         bubbleHTML += `<div class="sender-name">${escapeHtml(message.sender.name)}</div>`;
       }
       
@@ -628,11 +904,14 @@
       
       try {
         const payload = {
-          content: content
+          content: content,
+          senderId: currentUserId
         };
         
         if (currentChatType === 'tribe') {
           payload.tribeId = currentChatId;
+        } else if (currentChatType === 'trip') {
+          payload.tripId = currentChatId;
         } else {
           payload.receiverId = currentChatId;
         }
@@ -644,12 +923,23 @@
         });
         
         if (response.ok) {
+          const savedMsg = await response.json();
           input.value = '';
           input.style.height = 'auto'; // Reset textarea height
-          // Don't add to UI here - socket event will handle it
+          
+          // For 1-on-1 messages, add immediately (receiver only gets via socket)
+          // For group chats (tribe/trip), let socket.io handle it (all members need to see)
+          if (currentChatType === 'user') {
+            addMessageToUI(savedMsg);
+          }
+        } else {
+          const err = await response.json();
+          console.error('Error sending message:', err);
+          socket.emit('message-error', { error: err.error || 'Failed to send message' });
         }
       } catch (error) {
         console.error('Error sending message:', error);
+        socket.emit('message-error', { error: 'Failed to send message' });
       }
     }
     
@@ -673,13 +963,11 @@
     
     if (openTribeId) {
       // Find tribe name
-      <% if (tribes && tribes.length > 0) { %>
-        const tribes = <%- JSON.stringify(tribes.map(t => ({ id: t.id, name: t.name }))) %>;
-        const tribe = tribes.find(t => t.id === parseInt(openTribeId));
-        if (tribe) {
-          setTimeout(() => openChat(tribe.id, tribe.name, 'tribe'), 100);
-        }
-      <% } %>
+      const tribesData = <%- JSON.stringify(tribes && tribes.length > 0 ? tribes.map(t => ({ id: t.id, name: t.name })) : []) %>;
+      const tribe = tribesData.find(t => t.id === parseInt(openTribeId));
+      if (tribe) {
+        setTimeout(() => openChat(tribe.id, tribe.name, 'tribe'), 100);
+      }
     }
   </script>
 </body>

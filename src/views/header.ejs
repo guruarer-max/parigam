@@ -2,6 +2,13 @@
   <div class="header-container">
     <% if(loggedIn) { %>
     <div class="header-icons-left">
+      <a href="/logout" class="header-icon-link logout-btn" title="Logout">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </a>
       <a href="/menu" class="header-icon-link" title="Home">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -17,12 +24,12 @@
     </div>
     <% } %>
     <div class="header-logo-section">
-      <img src="/uploads/Parigam_Logo.jpeg" alt="Parigam Logo" class="header-logo">
+      <img src="/uploads/Parigam_Logo.jpeg" alt="Parigam Logo" class="header-logo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%2290%22 fill=%22%23FF9800%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2248%22 fill=%22white%22 font-weight=%22bold%22%3EP%3C/text%3E%3C/svg%3E'">
       <span class="header-name">Parigam</span>
     </div>
     <% if(loggedIn) { %>
     <div class="header-icons-right">
-      <a href="/chat" class="header-icon-link" id="chatIconLink" title="Chat">
+      <a href="/chat?mode=users-only" class="header-icon-link" id="chatIconLink" title="Chat">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
         </svg>
@@ -61,7 +68,7 @@
       <circle cx="12" cy="10" r="3"></circle>
     </svg>
   </a>
-  <a href="/chat" class="mobile-nav-link" id="mobileChatIconLink" title="Chat">
+  <a href="/chat?mode=users-only" class="mobile-nav-link" id="mobileChatIconLink" title="Chat">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
     </svg>
@@ -98,9 +105,12 @@
     const mobileBadge = document.getElementById('mobileChatNotificationBadge');
     if (!badge) return;
     
-    // Load unread count from localStorage - count number of chats with unread messages
-    const storedChatCounts = JSON.parse(localStorage.getItem('chatUnreadCounts') || '{}');
-    let totalUnread = Object.keys(storedChatCounts).filter(chatId => storedChatCounts[chatId] > 0).length;
+    // Track per-chat unread counts - restore from localStorage
+    const storedCounts = localStorage.getItem('chatUnreadCounts');
+    let chatUnreadCounts = storedCounts ? JSON.parse(storedCounts) : {};
+    
+    // Calculate initial total unread
+    let totalUnread = Object.keys(chatUnreadCounts).filter(chatId => chatUnreadCounts[chatId] > 0).length;
     updateBadge(totalUnread);
     
     function updateBadge(count) {
@@ -124,6 +134,20 @@
       
       localStorage.setItem('totalUnreadMessages', count.toString());
     }
+    
+    // Expose function to update header badge from other pages
+    window.updateHeaderBadge = function() {
+      // Recalculate total unread - count number of chats with unread messages
+      const storedCounts = localStorage.getItem('chatUnreadCounts');
+      const counts = storedCounts ? JSON.parse(storedCounts) : {};
+      const newTotal = Object.keys(counts).filter(chatId => counts[chatId] > 0).length;
+      
+      if (newTotal !== totalUnread) {
+        totalUnread = newTotal;
+        updateBadge(totalUnread);
+        console.log('📊 Header badge updated:', totalUnread);
+      }
+    };
     
     // Connect to socket for real-time updates (create only if doesn't exist)
     if (!window.socket) {
@@ -169,10 +193,6 @@
     if (socket.connected && currentUserId) {
       joinAllRooms();
     }
-    
-    // Track per-chat unread counts - restore from localStorage
-    const storedCounts = localStorage.getItem('chatUnreadCounts');
-    const chatUnreadCounts = storedCounts ? JSON.parse(storedCounts) : {};
     
     socket.on('receive_message', (message) => {
       // Don't count our own messages

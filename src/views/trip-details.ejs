@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= trip.name %> - Trip Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; max-width: 900px; margin: 0 auto; width: 100%; padding: 20px; }
+    h1 { color: #333; text-align: center; margin-top: 20px; }
+    .content { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .trip-header { margin-bottom: 30px; border-bottom: 2px solid #FF9800; padding-bottom: 20px; }
+    .trip-name { font-size: 2em; font-weight: bold; color: #333; margin: 0 0 10px 0; }
+    .trip-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px; }
+    .meta-item { padding: 10px; background: #f9f9f9; border-radius: 4px; }
+    .meta-label { font-weight: bold; color: #666; font-size: 0.9em; }
+    .meta-value { font-size: 1.1em; color: #333; margin-top: 5px; }
+    .section { margin: 30px 0; }
+    .section-title { font-size: 1.3em; font-weight: bold; color: #333; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .description { color: #666; font-size: 1em; line-height: 1.6; background: #f9f9f9; padding: 15px; border-radius: 4px; }
+    .participants-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .participant-item { padding: 12px; border: 1px solid #ddd; border-radius: 4px; text-align: center; background: #f9f9f9; position: relative; }
+    .participant-name { font-weight: bold; color: #333; }
+    .remove-btn { position: absolute; top: 5px; right: 5px; background: #d32f2f; color: white; border: none; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-size: 11px; }
+    .remove-btn:hover { background: #b71c1c; }
+    .empty-state { color: #999; text-align: center; padding: 20px; }
+    .action-buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .btn { padding: 10px 20px; background: #FF9800; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 1em; white-space: nowrap; }
+    .btn:hover { background: #F57C00; }
+    .btn-secondary { background: #666; }
+    .btn-secondary:hover { background: #555; }
+    .btn-danger { background: #d32f2f; }
+    .btn-danger:hover { background: #b71c1c; }
+    .expense-item { padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px; background: #f9f9f9; }
+    .expense-header { display: flex; justify-content: space-between; align-items: start; }
+    .expense-description { font-weight: bold; color: #333; font-size: 1.05em; }
+    .expense-details { font-size: 0.9em; color: #666; margin-top: 5px; }
+    .expense-amount { font-size: 1.3em; font-weight: bold; color: #FF9800; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 20px; padding: 10px; }
+    .media-item { position: relative; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s ease; width: 100%; height: auto; }
+    .media-item:hover { transform: scale(1.05); }
+    .media-item img, .media-item video { width: 100%; height: 120px; object-fit: cover; display: block; }
+    .delete-btn { position: absolute; top: 5px; right: 5px; background: #d32f2f; color: white; border: none; padding: 2px 4px; border-radius: 3px; cursor: pointer; font-size: 9px; z-index: 10; font-weight: normal; }
+    .delete-btn:hover { background: #b71c1c; }
+    .upload-form { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px; }
+    .upload-form label { display: block; margin-bottom: 10px; font-weight: bold; }
+    .upload-form input[type="file"] { padding: 8px; margin-bottom: 10px; }
+    .submit-btn { background: #FF9800; color: white; padding: 10px 20px; font-size: 1em; font-weight: normal; border: none; border-radius: 4px; cursor: pointer; }
+    .submit-btn:hover { background: #F57C00; }
+    .upload-form { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px; }
+    .upload-form label { display: block; margin-bottom: 10px; font-weight: bold; }
+    .upload-form input[type="file"] { padding: 8px; margin-bottom: 10px; }
+    .message { padding: 10px; margin: 10px 0; border-radius: 4px; }
+    .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      animation: fadeIn 0.3s ease;
+    }
+    .lightbox-modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .lightbox-content {
+      position: relative;
+      max-width: 90%;
+      max-height: 90vh;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .lightbox-content img, .lightbox-content video {
+      width: 100%;
+      height: auto;
+      max-height: 85vh;
+      border-radius: 8px;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      color: white;
+      font-size: 40px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+    .lightbox-close:hover {
+      color: #FF9800;
+    }
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: white;
+      font-size: 30px;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.3s ease;
+      padding: 10px;
+    }
+    .lightbox-prev {
+      left: 10px;
+    }
+    .lightbox-next {
+      right: 10px;
+    }
+    .lightbox-nav:hover {
+      color: #FF9800;
+    }
+    .lightbox-info {
+      color: white;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    /* Floating Action Button */
+    .fab-container {
+      position: relative;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      margin-top: 20px;
+      padding-right: 10px;
+    }
+
+    .fab-button-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fab-menu {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .fab-menu.open {
+      display: flex;
+    }
+
+    .fab-menu-item {
+      background: white;
+      border: 2px solid #FF9800;
+      color: #FF9800;
+      padding: 12px 20px;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fab-menu-item:hover {
+      background: #FF9800;
+      color: white;
+      transform: translateX(-5px);
+    }
+
+    /* Plus Button */
+    .fab-button {
+      width: 50px;
+      height: 50px;
+      background: white;
+      border: 2px solid #FF9800;
+      color: #FF9800;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0;
+      transition: all 0.3s ease;
+      font-size: 32px;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .fab-button:hover {
+      color: white;
+      background: #FF9800;
+    }
+
+    .fab-button.open {
+      color: white;
+      background: #FF9800;
+    }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <div class="content">
+      <div class="trip-header">
+        <h1 style="margin: 0; color: #FF9800;"><%= trip.name %></h1>
+        <div class="trip-meta">
+          <div class="meta-item">
+            <div class="meta-label">Source Location</div>
+            <div class="meta-value"><%= trip.source || 'Not specified' %></div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Destination</div>
+            <div class="meta-value"><%= trip.destination || 'Not specified' %></div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Tribe</div>
+            <div class="meta-value"><%= trip.tribe.name %></div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Start Date</div>
+            <div class="meta-value"><%= trip.startDate ? new Date(trip.startDate).toLocaleDateString() : 'Not set' %></div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">End Date</div>
+            <div class="meta-value"><%= trip.endDate ? new Date(trip.endDate).toLocaleDateString() : 'Not set' %></div>
+          </div>
+        </div>
+      </div>
+
+      <% if (trip.description) { %>
+      <div class="section">
+        <div class="section-title">Description</div>
+        <div class="description"><%= trip.description %></div>
+      </div>
+      <% } %>
+
+      <div class="section">
+        <div class="section-title" style="margin: 0;">Trip Participants</div>
+        <% if (participants && participants.length > 0) { %>
+          <div class="participants-list">
+            <% participants.forEach(participant => { %>
+              <div class="participant-item">
+                <div class="participant-name"><%= participant.name %></div>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <div class="empty-state">No participants added to this trip yet.</div>
+        <% } %>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Trip Media</div>
+
+        <% if (tripMedia && tripMedia.length > 0) { %>
+          <div class="media-grid">
+            <% tripMedia.forEach((media, index) => { %>
+              <div class="media-item" data-index="<%= index %>" onclick="openLightbox(<%= index %>)">
+                <% if (media.fileType && media.fileType.startsWith('image')) { %>
+                  <img src="<%= media.fileUrl %>" alt="Trip photo">
+                <% } else { %>
+                  <video style="width: 100%; height: 150px; display: block;" crossorigin="anonymous">
+                    <source src="<%= media.fileUrl %>" type="<%= media.fileType %>">
+                    Your browser does not support the video tag.
+                  </video>
+                <% } %>
+                <div style="padding: 8px; background: #f0f0f0; font-size: 12px; color: #666;">
+                  <div>Uploaded by: <%= media.uploader ? media.uploader.name : 'Unknown' %></div>
+                </div>
+                <% if(currentUserId === media.uploadedBy || trip.creatorId === currentUserId) { %>
+                  <form action="/delete-trip-media/<%= trip.id %>" method="POST" style="display: inline;" onclick="event.stopPropagation();">
+                    <input type="hidden" name="mediaKey" value="<%= media.fileKey %>">
+                    <button type="submit" class="delete-btn">Delete</button>
+                  </form>
+                <% } %>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <div class="empty-state">No media uploaded yet.</div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="fab-container">
+        <div class="fab-button-wrapper">
+          <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
+          <div class="fab-menu" id="fabMenu">
+            <a href="/trip-expenses/<%= trip.id %>" class="fab-menu-item">💰 Enter Expense</a>
+            <button class="fab-menu-item" onclick="document.getElementById('mediaInput').click(); closeFabMenu();" style="border: none; background: white; cursor: pointer; display: flex; align-items: center; gap: 8px;">📸 Upload Media</button>
+            <a href="/trip-tracking/<%= trip.id %>" class="fab-menu-item">📍 Track</a>
+          </div>
+        </div>
+      </div>
+
+      <input type="file" id="mediaInput" multiple accept="image/*,video/*" style="display: none;">
+      <div id="uploadMessage"></div>
+
+      <div class="action-buttons" style="justify-content: center; margin-top: 30px;">
+        <a href="/tribe-trips/<%= trip.tribeId %>" class="btn btn-secondary">Back to Trips</a>
+        <% if (trip.creatorId === currentUserId) { %>
+          <a href="/edit-trip/<%= trip.id %>" class="btn">Edit Trip</a>
+          <a href="/trip-expense-list/<%= trip.id %>" class="btn">View Expenses</a>
+          <button onclick="confirmDeleteTrip()" class="btn btn-danger">Delete Trip</button>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <div id="lightboxModal" class="lightbox-modal">
+    <div class="lightbox-content">
+      <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+      <span class="lightbox-nav lightbox-prev" onclick="previousMedia()">&#10094;</span>
+      <span class="lightbox-nav lightbox-next" onclick="nextMedia()">&#10095;</span>
+      <div id="lightboxMediaContainer"></div>
+      <div class="lightbox-info">
+        <span id="lightboxCounter"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Media lightbox
+    const mediaList = [
+      <% tripMedia.forEach((media, index) => { %>
+        {
+          url: '<%= media.fileUrl %>',
+          type: '<%= media.fileType %>',
+          uploader: '<%= media.uploader ? media.uploader.name : 'Unknown' %>'
+        }<%= index < tripMedia.length - 1 ? ',' : '' %>
+      <% }); %>
+    ];
+    
+    let currentMediaIndex = 0;
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxContainer = document.getElementById('lightboxMediaContainer');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    
+    function openLightbox(index) {
+      if (mediaList.length === 0) return;
+      currentMediaIndex = index;
+      displayMedia();
+      lightboxModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function closeLightbox() {
+      lightboxModal.classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+    
+    function displayMedia() {
+      const media = mediaList[currentMediaIndex];
+      lightboxContainer.innerHTML = '';
+      
+      if (media.type.startsWith('image')) {
+        const img = document.createElement('img');
+        img.src = media.url;
+        img.alt = 'Trip media';
+        lightboxContainer.appendChild(img);
+      } else {
+        const video = document.createElement('video');
+        video.controls = true;
+        video.autoplay = true;
+        video.crossOrigin = 'anonymous';
+        video.style.width = '100%';
+        video.style.height = 'auto';
+        video.style.maxHeight = '85vh';
+        video.style.borderRadius = '8px';
+        video.preload = 'auto';
+        
+        const source = document.createElement('source');
+        source.src = media.url;
+        source.type = media.type;
+        video.appendChild(source);
+        
+        const text = document.createElement('p');
+        text.textContent = 'Your browser does not support the video tag.';
+        text.style.color = 'white';
+        text.style.textAlign = 'center';
+        video.appendChild(text);
+        
+        lightboxContainer.appendChild(video);
+        video.load();
+      }
+      
+      lightboxCounter.textContent = `${currentMediaIndex + 1} / ${mediaList.length}`;
+    }
+    
+    function nextMedia() {
+      if (mediaList.length === 0) return;
+      currentMediaIndex = (currentMediaIndex + 1) % mediaList.length;
+      displayMedia();
+    }
+    
+    function previousMedia() {
+      if (mediaList.length === 0) return;
+      currentMediaIndex = (currentMediaIndex - 1 + mediaList.length) % mediaList.length;
+      displayMedia();
+    }
+    
+    // Close lightbox on background click
+    lightboxModal.addEventListener('click', function(event) {
+      if (event.target === lightboxModal) {
+        closeLightbox();
+      }
+    });
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', function(event) {
+      if (lightboxModal.classList.contains('active')) {
+        if (event.key === 'ArrowRight') {
+          nextMedia();
+        } else if (event.key === 'ArrowLeft') {
+          previousMedia();
+        } else if (event.key === 'Escape') {
+          closeLightbox();
+        }
+      }
+    });
+
+    // Upload media functionality
+    async function uploadMedia() {
+      const fileInput = document.getElementById('mediaInput');
+      const messageDiv = document.getElementById('uploadMessage');
+      
+      if (fileInput.files.length === 0) {
+        messageDiv.innerHTML = '<div class="message error">Please select at least one file</div>';
+        return;
+      }
+
+      const formData = new FormData();
+      for (let i = 0; i < fileInput.files.length; i++) {
+        formData.append('media', fileInput.files[i]);
+      }
+
+      try {
+        const response = await fetch('/upload-trip-media/<%= trip.id %>', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          messageDiv.innerHTML = '<div class="message success">' + result.message + '</div>';
+          fileInput.value = '';
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        } else {
+          messageDiv.innerHTML = '<div class="message error">' + result.message + '</div>';
+        }
+      } catch (error) {
+        console.error('Upload error:', error);
+        messageDiv.innerHTML = '<div class="message error">Error uploading files. Please try again.</div>';
+      }
+    }
+
+    function confirmDeleteTrip() {
+      if (confirm('Are you sure you want to delete this trip? This action cannot be undone.')) {
+        fetch('/delete-trip/<%= trip.id %>', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(result => {
+          if (result.success) {
+            alert('Trip deleted successfully');
+            window.location.href = '/tribe-trips/<%= trip.tribeId %>';
+          } else {
+            alert('Error deleting trip: ' + (result.message || 'Unknown error'));
+          }
+        })
+        .catch(error => {
+          console.error('Delete error:', error);
+          alert('Error deleting trip. Please try again.');
+        });
+      }
+    }
+
+    // FAB Menu Toggle
+    function toggleFabMenu() {
+      const fabButton = document.getElementById('fabButton');
+      const fabMenu = document.getElementById('fabMenu');
+      fabButton.classList.toggle('open');
+      fabMenu.classList.toggle('open');
+    }
+
+    // Close FAB menu when clicking outside
+    document.addEventListener('click', function(event) {
+      const fabContainer = document.querySelector('.fab-container');
+      const fabButton = document.getElementById('fabButton');
+      const fabMenu = document.getElementById('fabMenu');
+      
+      if (fabContainer && !fabContainer.contains(event.target)) {
+        fabButton.classList.remove('open');
+        fabMenu.classList.remove('open');
+      }
+    });
+
+    // Close FAB menu function
+    function closeFabMenu() {
+      const fabButton = document.getElementById('fabButton');
+      const fabMenu = document.getElementById('fabMenu');
+      fabButton.classList.remove('open');
+      fabMenu.classList.remove('open');
+    }
+
+    // Handle file selection for upload
+    document.getElementById('mediaInput').addEventListener('change', function() {
+      if (this.files.length > 0) {
+        uploadMedia();
+      }
+    });
+  </script>
+
+  <%- include('footer.ejs') %>
+</body>
+</html>

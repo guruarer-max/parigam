@@ -19,6 +19,91 @@
     button:hover { background: #F57C00; }
     a { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
     a:hover { text-decoration: underline; }
+    
+    /* Floating Action Button */
+    .fab-container {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+    }
+    
+    .fab-button-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .fab-menu {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    
+    .fab-menu.open {
+      display: flex;
+    }
+    
+    .fab-menu-item {
+      background: white;
+      border: 2px solid #FF9800;
+      color: #FF9800;
+      padding: 12px 20px;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .fab-menu-item:hover {
+      background: #FF9800;
+      color: white;
+      transform: translateX(-5px);
+    }
+    
+    /* Plus Button */
+    .fab-button {
+      width: 50px;
+      height: 50px;
+      background: white;
+      border: 2px solid #FF9800;
+      color: #FF9800;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0;
+      transition: all 0.3s ease;
+      font-size: 32px;
+      font-weight: 300;
+      line-height: 1;
+    }
+    
+    .fab-button:hover {
+      color: white;
+      background: #FF9800;
+    }
+    
+    .fab-button.open {
+      color: white;
+      background: #FF9800;
+    }
   </style>
 </head>
 <body>
@@ -28,10 +113,15 @@
     <div class="content">
     <% if (!tribe) { %>
       <h2>Create Your Tribe</h2>
-      <form action="/create-tribe-with-members" method="POST">
+      <form id="createTribeForm" action="/create-tribe-with-members" method="POST">
         <div style="margin-bottom: 20px;">
           <label for="tribeName" style="display: block; margin-bottom: 5px; font-weight: bold;">Tribe Name: *</label>
           <input type="text" id="tribeName" name="tribeName" placeholder="Enter tribe name" required style="margin-bottom: 10px;">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label for="tribeDescription" style="display: block; margin-bottom: 5px; font-weight: bold;">Description:</label>
+          <textarea id="tribeDescription" name="tribeDescription" placeholder="Enter tribe description (optional)" rows="3" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; resize: vertical;"></textarea>
         </div>
 
         <div style="margin-bottom: 20px;">
@@ -49,7 +139,6 @@
         </div>
 
         <div style="text-align: center;">
-          <button type="submit">Create Tribe</button>
         </div>
       </form>
     <% } else { %>
@@ -73,7 +162,49 @@
     <div style="text-align: center; margin-top: 20px; margin-bottom: 40px;">
       <a href="/menu" class="btn">Back to Menu</a>
     </div>
+    
+    <% if (!tribe) { %>
+    <!-- Floating Action Button -->
+    <div class="fab-container">
+      <div class="fab-button-wrapper">
+        <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
+        <div class="fab-menu" id="fabMenu">
+          <button class="fab-menu-item" onclick="submitCreateTribeForm()">✅ Create Tribe</button>
+        </div>
+      </div>
+    </div>
+    <% } %>
   </main>
   <%- include('footer.ejs') %>
+  
+  <% if (!tribe) { %>
+  <script>
+    // FAB Menu Toggle
+    function toggleFabMenu() {
+      const fabButton = document.getElementById('fabButton');
+      const fabMenu = document.getElementById('fabMenu');
+      fabButton.classList.toggle('open');
+      fabMenu.classList.toggle('open');
+    }
+    
+    // Submit Create Tribe Form
+    function submitCreateTribeForm() {
+      const form = document.getElementById('createTribeForm');
+      if (form) {
+        form.submit();
+      }
+    }
+    
+    // Close FAB menu when clicking outside
+    document.addEventListener('click', function(event) {
+      const fabContainer = document.querySelector('.fab-container');
+      const fabButton = document.getElementById('fabButton');
+      if (fabContainer && !fabContainer.contains(event.target)) {
+        fabButton.classList.remove('open');
+        document.getElementById('fabMenu').classList.remove('open');
+      }
+    });
+  </script>
+  <% } %>
 </body>
 </html>

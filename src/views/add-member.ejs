@@ -83,7 +83,7 @@
               window.location.href = '/edit-tribe/<%= tribe.id %>';
             }, 1500);
           } else {
-            showMessage('Error: ' + data.message, 'error');
+            showMessage('Error: ' + (data.message || 'Failed to add member'), 'error');
           }
         } catch (error) {
           showMessage('Error: ' + error.message, 'error');

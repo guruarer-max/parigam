@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Remove Members from <%= trip.name %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; max-width: 600px; margin: 0 auto; width: 100%; padding: 20px; }
+    h1 { color: #333; text-align: center; margin-top: 20px; }
+    .content { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-top: 20px; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
+    .members-list { border: 1px solid #ddd; border-radius: 4px; padding: 15px; max-height: 400px; overflow-y: auto; }
+    .member-item { padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; }
+    .member-item:last-child { border-bottom: none; }
+    .member-item input[type="checkbox"] { margin-right: 10px; cursor: pointer; }
+    .member-name { font-size: 1em; color: #333; }
+    .action-buttons { display: flex; gap: 10px; margin-top: 30px; justify-content: center; }
+    button { padding: 10px 30px; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; font-weight: bold; }
+    .btn-submit { background: #d32f2f; color: white; }
+    .btn-submit:hover { background: #b71c1c; }
+    .btn-cancel { background: #666; color: white; }
+    .btn-cancel:hover { background: #555; }
+    .empty-state { text-align: center; padding: 40px 20px; color: #999; }
+    .trip-info { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-bottom: 20px; }
+    .trip-name { font-size: 1.3em; font-weight: bold; color: #333; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>Remove Members from Trip</h1>
+    <div class="content">
+      <div class="trip-info">
+        <div class="trip-name"><%= trip.name %></div>
+      </div>
+
+      <% if (participants && participants.length > 0) { %>
+        <form method="POST">
+          <div class="form-group">
+            <label>Select members to remove:</label>
+            <div class="members-list">
+              <% participants.forEach(member => { %>
+                <div class="member-item">
+                  <input type="checkbox" id="member_<%= member.id %>" name="members" value="<%= member.id %>">
+                  <label for="member_<%= member.id %>" class="member-name" style="margin: 0; cursor: pointer;"><%= member.name %></label>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+          <div class="action-buttons">
+            <button type="submit" class="btn-submit">Remove Selected Members</button>
+            <a href="/trip/<%= trip.id %>" style="padding: 10px 30px; background: #666; color: white; text-decoration: none; border-radius: 4px; display: inline-block;" class="btn-cancel">Cancel</a>
+          </div>
+        </form>
+      <% } else { %>
+        <div class="empty-state">
+          <p>No members to remove from this trip.</p>
+          <a href="/trip/<%= trip.id %>" class="btn" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background: #FF9800; color: white; text-decoration: none; border-radius: 4px;">Back to Trip</a>
+        </div>
+      <% } %>
+    </div>
+  </main>
+  <%- include('footer.ejs') %>
+</body>
+</html>

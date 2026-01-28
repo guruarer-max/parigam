@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Edit Trip - <%= trip.name %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; max-width: 900px; margin: 0 auto; width: 100%; padding: 20px; }
+    h1 { color: #333; text-align: center; margin-top: 20px; }
+    h2 { color: #666; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px; }
+    .content { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-top: 20px; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+    textarea { resize: vertical; min-height: 80px; }
+    .members-list { border: 1px solid #ccc; border-radius: 4px; padding: 10px; max-height: 300px; overflow-y: auto; }
+    .member-item { padding: 8px; border-bottom: 1px solid #eee; }
+    .member-item:last-child { border-bottom: none; }
+    button { background: #FF9800; color: white; border: none; padding: 12px 30px; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #F57C00; }
+    .date-error { color: #E74C3C; font-size: 12px; margin-top: 5px; display: none; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>Edit Trip: <%= trip.name %></h1>
+    <div class="content">
+      <form action="/edit-trip/<%= trip.id %>" method="POST" id="editTripForm">
+        <div class="form-group">
+          <label for="name">Trip Name: *</label>
+          <input type="text" id="name" name="name" placeholder="Enter trip name" value="<%= trip.name %>" required>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description:</label>
+          <textarea id="description" name="description" placeholder="Enter trip description (optional)"><%= trip.description || '' %></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="source">Source Location: *</label>
+          <input type="text" id="source" name="source" placeholder="Enter starting location (e.g., city, address)" value="<%= trip.source || '' %>" required>
+        </div>
+
+        <div class="form-group">
+          <label for="destination">Destination: *</label>
+          <input type="text" id="destination" name="destination" placeholder="Enter destination (e.g., city, address)" value="<%= trip.destination || '' %>" required>
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">Start Date:</label>
+          <input type="date" id="startDate" name="startDate" value="<%= trip.startDate ? trip.startDate.split('T')[0] : '' %>">
+          <div class="date-error" id="startDateError">Start date cannot be in the past</div>
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">End Date:</label>
+          <input type="date" id="endDate" name="endDate" value="<%= trip.endDate ? trip.endDate.split('T')[0] : '' %>">
+          <div class="date-error" id="endDateError">End date cannot be in the past</div>
+        </div>
+
+        <div class="form-group">
+          <label>Participants (Tribe Members):</label>
+          <div class="members-list">
+            <% if (tribe.creator) { %>
+              <div class="member-item">
+                <input type="checkbox" id="member_<%= tribe.creator.id %>" name="participants" value="<%= tribe.creator.id %>" <%= participants && participants.find(p => p.id === tribe.creator.id) ? 'checked' : '' %>>
+                <label for="member_<%= tribe.creator.id %>" style="display: inline; margin: 0; cursor: pointer; font-weight: normal;">
+                  <%= tribe.creator.name %> (Creator)
+                </label>
+              </div>
+            <% } %>
+            <% members.forEach(member => { %>
+              <div class="member-item">
+                <input type="checkbox" id="member_<%= member.id %>" name="participants" value="<%= member.id %>" <%= participants && participants.find(p => p.id === member.id) ? 'checked' : '' %>>
+                <label for="member_<%= member.id %>" style="display: inline; margin: 0; cursor: pointer; font-weight: normal;">
+                  <%= member.name %>
+                </label>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+          <button type="submit">Update Trip</button>
+        </div>
+      </form>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+      <a href="/trip/<%= trip.id %>" class="btn" style="background: #FF9800; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px;">Back to Trip</a>
+    </div>
+  </main>
+  <%- include('footer.ejs') %>
+
+  <script>
+    // Trip form validation
+    const form = document.getElementById('editTripForm');
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    const startDateError = document.getElementById('startDateError');
+    const endDateError = document.getElementById('endDateError');
+
+    function getMinDate() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return today.toISOString().split('T')[0];
+    }
+
+    // Set minimum date to today
+    const minDate = getMinDate();
+    startDateInput.setAttribute('min', minDate);
+    endDateInput.setAttribute('min', minDate);
+
+    function validateDate(inputElement, errorElement) {
+      const selectedDate = new Date(inputElement.value);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (inputElement.value && selectedDate < today) {
+        errorElement.style.display = 'block';
+        return false;
+      } else {
+        errorElement.style.display = 'none';
+        return true;
+      }
+    }
+
+    startDateInput.addEventListener('change', function() {
+      validateDate(this, startDateError);
+    });
+
+    endDateInput.addEventListener('change', function() {
+      validateDate(this, endDateError);
+    });
+
+    form.addEventListener('submit', function(e) {
+      const startValid = validateDate(startDateInput, startDateError);
+      const endValid = validateDate(endDateInput, endDateError);
+
+      if (!startValid || !endValid) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  </script>
+</body>
+</html>

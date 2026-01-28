@@ -6,15 +6,15 @@
   <link rel="stylesheet" href="/views/styles.css">
   <style>
     body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; }
-    h1 { color: #333; text-align: center; }
-    .content { max-width: 800px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px 20px 100px 20px; width: 100%; box-sizing: border-box; }
+    h1 { color: #333; text-align: center; width: 100%; }
+    .content { max-width: 800px; width: 90%; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; border: 3px solid #FF9800; box-shadow: 0 0 10px rgba(0,0,0,0.1); box-sizing: border-box; }
     .expense-details { margin-bottom: 20px; }
     .participants { margin-top: 20px; }
     .participant { padding: 10px; border-bottom: 1px solid #ddd; }
     .participant:last-child { border-bottom: none; }
-    a { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    a { display: inline-block; padding: 10px 20px; margin-top: 20px; background: #666; color: white; text-decoration: none; border-radius: 4px; font-size: 1em; font-weight: bold; }
+    a:hover { background: #555; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -33,6 +33,12 @@
         };
       %>
       <div class="expense-details">
+        <% if (tripId) { %>
+          <p><strong>Trip:</strong> <%= tripName %></p>
+          <p><strong>Tribe:</strong> <%= tribeName %></p>
+        <% } else { %>
+          <p><strong>Tribe:</strong> <%= tribeName %></p>
+        <% } %>
         <p><strong>Description:</strong> <%= description %></p>
         <p><strong>Total Amount:</strong> ₹<%= amount %></p>
         <p><strong>Date:</strong> <%= formatDate(date) %></p>
@@ -46,8 +52,13 @@
         <% }); %>
       </div>
     </div>
-    <a href="/expense-list/<%= tribeId %>">View Expense List</a>
-    <a href="/page3/<%= tribeId %>">Enter Another Expense</a>
+    <% if (tripId) { %>
+      <a href="/trip-expense-list/<%= tripId %>">View Expense List</a>
+      <a href="/trip-expenses/<%= tripId %>">Enter Another Expense</a>
+    <% } else { %>
+      <a href="/expense-list/<%= tribeId %>">View Expense List</a>
+      <a href="/page3/<%= tribeId %>">Enter Another Expense</a>
+    <% } %>
     <a href="/menu" class="back-button">Back to Menu</a>
   </main>
   <%- include('footer.ejs') %>

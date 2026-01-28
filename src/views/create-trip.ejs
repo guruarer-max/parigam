@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Create Trip - <%= tribe.name %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; max-width: 800px; margin: 0 auto; width: 100%; padding: 20px; }
+    h1 { color: #333; text-align: center; margin-top: 20px; }
+    .content { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-top: 20px; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+    textarea { resize: vertical; min-height: 80px; }
+    .members-list { border: 1px solid #ccc; border-radius: 4px; padding: 10px; max-height: 300px; overflow-y: auto; }
+    .member-item { padding: 8px; border-bottom: 1px solid #eee; }
+    .member-item:last-child { border-bottom: none; }
+    button { background: #FF9800; color: white; border: none; padding: 12px 30px; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #F57C00; }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>Create Trip for <%= tribe.name %></h1>
+    <div class="content">
+      <form action="/create-trip/<%= tribe.id %>" method="POST">
+        <div class="form-group">
+          <label for="name">Trip Name: *</label>
+          <input type="text" id="name" name="name" placeholder="Enter trip name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description:</label>
+          <textarea id="description" name="description" placeholder="Enter trip description (optional)"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="source">Source Location: *</label>
+          <input type="text" id="source" name="source" placeholder="Enter starting location (e.g., city, address)" required>
+        </div>
+
+        <div class="form-group">
+          <label for="destination">Destination: *</label>
+          <input type="text" id="destination" name="destination" placeholder="Enter destination (e.g., city, address)" required>
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">Start Date:</label>
+          <input type="date" id="startDate" name="startDate">
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">End Date:</label>
+          <input type="date" id="endDate" name="endDate">
+        </div>
+
+        <div class="form-group">
+          <label>Select Participants (Tribe Members):</label>
+          <div class="members-list">
+            <% if (tribe.creator) { %>
+              <div class="member-item">
+                <input type="checkbox" id="member_<%= tribe.creator.id %>" name="participants" value="<%= tribe.creator.id %>">
+                <label for="member_<%= tribe.creator.id %>" style="display: inline; margin: 0; cursor: pointer; font-weight: normal;">
+                  <%= tribe.creator.name %> (Creator)
+                </label>
+              </div>
+            <% } %>
+            <% members.forEach(member => { %>
+              <div class="member-item">
+                <input type="checkbox" id="member_<%= member.id %>" name="participants" value="<%= member.id %>">
+                <label for="member_<%= member.id %>" style="display: inline; margin: 0; cursor: pointer; font-weight: normal;">
+                  <%= member.name %>
+                </label>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+          <button type="submit">Create Trip</button>
+        </div>
+      </form>
+    </div>
+    <div style="text-align: center; margin-top: 20px;">
+      <a href="/tribe-trips/<%= tribe.id %>" class="btn">Cancel</a>
+    </div>
+  </main>
+  <%- include('footer.ejs') %>
+
+  <script>
+    const form = document.querySelector('form');
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+
+    function getMinDate() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return today.toISOString().split('T')[0];
+    }
+
+    // Set minimum date to today
+    const minDate = getMinDate();
+    startDateInput.setAttribute('min', minDate);
+    endDateInput.setAttribute('min', minDate);
+
+    function validateDate(inputElement) {
+      if (!inputElement.value) return true;
+      
+      const selectedDate = new Date(inputElement.value);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (selectedDate < today) {
+        alert('Cannot select past dates. Please choose a date from today onwards.');
+        inputElement.value = '';
+        return false;
+      }
+      return true;
+    }
+
+    startDateInput.addEventListener('change', function() {
+      validateDate(this);
+    });
+
+    endDateInput.addEventListener('change', function() {
+      validateDate(this);
+    });
+
+    form.addEventListener('submit', function(e) {
+      if (startDateInput.value && !validateDate(startDateInput)) {
+        e.preventDefault();
+        return false;
+      }
+      if (endDateInput.value && !validateDate(endDateInput)) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  </script>
+

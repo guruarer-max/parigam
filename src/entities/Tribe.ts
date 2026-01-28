@@ -17,6 +17,9 @@ export class Tribe {
   description: string;
 
   @Column({ nullable: true })
+  endDate: string;
+
+  @Column({ nullable: true })
   coverPhotoUrl: string;
 
   @Column({ nullable: true })

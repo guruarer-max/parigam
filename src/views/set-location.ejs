@@ -31,43 +31,169 @@
     <h1>Set Your Location</h1>
     <div class="content">
     <div class="info-box">
-      <p><strong>Enter your current location address:</strong></p>
-      <p>Example: Delhi, India or 123 Main Street, New York</p>
+      <p><strong>Get your location automatically using GPS:</strong></p>
+      <p>Click "Get My GPS Location" to automatically detect your current location</p>
     </div>
 
     <form id="locationForm">
       <div class="form-group">
-        <label for="address">Address *</label>
-        <input type="text" id="address" name="address" placeholder="e.g., Mumbai, India" required>
+        <button type="button" id="gpsBtn" style="background: #2196F3; margin-top: 0;">📍 Get My GPS Location</button>
+      </div>
+
+      <div class="form-group" id="coordinatesGroup" style="display: none;">
+        <label>GPS Coordinates</label>
+        <div style="background: #f9f9f9; padding: 10px; border-radius: 4px; border: 1px solid #ddd;">
+          <p style="margin: 5px 0; color: #666;"><strong>Latitude:</strong> <span id="latDisplay">-</span></p>
+          <p style="margin: 5px 0; color: #666;"><strong>Longitude:</strong> <span id="lngDisplay">-</span></p>
+          <p style="margin: 5px 0; color: #666;"><strong>Address:</strong> <span id="addressDisplay">-</span></p>
+        </div>
+        <input type="hidden" id="latitude" name="latitude">
+        <input type="hidden" id="longitude" name="longitude">
+        <input type="hidden" id="address" name="address">
       </div>
 
       <div id="successMessage" class="message success">✓ Location saved successfully!</div>
       <div id="errorMessage" class="message error"></div>
 
-      <button type="submit">Save Location</button>
+      <button type="submit" id="submitBtn" style="display: none;">💾 Save Location</button>
+      <button type="button" id="gpsRetryBtn" style="display: none; background: #FF9800;">🔄 Get Location Again</button>
     </form>
   </div>
   <a href="/menu" class="back-button">Back to Menu</a>
 
   <script>
+    let currentLat = null;
+    let currentLng = null;
+
+    // Get GPS Location
+    document.getElementById('gpsBtn').addEventListener('click', function() {
+      const btn = this;
+      const errorMsg = document.getElementById('errorMessage');
+      const successMsg = document.getElementById('successMessage');
+      
+      errorMsg.style.display = 'none';
+      successMsg.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = '⏳ Getting location...';
+
+      if (!navigator.geolocation) {
+        errorMsg.textContent = 'Geolocation is not supported by your browser.';
+        errorMsg.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '📍 Get My GPS Location';
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const accuracy = position.coords.accuracy;
+
+          console.log(`GPS Location: ${lat}, ${lng} (Accuracy: ${accuracy}m)`);
+
+          currentLat = lat;
+          currentLng = lng;
+
+          document.getElementById('latitude').value = lat;
+          document.getElementById('longitude').value = lng;
+          document.getElementById('latDisplay').textContent = lat.toFixed(6);
+          document.getElementById('lngDisplay').textContent = lng.toFixed(6);
+          document.getElementById('latDisplay').parentElement.innerHTML = 
+            `<p style="margin: 5px 0; color: #666;"><strong>Latitude:</strong> ${lat.toFixed(6)}</p>
+             <p style="margin: 5px 0; color: #666;"><strong>Longitude:</strong> ${lng.toFixed(6)}</p>
+             <p style="margin: 5px 0; color: #999; font-size: 12px;">Accuracy: ±${Math.round(accuracy)}m</p>`;
+
+          // Reverse geocode to get address
+          reverseGeocode(lat, lng);
+
+          document.getElementById('coordinatesGroup').style.display = 'block';
+          document.getElementById('submitBtn').style.display = 'block';
+          document.getElementById('gpsRetryBtn').style.display = 'block';
+          btn.style.display = 'none';
+
+          successMsg.textContent = '✓ GPS location detected!';
+          successMsg.style.display = 'block';
+        },
+        function(error) {
+          let errorText = 'Unable to get your location. ';
+          
+          switch(error.code) {
+            case error.PERMISSION_DENIED:
+              errorText += 'Permission denied. Please enable location access in your browser settings.';
+              break;
+            case error.POSITION_UNAVAILABLE:
+              errorText += 'Location information is unavailable.';
+              break;
+            case error.TIMEOUT:
+              errorText += 'The request timed out. Please try again.';
+              break;
+            default:
+              errorText += error.message;
+          }
+          
+          errorMsg.textContent = errorText;
+          errorMsg.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = '📍 Get My GPS Location';
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    });
+
+    // Retry button
+    document.getElementById('gpsRetryBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('gpsBtn').click();
+    });
+
+    // Reverse geocode coordinates to get address
+    function reverseGeocode(lat, lng) {
+      const geocodeUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=AIzaSyCaqSAhuBSi0CpyVgz9HWCHQ8siLmspSr8`;
+      
+      fetch(geocodeUrl)
+        .then(response => response.json())
+        .then(data => {
+          if (data.results && data.results.length > 0) {
+            const address = data.results[0].formatted_address;
+            document.getElementById('address').value = address;
+            document.getElementById('addressDisplay').textContent = address;
+          } else {
+            document.getElementById('addressDisplay').textContent = 'Address not available';
+          }
+        })
+        .catch(error => {
+          console.log('Geocoding error:', error);
+          document.getElementById('addressDisplay').textContent = 'Could not retrieve address';
+        });
+    }
+
+    // Submit form with GPS coordinates
     document.getElementById('locationForm').addEventListener('submit', function(e) {
       e.preventDefault();
       
+      const latitude = document.getElementById('latitude').value;
+      const longitude = document.getElementById('longitude').value;
       const address = document.getElementById('address').value;
       const successMsg = document.getElementById('successMessage');
       const errorMsg = document.getElementById('errorMessage');
 
-      if (!address) {
-        errorMsg.textContent = 'Please enter an address.'; 
+      if (!latitude || !longitude) {
+        errorMsg.textContent = 'Please get your GPS location first.'; 
         errorMsg.style.display = 'block';
         successMsg.style.display = 'none';
         return;
       }
 
-      // Show loading state
       errorMsg.style.display = 'none';
-      errorMsg.textContent = 'Saving location...';
-      errorMsg.style.display = 'block';
+      const submitBtn = document.getElementById('submitBtn');
+      const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Saving location...';
 
       // Send location to server
       fetch('/update-location', {
@@ -76,6 +202,8 @@
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
+          latitude: parseFloat(latitude),
+          longitude: parseFloat(longitude),
           address: address
         })
       })
@@ -84,7 +212,7 @@
         if (data.success) {
           successMsg.style.display = 'block';
           errorMsg.style.display = 'none';
-          document.getElementById('address').value = '';
+          document.getElementById('submitBtn').textContent = originalText;
           setTimeout(() => {
             window.location.href = '/menu';
           }, 2000);
@@ -92,12 +220,16 @@
           errorMsg.textContent = data.message || 'Failed to save location.';
           errorMsg.style.display = 'block';
           successMsg.style.display = 'none';
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
         }
       })
       .catch(error => {
         errorMsg.textContent = 'Error saving location: ' + error.message;
         errorMsg.style.display = 'block';
         successMsg.style.display = 'none';
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
       });
     });
   </script>

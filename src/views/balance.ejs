@@ -19,45 +19,75 @@
       flex: 1;
       max-width: 1200px;
       margin: 20px auto;
-      padding: 0 20px;
+      padding: 20px;
       width: 100%;
       box-sizing: border-box;
+      border-radius: 8px;
     }
     
     h1 {
       color: #333;
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 15px;
+      font-size: 24px;
     }
     
     .balance-container {
       background: white;
       border-radius: 8px;
+      border: 2px solid #ddd;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      padding: 20px;
+      padding: 0;
       overflow-x: auto;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    
+    .balance-container-header {
+      background-color: blue;
+      color: green;
+      padding: 15px 20px;
+      border-radius: 8px 8px 0 0;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    
+    .balance-container-body {
+      padding: 20px;
+      background: white;
+      border-radius: 0 0 8px 8px;
     }
     
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
+      margin-top: 0px;
+      font-size: 14px;
     }
     
     thead {
-      background-color: #4CAF50;
+      background-color: #FF9800;
       color: white;
     }
     
+    tbody {
+      background-color: white;
+    }
+    
+    tbody tr {
+      background-color: white;
+    }
+    
     th {
-      padding: 12px;
+      padding: 12px 14px;
       text-align: left;
       font-weight: bold;
-      border-bottom: 2px solid #4CAF50;
+      border-bottom: 2px solid #FF9800;
+      font-size: 14px;
     }
     
     td {
-      padding: 12px;
+      padding: 12px 14px;
       border-bottom: 1px solid #ddd;
     }
     
@@ -71,7 +101,7 @@
     }
     
     .row-credit {
-      background-color: #e8f5e9;
+      background-color: #fff3e0;
     }
     
     .row-debit {
@@ -79,12 +109,22 @@
     }
     
     .balance-positive {
-      color: #4CAF50;
+      color: #FF9800;
       font-weight: bold;
     }
     
     .balance-negative {
       color: #f44336;
+      font-weight: bold;
+    }
+    
+    .row-settled {
+      background-color: #ffe0b2 !important;
+      opacity: 0.7;
+    }
+    
+    .balance-settled {
+      color: #E65100;
       font-weight: bold;
     }
     
@@ -95,23 +135,7 @@
       font-size: 16px;
     }
     
-    .back-button {
-      display: inline-block;
-      padding: 6px 12px;
-      background-color: #FF9800;
-      color: white;
-      text-decoration: none;
-      border-radius: 4px;
-      font-size: 12px;
-      margin-bottom: 20px;
-      transition: background-color 0.3s ease;
-      text-align: center;
-    }
-    
-    .back-button:hover {
-      background-color: #F57C00;
-    }
-    
+
     .summary {
       display: flex;
       justify-content: space-around;
@@ -145,6 +169,7 @@
     .settlement-container {
       background: white;
       border-radius: 8px;
+      border: 2px solid #ddd;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
       padding: 20px;
       margin-bottom: 30px;
@@ -246,10 +271,12 @@
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       const settleButtons = document.querySelectorAll('.settle-button');
+      console.log('Found ' + settleButtons.length + ' settle buttons');
       
       settleButtons.forEach(button => {
         button.addEventListener('click', function(e) {
           e.preventDefault();
+          console.log('Settle button clicked');
           
           const creditorId = this.getAttribute('data-creditor-id');
           const debtorId = this.getAttribute('data-debtor-id');
@@ -294,7 +321,9 @@
 <body>
   <%- include('header.ejs') %>
   <main>
-    <a href="/menu" class="back-button">← Back to Menu</a>
+    <div style="text-align: center; margin-bottom: 20px;">
+      <a href="/menu" style="display: inline-block; padding: 10px 20px; background-color: #FF9800; color: white; text-decoration: none; border-radius: 4px; font-size: 13px; transition: background-color 0.3s ease;" onmouseover="this.style.backgroundColor='#F57C00'" onmouseout="this.style.backgroundColor='#FF9800'">← Back to Menu</a>
+    </div>
     
     <h1>Your Expenses Balance</h1>
     
@@ -410,36 +439,26 @@
         }, 0);
       %>
       
-      <div class="summary">
-        <div class="summary-card">
-          <h3>Total Expenses</h3>
-          <p class="amount">₹<%= totalAmount.toFixed(2) %></p>
-        </div>
-        <div class="summary-card">
-          <h3>Total You Owe</h3>
-          <p class="amount">₹<%= totalYouOwe.toFixed(2) %></p>
-        </div>
-        <div class="summary-card">
-          <h3>Total You Get Back</h3>
-          <p class="amount">₹<%= totalYouGetBack.toFixed(2) %></p>
-        </div>
-      </div>
+     
       
       <div class="balance-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Description</th>
-              <th>Tribe</th>
-              <th>Total Amount</th>
-              <th>Paid By</th>
-              <th>Participants</th>
-              <th>Your Share</th>
-              <th>You Owe / Get Back</th>
-            </tr>
-          </thead>
-          <tbody>
+        <div class=\"balance-container-header\">Expense Details</div>
+        <div class=\"balance-container-body\">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Tribe</th>
+                <th>Trip</th>
+                <th>Total Amount</th>
+                <th>Paid By</th>
+                <th>Participants</th>
+                <th>Your Share</th>
+                <th>You Owe / Get Back</th>
+              </tr>
+            </thead>
+            <tbody>
             <% expenses.forEach(expense => { 
               let participantsArray = [];
               if (expense.participants) {
@@ -450,9 +469,11 @@
               const yourShare = numParticipants > 0 ? (parseFloat(expense.amount) / numParticipants) : parseFloat(expense.amount);
               const isPayer = expense.payerId === userId;
               const isParticipant = participantsArray.includes(userId);
+              const isSettled = expense.settledDate ? true : false;
               
               let balance = 0;
               let rowClass = '';
+              let balanceClass = '';
               
               if (isPayer) {
                 if (isParticipant) {
@@ -465,20 +486,27 @@
                 balance = -yourShare;
                 rowClass = 'row-debit';
               }
+              
+              if (isSettled) {
+                rowClass += ' row-settled';
+                balanceClass = 'balance-settled';
+              }
             %>
               <tr class="<%= rowClass %>">
                 <td><%= formatDate(expense.date) %></td>
                 <td><%= expense.description %></td>
-                <td><%= expense.tribe ? expense.tribe.name : 'N/A' %></td>
+                <td><%= expense.tribe ? expense.tribe.name : (expense.trip && expense.trip.tribe ? expense.trip.tribe.name : 'N/A') %></td>
+                <td><%= expense.trip ? expense.trip.name : 'N/A' %></td>
                 <td class="amount">₹<%= parseFloat(expense.amount).toFixed(2) %></td>
                 <td><%= expense.payer ? expense.payer.name : 'N/A' %></td>
                 <td><%= numParticipants %> person(s)</td>
                 <td class="amount">₹<%= yourShare.toFixed(2) %></td>
-                <td class="<%= balance >= 0 ? 'balance-positive' : 'balance-negative' %>">₹<%= Math.abs(balance).toFixed(2) %> <%= balance >= 0 ? '(Get Back)' : '(Owe)' %></td>
+                <td class="<%= isSettled ? 'balance-settled' : (balance >= 0 ? 'balance-positive' : 'balance-negative') %>"><%= isSettled ? 'Settled' : ('₹' + Math.abs(balance).toFixed(2) + ' ' + (balance >= 0 ? '(Get Back)' : '(Owe)')) %></td>
               </tr>
             <% }); %>
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
       </div>
     <% } else { %>
       <div class="balance-container">

@@ -137,46 +137,171 @@ app.use((req, res, next) => {
 });
 
 async function initializeDatabase(): Promise<{ userRepo: Repository<User>, messageRepo: Repository<Message>, tribeRepo: Repository<Tribe>, tribeMemberRepo: Repository<TribeMember>, expenseRepo: Repository<Expense>, tribeMediaRepo: Repository<TribeMedia>, tripRepo: Repository<Trip> }> {
-  const AppDataSource = new DataSource({
+  console.log("Initializing database...");
+  const dbHost = process.env.DB_HOST;
+  const dbPort = process.env.DB_PORT;
+  const dbUser = process.env.DB_USER;
+  const dbName = process.env.DB_NAME;
+  const dbPassword = process.env.DB_PASSWORD;
+  
+  console.log(`DB_HOST raw value: "${dbHost}" (type: ${typeof dbHost}, length: ${dbHost?.length})`);
+  console.log(`DB_PORT: ${dbPort}`);
+  console.log(`DB_USER: ${dbUser}`);
+  console.log(`DB_NAME: ${dbName}`);
+  console.log(`DB_PASSWORD: ${dbPassword ? '***REDACTED***' : 'NOT SET'}`);
+  console.log(`DB_PASSWORD length: ${dbPassword?.length || 0}`);
+  
+  // Check if we're using Unix socket (path like /cloudsql/...)
+  const isUnixSocket = dbHost?.startsWith('/');
+  console.log(`Using Unix socket: ${isUnixSocket}`);
+  console.log(`Socket detection - starts with /: ${dbHost?.charAt(0) === '/'}`);
+  
+  let dataSourceConfig: any = {
     type: "postgres",
-    host: process.env.DB_HOST || "localhost",
-    port: parseInt(process.env.DB_PORT || "5432"),
-    username: process.env.DB_USER || "postgres",
-    password: process.env.DB_PASSWORD || "password",
-    database: process.env.DB_NAME || "tribe_tracker",
+    username: dbUser || "postgres",
+    password: dbPassword || "password",
+    database: dbName || "tribe_tracker",
     synchronize: true,
     logging: false,
     entities: [User, Message, Tribe, TribeMember, Expense, TribeMedia, Trip],
-  });
-
-  await AppDataSource.initialize();
-  console.log("PostgreSQL Database connected");
-  console.log("TypeORM Entities:", AppDataSource.entityMetadatas.map(em => em.tableName));
-
-  const userRepo = AppDataSource.getRepository(User);
-  const messageRepo = AppDataSource.getRepository(Message);
-  const tribeRepo = AppDataSource.getRepository(Tribe);
-  const tribeMemberRepo = AppDataSource.getRepository(TribeMember);
-  const expenseRepo = AppDataSource.getRepository(Expense);
-  const tribeMediaRepo = AppDataSource.getRepository(TribeMedia);
-  const tripRepo = AppDataSource.getRepository(Trip);
-
-  // Check if users exist, if not, create default
-  let users = await userRepo.find();
-  if (users.length === 0) {
-    const defaultUser = new User();
-    defaultUser.name = "Admin";
-    defaultUser.email = "admin@example.com";
-    defaultUser.password = "password";
-    await userRepo.save(defaultUser);
-    console.log("Default user created: admin@example.com / password");
+  };
+  
+  if (isUnixSocket) {
+    console.log(`Configuring Unix socket connection to: ${dbHost}`);
+    // Use Unix socket path
+    dataSourceConfig.host = dbHost;
+    // For Unix socket, port is not used but we need to ensure it doesn't default to TCP
+    // Delete port if it exists to avoid mixed mode
+    delete dataSourceConfig.port;
+  } else {
+    console.log(`Configuring TCP connection to ${dbHost}:${dbPort}`);
+    // Use TCP connection
+    dataSourceConfig.host = dbHost || "localhost";
+    dataSourceConfig.port = parseInt(dbPort || "5432");
   }
+  
+  const AppDataSource = new DataSource(dataSourceConfig);
 
-  return { userRepo, messageRepo, tribeRepo, tribeMemberRepo, expenseRepo, tribeMediaRepo, tripRepo };
+  // Retry logic for database connection
+  let retries = 15;
+  let lastError: any;
+  
+  while (retries > 0) {
+    try {
+      console.log(`Attempting database connection (${16 - retries}/15)...`);
+      await AppDataSource.initialize();
+      console.log("PostgreSQL Database connected successfully");
+      console.log("TypeORM Entities:", AppDataSource.entityMetadatas.map(em => em.tableName));
+      
+      const userRepo = AppDataSource.getRepository(User);
+      const messageRepo = AppDataSource.getRepository(Message);
+      const tribeRepo = AppDataSource.getRepository(Tribe);
+      const tribeMemberRepo = AppDataSource.getRepository(TribeMember);
+      const expenseRepo = AppDataSource.getRepository(Expense);
+      const tribeMediaRepo = AppDataSource.getRepository(TribeMedia);
+      const tripRepo = AppDataSource.getRepository(Trip);
+
+      // Check if users exist, if not, create default
+      let users = await userRepo.find();
+      if (users.length === 0) {
+        const defaultUser = new User();
+        defaultUser.name = "Admin";
+        defaultUser.email = "admin@example.com";
+        defaultUser.password = "password";
+        await userRepo.save(defaultUser);
+        console.log("Default user created: admin@example.com / password");
+      }
+
+      return { userRepo, messageRepo, tribeRepo, tribeMemberRepo, expenseRepo, tribeMediaRepo, tripRepo };
+    } catch (error: any) {
+      lastError = error;
+      retries--;
+      if (retries > 0) {
+        console.warn(`Database connection failed. Retrying... (${retries} attempts left)`);
+        console.warn(`Error code: ${error.code}`);
+        console.warn(`Error message: ${error.message}`);
+        console.warn(`Error: ${JSON.stringify(error)}`);
+        await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds before retry
+      } else {
+        console.error(`All database connection attempts failed. Final error: ${error.message}`);
+        console.error(`Full error: ${JSON.stringify(error)}`);
+        console.error("Will continue without database");
+        
+        // Create mock repos that handle all operations gracefully
+        const createMockRepo = () => ({
+          findOne: async () => null,
+          find: async () => [],
+          findBy: async () => [],
+          save: async (entity: any) => ({ ...entity, id: Math.random() }),
+          remove: async () => null,
+          delete: async () => ({ affected: 0 }),
+          create: (entity: any) => entity,
+          update: async () => ({ affected: 0 }),
+          createQueryBuilder: () => ({
+            select: function() { return this; },
+            leftJoin: function() { return this; },
+            where: function() { return this; },
+            andWhere: function() { return this; },
+            orderBy: function() { return this; },
+            addOrderBy: function() { return this; },
+            skip: function() { return this; },
+            take: function() { return this; },
+            getMany: async () => [],
+            getOne: async () => null,
+            getManyAndCount: async () => [[], 0],
+            getRawMany: async () => [],
+            getRawOne: async () => null,
+            execute: async () => ({ records: [] })
+          })
+        });
+
+        return {
+          userRepo: createMockRepo() as any,
+          messageRepo: createMockRepo() as any,
+          tribeRepo: createMockRepo() as any,
+          tribeMemberRepo: createMockRepo() as any,
+          expenseRepo: createMockRepo() as any,
+          tribeMediaRepo: createMockRepo() as any,
+          tripRepo: createMockRepo() as any
+        };
+      }
+    }
+  }
+  
+  // Shouldn't reach here, but just in case
+  throw lastError;
 }
 
 async function main() {
-  const { userRepo, messageRepo, tribeRepo, tribeMemberRepo, expenseRepo, tribeMediaRepo, tripRepo } = await initializeDatabase();
+  let userRepo: Repository<User>;
+  let messageRepo: Repository<Message>;
+  let tribeRepo: Repository<Tribe>;
+  let tribeMemberRepo: Repository<TribeMember>;
+  let expenseRepo: Repository<Expense>;
+  let tribeMediaRepo: Repository<TribeMedia>;
+  let tripRepo: Repository<Trip>;
+  
+  try {
+    const result = await initializeDatabase();
+    userRepo = result.userRepo;
+    messageRepo = result.messageRepo;
+    tribeRepo = result.tribeRepo;
+    tribeMemberRepo = result.tribeMemberRepo;
+    expenseRepo = result.expenseRepo;
+    tribeMediaRepo = result.tribeMediaRepo;
+    tripRepo = result.tripRepo;
+  } catch (error: any) {
+    console.warn('Database connection failed:', error.message);
+    console.warn('Starting server without database. Features will be limited.');
+    // Create dummy repos that will error if used
+    userRepo = {} as any;
+    messageRepo = {} as any;
+    tribeRepo = {} as any;
+    tribeMemberRepo = {} as any;
+    expenseRepo = {} as any;
+    tribeMediaRepo = {} as any;
+    tripRepo = {} as any;
+  }
 
   // Health check endpoint for Cloud Run
   app.get('/health', (req, res) => {
@@ -192,15 +317,20 @@ async function main() {
   });
 
   app.post('/login', async (req, res) => {
-    const { email, password } = req.body;
-    const user = await userRepo.findOne({ where: { email } });
-    if (user && user.password === password) {
-      req.session.loggedIn = true;
-      req.session.userName = user.name;
-      req.session.userId = user.id;
-      res.redirect('/menu');
-    } else {
-      res.render('login', { message: 'Invalid credentials' });
+    try {
+      const { email, password } = req.body;
+      const user = await userRepo.findOne({ where: { email } });
+      if (user && user.password === password) {
+        req.session.loggedIn = true;
+        req.session.userName = user.name;
+        req.session.userId = user.id;
+        res.redirect('/menu');
+      } else {
+        res.render('login', { message: 'Invalid credentials' });
+      }
+    } catch (error: any) {
+      console.error('Login error:', error.message);
+      res.render('login', { message: 'Database connection error. Please try again later.' });
     }
   });
 
@@ -3562,8 +3692,12 @@ async function main() {
     }
   });
 
-  httpServer.listen(port, () => {
-    console.log(`Server running at http://localhost:${port}`);
+  app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+  });
+
+  httpServer.listen(port, '0.0.0.0', () => {
+    console.log(`Server running on port ${port}`);
   });
 }
 

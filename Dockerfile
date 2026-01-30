@@ -21,6 +21,9 @@ FROM node:20-alpine
 
 WORKDIR /app
 
+# Install curl and bash for entrypoint
+RUN apk add --no-cache curl bash netcat-openbsd
+
 # Copy package files
 COPY package*.json ./
 
@@ -32,6 +35,15 @@ COPY src ./src
 
 # Copy built application from builder
 COPY --from=builder /app/dist ./dist
+
+# Copy uploads folder
+COPY uploads ./uploads
+
+# NOTE: .env file is NOT copied - it's created at runtime by entrypoint.sh
+
+# Copy entrypoint script
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
 
 # Create and initialize directories
 RUN mkdir -p uploads \
@@ -45,8 +57,8 @@ ENV PORT=3000
 EXPOSE 3000
 
 # Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD curl -f http://localhost:3000/health || exit 1
 
-# Start application
-CMD ["node", "dist/index.js"]
+# Start with entrypoint
+CMD ["/bin/bash", "./entrypoint.sh"]

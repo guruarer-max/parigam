@@ -372,59 +372,58 @@
 
   // Friend notification system
   (function() {
-    if (typeof io === 'undefined') return;
-
-    const socket = window.socket || io();
     const friendBadge = document.getElementById('friendNotificationBadge');
-    if (!friendBadge) return;
+    const mobileFriendBadge = document.getElementById('mobileFriendNotificationBadge');
+    if (!friendBadge || !mobileFriendBadge) return;
 
     async function updateFriendBadge() {
       try {
         const response = await fetch('/api/friend-requests');
         if (!response.ok) {
-          console.warn('Friend requests API not available (404):', response.status);
           friendBadge.style.display = 'none';
+          mobileFriendBadge.style.display = 'none';
           return;
         }
         const data = await response.json();
         if (data.count && data.count > 0) {
-          friendBadge.textContent = data.count > 99 ? '99+' : data.count;
+          // Show red dot badge on desktop
+          friendBadge.innerHTML = '●';
           friendBadge.style.display = 'flex';
+          friendBadge.style.fontSize = '20px';
+          friendBadge.style.color = '#ef4444';
+          friendBadge.style.alignItems = 'center';
+          friendBadge.style.justifyContent = 'center';
+          
+          // Show red dot badge on mobile
+          mobileFriendBadge.innerHTML = '●';
+          mobileFriendBadge.style.display = 'flex';
+          mobileFriendBadge.style.fontSize = '20px';
+          mobileFriendBadge.style.color = '#ef4444';
+          mobileFriendBadge.style.alignItems = 'center';
+          mobileFriendBadge.style.justifyContent = 'center';
         } else {
           friendBadge.style.display = 'none';
+          mobileFriendBadge.style.display = 'none';
         }
       } catch(error) {
         console.error('Error updating friend badge:', error);
         friendBadge.style.display = 'none';
+        mobileFriendBadge.style.display = 'none';
       }
     }
 
     // Update badge on load
     updateFriendBadge();
 
-    // Listen for friend request events
-    socket.on('friend-request', (data) => {
-      updateFriendBadge();
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(data.message, {
-          body: `${data.senderName} wants to be your friend`,
-          icon: '/favicon.ico'
-        });
+    // Poll for friend request updates every 3 seconds
+    setInterval(updateFriendBadge, 3000);
+    
+    // Also update on visibility change (when user returns to tab)
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden) {
+        updateFriendBadge();
       }
     });
-
-    socket.on('friend-request-accepted', (data) => {
-      updateFriendBadge();
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('Friend Request Accepted', {
-          body: data.message,
-          icon: '/favicon.ico'
-        });
-      }
-    });
-
-    // Update badge periodically
-    setInterval(updateFriendBadge, 10000);
   })();
 </script>
 </style>

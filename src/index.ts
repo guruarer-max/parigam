@@ -9,11 +9,14 @@ import { TribeMedia } from "./entities/TribeMedia";
 import { Trip } from "./entities/Trip";
 import { FriendRequest } from "./entities/FriendRequest";
 import { Friend } from "./entities/Friend";
+import { Message } from "./entities/Message";
 import express from 'express';
 import session from 'express-session';
 import path from 'path';
 import fs from 'fs';
 import multer from 'multer';
+import { createServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
 import { uploadFileToS3, deleteFileFromS3, getDecompressedFile } from './services/s3Service';
 import { generateOTP, sendEmailOTP, validateOTP, generateResetToken, sendPasswordResetEmail } from './services/emailService';
 
@@ -157,7 +160,7 @@ app.use((req, res, next) => {
   next();
 });
 
-async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribeRepo: Repository<Tribe>, tribeMemberRepo: Repository<TribeMember>, expenseRepo: Repository<Expense>, tribeMediaRepo: Repository<TribeMedia>, tripRepo: Repository<Trip>, friendRepo: Repository<Friend>, friendRequestRepo: Repository<FriendRequest> }> {
+async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribeRepo: Repository<Tribe>, tribeMemberRepo: Repository<TribeMember>, expenseRepo: Repository<Expense>, tribeMediaRepo: Repository<TribeMedia>, tripRepo: Repository<Trip>, friendRepo: Repository<Friend>, friendRequestRepo: Repository<FriendRequest>, messageRepo: Repository<Message> }> {
   console.log("Initializing database...");
   const dbHost = process.env.DB_HOST;
   const dbPort = process.env.DB_PORT;
@@ -184,7 +187,7 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribe
     database: dbName || "tribe_tracker",
     synchronize: true,
     logging: false,
-    entities: [User, Tribe, TribeMember, Expense, TribeMedia, Trip, FriendRequest, Friend],
+    entities: [User, Tribe, TribeMember, Expense, TribeMedia, Trip, FriendRequest, Friend, Message],
   };
   
   if (isUnixSocket) {
@@ -222,6 +225,7 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribe
       const tripRepo = AppDataSource.getRepository(Trip);
       const friendRepo = AppDataSource.getRepository(Friend);
       const friendRequestRepo = AppDataSource.getRepository(FriendRequest);
+      const messageRepo = AppDataSource.getRepository(Message);
 
       // Check if users exist, if not, create default
       let users = await userRepo.find();
@@ -234,7 +238,7 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribe
         console.log("Default user created: admin@example.com / password");
       }
 
-      return { userRepo, tribeRepo, tribeMemberRepo, expenseRepo, tribeMediaRepo, tripRepo, friendRepo, friendRequestRepo };
+      return { userRepo, tribeRepo, tribeMemberRepo, expenseRepo, tribeMediaRepo, tripRepo, friendRepo, friendRequestRepo, messageRepo };
     } catch (error: any) {
       lastError = error;
       retries--;
@@ -285,7 +289,8 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribe
           tribeMediaRepo: createMockRepo() as any,
           tripRepo: createMockRepo() as any,
           friendRepo: createMockRepo() as any,
-          friendRequestRepo: createMockRepo() as any
+          friendRequestRepo: createMockRepo() as any,
+          messageRepo: createMockRepo() as any
         };
       }
     }
@@ -304,6 +309,7 @@ async function main() {
   let tripRepo: Repository<Trip>;
   let friendRepo: Repository<Friend>;
   let friendRequestRepo: Repository<FriendRequest>;
+  let messageRepo: Repository<Message>;
   
   try {
     const result = await initializeDatabase();
@@ -315,6 +321,7 @@ async function main() {
     tripRepo = result.tripRepo;
     friendRepo = result.friendRepo;
     friendRequestRepo = result.friendRequestRepo;
+    messageRepo = result.messageRepo;
   } catch (error: any) {
     console.warn('Database connection failed:', error.message);
     console.warn('Starting server without database. Features will be limited.');
@@ -428,6 +435,27 @@ async function main() {
     
     // Render the friends.ejs page with all data
     res.render('friends', { friends, pendingRequests, sentRequests, allUsers });
+  });
+
+  // Get friend request count for notification badge
+  app.get('/api/friend-requests', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ count: 0 });
+      }
+      
+      const userId = req.session.userId;
+      
+      // Count pending friend requests received by this user
+      const count = await friendRequestRepo.count({
+        where: { receiverId: userId, status: 'pending' }
+      });
+      
+      res.json({ count });
+    } catch (error) {
+      console.error('Error getting friend request count:', error);
+      res.status(500).json({ count: 0 });
+    }
   });
 
   // Send friend request
@@ -571,6 +599,106 @@ async function main() {
       res.json({ success: true, message: 'Request deleted' });
     } catch (error) {
       console.error('Error deleting sent request:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  // Chat routes
+  app.get('/chat', async (req, res) => {
+    if (!req.session.loggedIn || !req.session.userId) {
+      return res.redirect('/');
+    }
+    
+    try {
+      const userId = req.session.userId;
+      const user = await userRepo.findOne({ where: { id: userId } });
+      
+      // Get list of users user has chatted with
+      const messages = await messageRepo
+        .createQueryBuilder('message')
+        .where('message.senderId = :userId OR message.receiverId = :userId', { userId })
+        .getMany();
+      
+      // Get unique users from messages
+      const userIds = new Set<number>();
+      messages.forEach(msg => {
+        if (msg.senderId === userId) userIds.add(msg.receiverId);
+        if (msg.receiverId === userId) userIds.add(msg.senderId);
+      });
+      
+      const users = userIds.size > 0 ? await userRepo.find({ where: { id: In(Array.from(userIds)) } }) : [];
+      
+      res.render('chat', { 
+        user, 
+        users,
+        firebaseEnabled: res.locals.firebaseEnabled,
+        firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || ''
+      });
+    } catch (error) {
+      console.error('Error loading chat:', error);
+      res.status(500).render('error', { message: 'Error loading chat' });
+    }
+  });
+
+  app.get('/chat/:userId', async (req, res) => {
+    if (!req.session.loggedIn || !req.session.userId) {
+      return res.redirect('/');
+    }
+    
+    try {
+      const loggedInUserId = req.session.userId;
+      const selectedUserId = parseInt(req.params.userId);
+      
+      const user = await userRepo.findOne({ where: { id: loggedInUserId } });
+      const selectedUser = await userRepo.findOne({ where: { id: selectedUserId } });
+      
+      if (!selectedUser) {
+        return res.status(404).render('error', { message: 'User not found' });
+      }
+      
+      // Get all messages between these two users
+      const messages = await messageRepo.find({
+        where: [
+          { senderId: loggedInUserId, receiverId: selectedUserId },
+          { senderId: selectedUserId, receiverId: loggedInUserId }
+        ],
+        order: { createdAt: 'ASC' }
+      });
+      
+      res.render('chat-with', { 
+        user, 
+        selectedUser, 
+        messages,
+        firebaseEnabled: res.locals.firebaseEnabled,
+        firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || ''
+      });
+    } catch (error) {
+      console.error('Error loading chat:', error);
+      res.status(500).render('error', { message: 'Error loading chat' });
+    }
+  });
+
+  // API endpoint to fetch messages
+  app.get('/api/messages/:userId', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ success: false });
+      }
+      
+      const loggedInUserId = req.session.userId;
+      const selectedUserId = parseInt(req.params.userId);
+      
+      const messages = await messageRepo.find({
+        where: [
+          { senderId: loggedInUserId, receiverId: selectedUserId },
+          { senderId: selectedUserId, receiverId: loggedInUserId }
+        ],
+        order: { createdAt: 'ASC' }
+      });
+      
+      res.json({ success: true, messages });
+    } catch (error) {
+      console.error('Error fetching messages:', error);
       res.status(500).json({ success: false, error: 'Server error' });
     }
   });
@@ -3229,10 +3357,84 @@ async function main() {
     }
   });
 
-  const httpServer = app;
+  // Create HTTP server for Socket.io
+  const httpServer = createServer(app);
 
   app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok' });
+  });
+
+  // Setup Socket.io
+  const io = new SocketIOServer(httpServer, {
+    cors: {
+      origin: '*',
+      methods: ['GET', 'POST']
+    }
+  });
+
+  // Socket.io connection handling
+  io.on('connection', (socket) => {
+    // Join user to their own room (using userId)
+    socket.on('join_user_room', (userId: number) => {
+      socket.join(`user_${userId}`);
+    });
+
+    // Handle sending messages (1-on-1)
+    socket.on('send-message', async (data: { senderId: number; receiverId: number; content: string }) => {
+      try {
+        const serverNow = new Date();
+        
+        // Save message with explicit timestamp using query builder to override DB default
+        const result = await messageRepo
+          .createQueryBuilder()
+          .insert()
+          .into(Message)
+          .values({
+            senderId: data.senderId,
+            receiverId: data.receiverId,
+            content: data.content,
+            createdAt: serverNow
+          })
+          .returning('*')
+          .execute();
+        
+        const savedMessage = await messageRepo.findOne({ where: { id: result.identifiers[0].id } });
+
+        if (!savedMessage) {
+          throw new Error('Failed to retrieve saved message');
+        }
+
+        // Get sender info
+        const sender = await userRepo.findOne({ where: { id: data.senderId } });
+
+        // Emit to receiver's room
+        io.to(`user_${data.receiverId}`).emit('receive_message', {
+          id: savedMessage.id,
+          senderId: savedMessage.senderId,
+          receiverId: savedMessage.receiverId,
+          content: savedMessage.content,
+          createdAt: savedMessage.createdAt,
+          sender: { id: data.senderId, name: sender?.name || 'Unknown' }
+        });
+
+        // Emit back to sender for confirmation
+        io.to(`user_${data.senderId}`).emit('receive_message', {
+          id: savedMessage.id,
+          senderId: savedMessage.senderId,
+          receiverId: savedMessage.receiverId,
+          content: savedMessage.content,
+          createdAt: savedMessage.createdAt,
+          senderName: sender?.name || 'Unknown'
+        });
+      } catch (error) {
+        console.error('Error saving message:', error);
+        socket.emit('message-error', { error: 'Failed to send message' });
+      }
+    });
+
+    socket.on('disconnect', () => {
+      console.log('User disconnected:', socket.id);
+    });
   });
 
   httpServer.listen(port, '0.0.0.0', () => {

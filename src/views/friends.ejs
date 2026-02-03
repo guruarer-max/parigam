@@ -83,6 +83,20 @@
   </style>
 </head>
 <body>
+  <script>
+    // Initialize default tab as friends-tab
+    document.addEventListener('DOMContentLoaded', function() {
+      let selectedTab = sessionStorage.getItem('selectedTab');
+      if (!selectedTab) {
+        selectedTab = 'friends-tab';
+        sessionStorage.setItem('selectedTab', selectedTab);
+      }
+      // Set the default tab as active
+      setTimeout(function() {
+        switchTab(selectedTab);
+      }, 100);
+    });
+  </script>
   <%- include('header.ejs') %>
   <main>
     <h1>Friends</h1>
@@ -247,6 +261,9 @@
 
   <script>
     function switchTab(tabName) {
+      // Save selected tab to sessionStorage
+      sessionStorage.setItem('selectedTab', tabName);
+      
       // Hide all tabs
       document.querySelectorAll('.tab-content').forEach(tab => {
         tab.classList.remove('active');
@@ -257,7 +274,9 @@
 
       // Show selected tab
       document.getElementById(tabName).classList.add('active');
-      event.target.classList.add('active');
+      if (event && event.target) {
+        event.target.classList.add('active');
+      }
     }
 
     async function sendRequest(receiverId, buttonElement) {

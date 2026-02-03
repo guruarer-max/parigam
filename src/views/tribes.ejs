@@ -114,7 +114,14 @@
 <body>
   <%- include('header.ejs') %>
   <main>
-    <h1>Your Tribes</h1>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin: 20px 20px 0; padding: 0 20px;">
+      <% if (userProfilePhoto) { %>
+        <img src="<%= userProfilePhoto %>" alt="Your Profile" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex-shrink: 0;">
+      <% } else { %>
+        <div style="width: 50px; height: 50px; border-radius: 8px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex-shrink: 0;"><%= userName.charAt(0).toUpperCase() %></div>
+      <% } %>
+      <h1 style="margin: 0; flex: 1; text-align: left; font-size: 24px;">Your Tribes</h1>
+    </div>
     <div class="tribes-container">
       <div class="tribes-header">
       </div>

@@ -1,4 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
+import { FriendRequest } from "./FriendRequest";
+import { Friend } from "./Friend";
 
 @Entity()
 export class User {
@@ -29,6 +31,9 @@ export class User {
   @Column({ nullable: true })
   profilePhotoKey?: string;
 
+  @Column({ type: 'text', nullable: true })
+  profilePhotoBase64?: string;
+
   @Column({ nullable: true })
   emailOtp?: string;
 
@@ -46,4 +51,16 @@ export class User {
 
   @Column({ type: 'timestamp', nullable: true })
   passwordResetExpiry?: Date;
+
+  @Column({ nullable: true, unique: true })
+  firebaseUid?: string;
+
+  @OneToMany(() => FriendRequest, fr => fr.sender)
+  sentFriendRequests: FriendRequest[];
+
+  @OneToMany(() => FriendRequest, fr => fr.receiver)
+  receivedFriendRequests: FriendRequest[];
+
+  @OneToMany(() => Friend, f => f.user1)
+  friends: Friend[];
 }

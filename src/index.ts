@@ -2,20 +2,20 @@ import 'dotenv/config';
 import "reflect-metadata";
 import { DataSource, Repository, In, IsNull } from "typeorm";
 import { User } from "./entities/User";
-import { Message } from "./entities/Message";
 import { Tribe } from "./entities/Tribe";
 import { TribeMember } from "./entities/TribeMember";
 import { Expense } from "./entities/Expense";
 import { TribeMedia } from "./entities/TribeMedia";
 import { Trip } from "./entities/Trip";
+import { FriendRequest } from "./entities/FriendRequest";
+import { Friend } from "./entities/Friend";
 import express from 'express';
 import session from 'express-session';
 import path from 'path';
+import fs from 'fs';
 import multer from 'multer';
 import { uploadFileToS3, deleteFileFromS3, getDecompressedFile } from './services/s3Service';
 import { generateOTP, sendEmailOTP, validateOTP, generateResetToken, sendPasswordResetEmail } from './services/emailService';
-import { createServer } from 'http';
-import { Server as SocketIOServer } from 'socket.io';
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr);
@@ -55,11 +55,30 @@ const upload = multer({
 // Handle compressed media files - decompress on the fly
 app.get('/uploads/:filename', async (req, res) => {
   const filename = req.params.filename;
+  const uploadPath = path.join(__dirname, '../uploads');
+  const filePath = path.join(uploadPath, filename);
   
   try {
+    // Check if file exists
+    if (!fs.existsSync(filePath)) {
+      // Try without .gz extension as fallback
+      if (filename.endsWith('.gz')) {
+        const uncompressedPath = filePath.replace(/\.gz$/, '');
+        if (fs.existsSync(uncompressedPath)) {
+          return res.sendFile(uncompressedPath);
+        }
+      }
+      return res.status(404).send('File not found');
+    }
+    
     // If file is compressed (ends with .gz), decompress and serve
     if (filename.endsWith('.gz')) {
       const decompressedBuffer = await getDecompressedFile(filename);
+      
+      // Check if decompression succeeded
+      if (decompressedBuffer.length === 0) {
+        return res.status(500).send('Error decompressing file');
+      }
       
       // Determine mime type based on original file extension
       const originalName = filename.replace('.gz', '');
@@ -86,10 +105,10 @@ app.get('/uploads/:filename', async (req, res) => {
       }
     } else {
       // Serve regular files normally
-      res.sendFile(path.join(__dirname, '../uploads', filename));
+      res.sendFile(filePath);
     }
   } catch (error) {
-    console.error('Error serving file:', error);
+    console.warn('Error serving file:', error instanceof Error ? error.message : String(error));
     res.status(404).send('File not found');
   }
 });
@@ -133,10 +152,12 @@ app.use((req, res, next) => {
   res.locals.loggedIn = req.session.loggedIn || false;
   res.locals.userName = req.session.userName || null;
   res.locals.userId = req.session.userId || null;
+  // Check if Firebase is configured
+  res.locals.firebaseEnabled = !!(process.env.FIREBASE_API_KEY && process.env.FIREBASE_AUTH_DOMAIN && process.env.FIREBASE_PROJECT_ID);
   next();
 });
 
-async function initializeDatabase(): Promise<{ userRepo: Repository<User>, messageRepo: Repository<Message>, tribeRepo: Repository<Tribe>, tribeMemberRepo: Repository<TribeMember>, expenseRepo: Repository<Expense>, tribeMediaRepo: Repository<TribeMedia>, tripRepo: Repository<Trip> }> {
+async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribeRepo: Repository<Tribe>, tribeMemberRepo: Repository<TribeMember>, expenseRepo: Repository<Expense>, tribeMediaRepo: Repository<TribeMedia>, tripRepo: Repository<Trip>, friendRepo: Repository<Friend>, friendRequestRepo: Repository<FriendRequest> }> {
   console.log("Initializing database...");
   const dbHost = process.env.DB_HOST;
   const dbPort = process.env.DB_PORT;
@@ -163,7 +184,7 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, messa
     database: dbName || "tribe_tracker",
     synchronize: true,
     logging: false,
-    entities: [User, Message, Tribe, TribeMember, Expense, TribeMedia, Trip],
+    entities: [User, Tribe, TribeMember, Expense, TribeMedia, Trip, FriendRequest, Friend],
   };
   
   if (isUnixSocket) {
@@ -194,12 +215,13 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, messa
       console.log("TypeORM Entities:", AppDataSource.entityMetadatas.map(em => em.tableName));
       
       const userRepo = AppDataSource.getRepository(User);
-      const messageRepo = AppDataSource.getRepository(Message);
       const tribeRepo = AppDataSource.getRepository(Tribe);
       const tribeMemberRepo = AppDataSource.getRepository(TribeMember);
       const expenseRepo = AppDataSource.getRepository(Expense);
       const tribeMediaRepo = AppDataSource.getRepository(TribeMedia);
       const tripRepo = AppDataSource.getRepository(Trip);
+      const friendRepo = AppDataSource.getRepository(Friend);
+      const friendRequestRepo = AppDataSource.getRepository(FriendRequest);
 
       // Check if users exist, if not, create default
       let users = await userRepo.find();
@@ -212,7 +234,7 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, messa
         console.log("Default user created: admin@example.com / password");
       }
 
-      return { userRepo, messageRepo, tribeRepo, tribeMemberRepo, expenseRepo, tribeMediaRepo, tripRepo };
+      return { userRepo, tribeRepo, tribeMemberRepo, expenseRepo, tribeMediaRepo, tripRepo, friendRepo, friendRequestRepo };
     } catch (error: any) {
       lastError = error;
       retries--;
@@ -257,12 +279,13 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, messa
 
         return {
           userRepo: createMockRepo() as any,
-          messageRepo: createMockRepo() as any,
           tribeRepo: createMockRepo() as any,
           tribeMemberRepo: createMockRepo() as any,
           expenseRepo: createMockRepo() as any,
           tribeMediaRepo: createMockRepo() as any,
-          tripRepo: createMockRepo() as any
+          tripRepo: createMockRepo() as any,
+          friendRepo: createMockRepo() as any,
+          friendRequestRepo: createMockRepo() as any
         };
       }
     }
@@ -274,28 +297,29 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, messa
 
 async function main() {
   let userRepo: Repository<User>;
-  let messageRepo: Repository<Message>;
   let tribeRepo: Repository<Tribe>;
   let tribeMemberRepo: Repository<TribeMember>;
   let expenseRepo: Repository<Expense>;
   let tribeMediaRepo: Repository<TribeMedia>;
   let tripRepo: Repository<Trip>;
+  let friendRepo: Repository<Friend>;
+  let friendRequestRepo: Repository<FriendRequest>;
   
   try {
     const result = await initializeDatabase();
     userRepo = result.userRepo;
-    messageRepo = result.messageRepo;
     tribeRepo = result.tribeRepo;
     tribeMemberRepo = result.tribeMemberRepo;
     expenseRepo = result.expenseRepo;
     tribeMediaRepo = result.tribeMediaRepo;
     tripRepo = result.tripRepo;
+    friendRepo = result.friendRepo;
+    friendRequestRepo = result.friendRequestRepo;
   } catch (error: any) {
     console.warn('Database connection failed:', error.message);
     console.warn('Starting server without database. Features will be limited.');
     // Create dummy repos that will error if used
     userRepo = {} as any;
-    messageRepo = {} as any;
     tribeRepo = {} as any;
     tribeMemberRepo = {} as any;
     expenseRepo = {} as any;
@@ -308,11 +332,246 @@ async function main() {
     res.status(200).json({ status: 'healthy' });
   });
 
+  // Diagnostic endpoint to check server and database time
+  app.get('/api/time-diagnostic', (req, res) => {
+    try {
+      const serverTime = new Date();
+      console.log('🔴 TIME DIAGNOSTIC - Server time:', serverTime.toISOString(), serverTime.toString());
+      
+      res.json({
+        server_utc: serverTime.toISOString(),
+        server_local: serverTime.toString(),
+        server_timestamp: serverTime.getTime(),
+        system_info: 'Server time diagnostic for IST timezone verification'
+      });
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      res.status(500).json({ error: errorMessage });
+    }
+  });
+
   app.get('/', (req, res) => {
     if (req.session.loggedIn) {
       res.redirect('/dashboard');
     } else {
-      res.render('login', { message: null });
+      res.render('login', { 
+        message: null, 
+        firebaseEnabled: res.locals.firebaseEnabled,
+        firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || ''
+      });
+    }
+  });
+
+  // Alias: /friends renders the friends page
+  app.get('/friends', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const userId = req.session.userId;
+    
+    // Fetch user's friends
+    const friendRecords = await friendRepo.find({
+      where: [
+        { userId1: userId },
+        { userId2: userId }
+      ]
+    });
+    
+    // Get the friend user objects
+    const friendIds = friendRecords.map(f => f.userId1 === userId ? f.userId2 : f.userId1);
+    const friends = friendIds.length > 0 ? await userRepo.find({ where: { id: In(friendIds) } }) : [];
+    
+    // Fetch pending friend requests received by this user
+    const pendingRequests = await friendRequestRepo.find({
+      where: { receiverId: userId, status: 'pending' },
+      relations: ['sender']
+    });
+    
+    // Fetch sent friend requests from this user
+    const sentRequestsData = await friendRequestRepo.find({
+      where: { senderId: userId, status: 'pending' },
+      relations: ['receiver']
+    });
+    
+    // Map sent requests to include receiver info for display
+    const sentRequests = sentRequestsData.map(req => ({
+      id: req.id,
+      receiverId: req.receiverId,
+      receiverName: req.receiver.name,
+      receiverEmail: req.receiver.email,
+      receiverProfilePhoto: req.receiver.profilePhotoUrl
+    }));
+    
+    // Fetch all users except current user and existing friends
+    const allUsersData = await userRepo.find();
+    
+    // Get IDs of users with pending requests (both sent and received)
+    const requestsWithUser = await friendRequestRepo.find({
+      where: [
+        { senderId: userId, status: 'pending' },
+        { receiverId: userId, status: 'pending' }
+      ]
+    });
+    
+    const usersWithRequests = new Set<number>();
+    requestsWithUser.forEach(req => {
+      if (req.senderId === userId) usersWithRequests.add(req.receiverId);
+      if (req.receiverId === userId) usersWithRequests.add(req.senderId);
+    });
+    
+    // Filter out: current user, existing friends, and users with pending requests
+    const allUsers = allUsersData.filter(u => 
+      u.id !== userId && 
+      !friendIds.includes(u.id) &&
+      !usersWithRequests.has(u.id)
+    );
+    
+    // Render the friends.ejs page with all data
+    res.render('friends', { friends, pendingRequests, sentRequests, allUsers });
+  });
+
+  // Send friend request
+  app.post('/send-friend-request', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+      
+      const senderId = req.session.userId;
+      const { receiverId } = req.body;
+      
+      // Check if request already exists
+      const existingRequest = await friendRequestRepo.findOne({
+        where: [
+          { senderId, receiverId, status: 'pending' },
+          { senderId: receiverId, receiverId: senderId, status: 'pending' }
+        ]
+      });
+      
+      if (existingRequest) {
+        return res.status(400).json({ success: false, error: 'Request already exists' });
+      }
+      
+      // Create new friend request
+      const friendRequest = new FriendRequest();
+      friendRequest.senderId = senderId;
+      friendRequest.receiverId = receiverId;
+      friendRequest.status = 'pending';
+      
+      await friendRequestRepo.save(friendRequest);
+      res.json({ success: true, message: 'Friend request sent' });
+    } catch (error) {
+      console.error('Error sending friend request:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  // Accept friend request
+  app.post('/accept-friend-request', async (req, res) => {
+    try {
+      if (!req.session.loggedIn) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+      
+      const userId = req.session.userId;
+      const { requestId } = req.body;
+      
+      const friendRequest = await friendRequestRepo.findOne({ where: { id: requestId } });
+      
+      if (!friendRequest || friendRequest.receiverId !== userId) {
+        return res.status(403).json({ success: false, error: 'Invalid request' });
+      }
+      
+      // Update request status to accepted
+      friendRequest.status = 'accepted';
+      await friendRequestRepo.save(friendRequest);
+      
+      // Create bidirectional friend relationship
+      const friend = new Friend();
+      friend.userId1 = friendRequest.senderId;
+      friend.userId2 = friendRequest.receiverId;
+      
+      await friendRepo.save(friend);
+      res.json({ success: true, message: 'Friend request accepted' });
+    } catch (error) {
+      console.error('Error accepting friend request:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  // Reject friend request
+  app.post('/reject-friend-request', async (req, res) => {
+    try {
+      if (!req.session.loggedIn) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+      
+      const userId = req.session.userId;
+      const { requestId } = req.body;
+      
+      const friendRequest = await friendRequestRepo.findOne({ where: { id: requestId } });
+      
+      if (!friendRequest || friendRequest.receiverId !== userId) {
+        return res.status(403).json({ success: false, error: 'Invalid request' });
+      }
+      
+      // Update request status to rejected
+      friendRequest.status = 'rejected';
+      await friendRequestRepo.save(friendRequest);
+      
+      res.json({ success: true, message: 'Friend request rejected' });
+    } catch (error) {
+      console.error('Error rejecting friend request:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  // Remove friend
+  app.post('/remove-friend', async (req, res) => {
+    try {
+      if (!req.session.loggedIn) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+      
+      const userId = req.session.userId;
+      const { friendId } = req.body;
+      
+      // Find and delete the friend relationship
+      await friendRepo.delete([
+        { userId1: userId, userId2: friendId },
+        { userId1: friendId, userId2: userId }
+      ]);
+      
+      res.json({ success: true, message: 'Friend removed' });
+    } catch (error) {
+      console.error('Error removing friend:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  // Delete sent friend request
+  app.post('/delete-sent-request', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+      
+      const userId = req.session.userId;
+      const { requestId } = req.body;
+      
+      const friendRequest = await friendRequestRepo.findOne({ where: { id: requestId } });
+      
+      if (!friendRequest || friendRequest.senderId !== userId) {
+        return res.status(403).json({ success: false, error: 'Invalid request' });
+      }
+      
+      // Delete the friend request
+      await friendRequestRepo.delete(requestId);
+      
+      res.json({ success: true, message: 'Request deleted' });
+    } catch (error) {
+      console.error('Error deleting sent request:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
     }
   });
 
@@ -326,11 +585,19 @@ async function main() {
         req.session.userId = user.id;
         res.redirect('/menu');
       } else {
-        res.render('login', { message: 'Invalid credentials' });
+        res.render('login', { 
+          message: 'Invalid credentials', 
+          firebaseEnabled: res.locals.firebaseEnabled,
+          firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || ''
+        });
       }
     } catch (error: any) {
       console.error('Login error:', error.message);
-      res.render('login', { message: 'Database connection error. Please try again later.' });
+      res.render('login', { 
+        message: 'Database connection error. Please try again later.', 
+        firebaseEnabled: res.locals.firebaseEnabled,
+        firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || ''
+      });
     }
   });
 
@@ -396,7 +663,7 @@ async function main() {
     const user = await userRepo.findOne({ where: { email } });
     
     if (!user) {
-      return res.render('login', { message: 'User not found' });
+      return res.render('login', { message: 'User not found', firebaseEnabled: res.locals.firebaseEnabled });
     }
     
     if (validateOTP(otp, user.emailOtp || '', user.otpExpiry || new Date())) {
@@ -412,7 +679,7 @@ async function main() {
       
       res.redirect('/menu');
     } else {
-      res.render('login', { message: 'Invalid or expired OTP code' });
+      res.render('login', { message: 'Invalid or expired OTP code', firebaseEnabled: res.locals.firebaseEnabled });
     }
   });
 
@@ -478,10 +745,6 @@ async function main() {
           for (const user of toDelete) {
             // Delete user's tribe memberships
             await tribeMemberRepo.delete({ userId: user.id });
-            
-            // Delete user's messages
-            await messageRepo.delete({ senderId: user.id });
-            await messageRepo.delete({ receiverId: user.id });
             
             // Delete user's expenses (as payer)
             await expenseRepo.delete({ payerId: user.id });
@@ -1004,143 +1267,6 @@ async function main() {
   app.get('/dashboard', (req, res) => {
     res.redirect('/menu');
   });
-  app.get('/chat', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.redirect('/');
-    }
-    
-    const tribeId = req.query.tribeId ? parseInt(req.query.tribeId as string) : null;
-    const mode = req.query.mode as string; // 'users-only' or 'all'
-    
-    console.log('Chat route - tribeId:', tribeId, 'mode:', mode);
-    
-    const allUsers = await userRepo.find();
-    const currentUser = allUsers.find(u => u.name === req.session.userName);
-    if (!currentUser) {
-      return res.redirect('/');
-    }
-    const currentUserId = currentUser.id;
-    // Filter out the current user from all users
-    const otherUsers = allUsers.filter(u => u.id !== currentUserId);
-    let users = otherUsers;
-    let tribes: any[] = [];
-    
-    if (mode === 'users-only') {
-      // Home page mode: show all users, and also load tribes for filtering
-      console.log('Mode: users-only - showing all users, loading tribes for filter');
-      console.log('Total users being sent:', users.length);
-      console.log('User IDs:', users.map(u => ({ id: u.id, name: u.name })));
-      
-      // Get user's tribes for the filter option
-      const createdTribes = await tribeRepo.find({ 
-        where: { creatorId: currentUserId },
-        relations: ['members']
-      });
-      
-      const memberTribes = await tribeMemberRepo.find({
-        where: { userId: currentUserId },
-        relations: ['tribe', 'tribe.members']
-      });
-      
-      console.log('Created tribes:', createdTribes.length);
-      console.log('Member tribes:', memberTribes.length);
-      
-      // Exclude deleted tribes (endDate means deleted)
-      const createdActiveTribes = createdTribes.filter(t => !t.endDate);
-      const memberActiveTribes = memberTribes.filter(m => !m.tribe.endDate).map(m => m.tribe);
-      
-      tribes = [
-        ...createdActiveTribes,
-        ...memberActiveTribes
-      ];
-      
-      console.log('Total tribes for filter:', tribes.length);
-      console.log('Tribe names:', tribes.map(t => ({ id: t.id, name: t.name })));
-    } else if (tribeId) {
-      // Tribe page mode: show only users in this tribe
-      console.log('🔵 TRIBE CHAT MODE - tribeId:', tribeId);
-      
-      const tribe = await tribeRepo.findOne({ 
-        where: { id: tribeId },
-        relations: ['members']
-      });
-      
-      if (tribe && !tribe.endDate) {
-        // Get members of this tribe
-        const tribeMembers = await tribeMemberRepo.find({
-          where: { tribeId: tribeId }
-        });
-        
-        console.log('🔵 Tribe found:', tribe.name);
-        console.log('🔵 Tribe members found:', tribeMembers.length);
-        console.log('🔵 Tribe creator:', tribe.creatorId);
-        console.log('🔵 Current user:', currentUserId);
-        
-        // Get user IDs from tribe members plus the creator
-        const tribeUserIds = tribeMembers.map(m => m.userId);
-        if (!tribeUserIds.includes(tribe.creatorId)) {
-          tribeUserIds.push(tribe.creatorId);
-        }
-        
-        console.log('🔵 All tribe user IDs:', tribeUserIds);
-        console.log('🔵 Total other users before filter:', otherUsers.length);
-        
-        // Filter to show only users who are in this tribe (excluding current user)
-        users = otherUsers.filter(u => tribeUserIds.includes(u.id!));
-        
-        console.log('🔵 Filtered users count:', users.length);
-        console.log('🔵 Filtered user IDs:', users.map(u => ({ id: u.id, name: u.name })));
-        
-        // When in tribe mode, only show the current tribe in the list
-        tribes = [tribe];
-      } else {
-        console.log('🔵 Tribe not found for id:', tribeId);
-        // If tribe not found, show no users and no tribes
-        users = [];
-        tribes = [];
-      }
-    } else {
-      // Default mode: show all users and all active tribes
-      const createdTribes = await tribeRepo.find({ 
-        where: { creatorId: currentUserId },
-        relations: ['members']
-      });
-      
-      const memberTribes = await tribeMemberRepo.find({
-        where: { userId: currentUserId },
-        relations: ['tribe', 'tribe.members']
-      });
-      
-      // Exclude deleted tribes
-      const createdActiveTribes = createdTribes.filter(t => !t.endDate);
-      const memberActiveTribes = memberTribes.filter(m => !m.tribe.endDate).map(m => m.tribe);
-      
-      tribes = [
-        ...createdActiveTribes,
-        ...memberActiveTribes
-      ];
-    }
-    
-    // Get all trips where user is a participant or creator, excluding deleted trips
-    const trips = await tripRepo.find();
-    console.log('All trips:', trips.map(t => ({ id: t.id, name: t.name, creatorId: t.creatorId, participants: t.participants })));
-    const userTrips = trips.filter(trip => {
-      // Skip deleted trips
-      if (trip.isDeleted) return false;
-      // Include if user is creator
-      if (trip.creatorId === currentUser.id) return true;
-      // Or if user is a participant
-      if (!trip.participants) return false;
-      try {
-        const ids = JSON.parse(trip.participants).map(Number);
-        return Array.isArray(ids) && ids.includes(Number(currentUser.id));
-      } catch {
-        return false;
-      }
-    });
-    console.log('User trips for user', currentUser.id, ':', userTrips.map(t => ({ id: t.id, name: t.name, creatorId: t.creatorId, participants: t.participants })));
-    res.render('chat-with', { users, currentUserId: currentUser.id, tribes, trips: userTrips || [] });
-  });
 
   app.get('/page1', async (req, res) => {
     if (!req.session.loggedIn) {
@@ -1203,7 +1329,11 @@ async function main() {
       }
     });
     
-    res.render('tribes', { tribes: allTribes });
+    res.render('tribes', { 
+      tribes: allTribes,
+      userName: currentUser.name,
+      userProfilePhoto: currentUser.profilePhotoUrl || ''
+    });
   });
 
   // Trip routes
@@ -2079,71 +2209,6 @@ async function main() {
     }
   });
 
-  app.get('/chatgpt', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.redirect('/');
-    }
-    res.render('chatgpt');
-  });
-
-  app.post('/chatgpt-ask', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.json({ success: false, message: 'Not logged in' });
-    }
-    
-    const { prompt, tone, length, language, fromPlace, toPlace, date, modeOfTravel, numberOfDays } = req.body;
-    
-    if (!prompt || !tone || !length || !language || !fromPlace || !toPlace || !date || !modeOfTravel || !numberOfDays) {
-      return res.json({ success: false, message: 'All fields are required' });
-    }
-    
-    try {
-      // Create a refined prompt based on user inputs
-      const refinedPrompt = `${prompt}\\n\\nFrom: ${fromPlace}\\nTo: ${toPlace}\\nDate: ${date}\\nMode of Travel: ${modeOfTravel}\\n\\nRespond in ${tone} tone with ${length} length response in ${language} language.`;
-      
-      // Use Groq API (Free tier)
-      const apiKey = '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';
-      
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          model: 'llama-3.1-8b-instant',
-          messages: [
-            {
-              role: 'system',
-              content: `You are a helpful assistant. From place: ${fromPlace}, To place: ${toPlace}, Date: ${date}, Number of Days: ${numberOfDays}, Mode of Travel: ${modeOfTravel}. Respond in ${tone} tone with ${length} length response in ${language} language.`
-            },
-            {
-              role: 'user',
-              content: prompt
-            }
-          ],
-          temperature: 0.7,
-          max_tokens: length === 'Short' ? 300 : length === 'Medium' ? 600 : 1000
-        })
-      });
-      
-      const data = await response.json();
-      
-      if (data.choices && data.choices[0] && data.choices[0].message) {
-        const aiResponse = data.choices[0].message.content;
-        return res.json({ success: true, response: aiResponse });
-      } else if (data.error) {
-        return res.json({ success: false, message: 'AI Error: ' + (data.error.message || JSON.stringify(data.error)) });
-      } else {
-        return res.json({ success: false, message: 'Unexpected response from AI' });
-      }
-    } catch (error: unknown) {
-      console.error('Error calling Groq API:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      return res.json({ success: false, message: 'Error: ' + errorMessage });
-    }
-  });
-
   app.get('/edit-tribe/:id?', async (req, res) => {
     if (!req.session.loggedIn) {
       return res.redirect('/');
@@ -2409,374 +2474,7 @@ async function main() {
     res.render('expenseentry', { tribe, members: tribe.members, allUsers });
   });
 
-  app.get('/chat/:userId', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.redirect('/');
-    }
-    const { userId } = req.params;
-    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
-    const otherUser = await userRepo.findOne({ where: { id: parseInt(userId) } });
-    if (!currentUser || !otherUser) {
-      return res.redirect('/chat');
-    }
-    const messages = await messageRepo.find({
-      where: [
-        { senderId: currentUser.id, receiverId: otherUser.id },
-        { senderId: otherUser.id, receiverId: currentUser.id }
-      ],
-      relations: ['sender', 'receiver'],
-      order: { createdAt: 'ASC' }
-    });
-    
-    // Get all users except current user for the sidebar
-    const allUsers = await userRepo.find();
-    const usersList = allUsers.filter(u => u.id !== currentUser.id);
-    
-    // Get user's tribes (as creator or member)
-    const createdTribes = await tribeRepo.find({ 
-      where: { creatorId: currentUser.id },
-      relations: ['members']
-    });
-    
-    const memberTribes = await tribeMemberRepo.find({
-      where: { userId: currentUser.id },
-      relations: ['tribe', 'tribe.members']
-    });
-
-    // Filter out deleted tribes (endDate means deleted)
-    const activeCreatedTribes = createdTribes.filter(t => !t.endDate);
-    const activeMemberTribes = memberTribes.filter(m => !m.tribe.endDate).map(m => m.tribe);
-    
-    const tribes = [
-      ...activeCreatedTribes,
-      ...activeMemberTribes
-    ];
-    
-    console.log('User tribes:', tribes.length, tribes.map(t => ({ id: t.id, name: t.name })));
-    console.log('Rendering chat-with with tribes:', tribes.length);
-    
-    // Get all trips where user is a participant or creator, excluding deleted trips
-    const trips = await tripRepo.find();
-    console.log('All trips:', trips.map(t => ({ id: t.id, name: t.name, creatorId: t.creatorId, participants: t.participants })));
-    const userTrips = trips.filter(trip => {
-      // Skip deleted trips
-      if (trip.isDeleted) return false;
-      // Include if user is creator
-      if (trip.creatorId === currentUser.id) return true;
-      // Or if user is a participant
-      if (!trip.participants) return false;
-      try {
-        const ids = JSON.parse(trip.participants).map(Number);
-        return Array.isArray(ids) && ids.includes(Number(currentUser.id));
-      } catch {
-        return false;
-      }
-    });
-    console.log('User trips for user', currentUser.id, ':', userTrips.map(t => ({ id: t.id, name: t.name, creatorId: t.creatorId, participants: t.participants })));
-    res.render('chat-with', { 
-      otherUser, 
-      messages, 
-      currentUserId: currentUser.id, 
-      users: usersList, 
-      tribes: tribes || [],
-      trips: userTrips
-    });
-  });
-
   // API endpoint to fetch messages for a specific user
-  app.get('/api/messages/:userId', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.status(401).json({ error: 'Not authenticated' });
-    }
-
-    const { userId } = req.params;
-    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
-    
-    if (!currentUser) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    const messages = await messageRepo.find({
-      where: [
-        { senderId: currentUser.id, receiverId: parseInt(userId) },
-        { senderId: parseInt(userId), receiverId: currentUser.id }
-      ],
-      relations: ['sender', 'receiver'],
-      order: { createdAt: 'DESC' }
-    });
-
-    res.json(messages);
-  });
-
-  // API endpoint to get user's tribes
-  app.get('/api/user/tribes', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.status(401).json({ error: 'Not authenticated' });
-    }
-
-    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
-    
-    if (!currentUser) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    // Get user's tribes (as creator or member)
-    const createdTribes = await tribeRepo.find({ 
-      where: { creatorId: currentUser.id }
-    });
-    
-    const memberTribes = await tribeMemberRepo.find({
-      where: { userId: currentUser.id },
-      relations: ['tribe']
-    });
-    
-    const tribes = [
-      ...createdTribes,
-      ...memberTribes.map(m => m.tribe)
-    ];
-
-    const tribeIds = tribes.map(t => t.id);
-    res.json({ tribeIds });
-  });
-
-  // API endpoint to fetch messages for a tribe
-  app.get('/api/messages/tribe/:tribeId', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.status(401).json({ error: 'Not authenticated' });
-    }
-
-    const { tribeId } = req.params;
-    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
-    
-    if (!currentUser) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    // Verify user is a member of this tribe
-    const tribe = await tribeRepo.findOne({ 
-      where: { id: parseInt(tribeId) },
-      relations: ['members', 'members.user']
-    });
-
-    if (!tribe) {
-      return res.status(404).json({ error: 'Tribe not found' });
-    }
-
-    const isMember = tribe.creatorId === currentUser.id || 
-                     tribe.members.some(m => m.userId === currentUser.id);
-
-    if (!isMember) {
-      return res.status(403).json({ error: 'Not a member of this tribe' });
-    }
-
-    const messages = await messageRepo.find({
-      where: { tribeId: parseInt(tribeId) },
-      relations: ['sender'],
-      order: { createdAt: 'DESC' }
-    });
-
-    res.json(messages);
-  });
-
-  app.get('/api/messages/trip/:tripId', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.status(401).json({ error: 'Not authenticated' });
-    }
-
-    const { tripId } = req.params;
-    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
-    
-    if (!currentUser) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    // Verify user is a participant of this trip
-    const trip = await tripRepo.findOne({ where: { id: parseInt(tripId) } });
-
-    if (!trip) {
-      return res.status(404).json({ error: 'Trip not found' });
-    }
-
-    const isCreator = trip.creatorId === currentUser.id;
-    const isParticipant = trip.participants ? 
-      JSON.parse(trip.participants).map(Number).includes(currentUser.id) : false;
-
-    if (!isCreator && !isParticipant) {
-      return res.status(403).json({ error: 'Not a participant of this trip' });
-    }
-
-    const messages = await messageRepo.find({
-      where: { tripId: parseInt(tripId) },
-      relations: ['sender'],
-      order: { createdAt: 'DESC' }
-    });
-
-    res.json(messages);
-  });
-
-  // API endpoint to send a message (both 1-on-1 and group)
-  app.post('/api/messages', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.status(401).json({ error: 'Not authenticated' });
-    }
-
-    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
-    
-    if (!currentUser) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    const { content, receiverId, tribeId, tripId } = req.body;
-
-    if (!content || content.trim() === '') {
-      return res.status(400).json({ error: 'Message content is required' });
-    }
-
-    const message = new Message();
-    message.senderId = currentUser.id;
-    message.content = content.trim();
-
-    if (tribeId) {
-      // Group message (tribe)
-      const tribe = await tribeRepo.findOne({ 
-        where: { id: parseInt(tribeId) },
-        relations: ['members']
-      });
-
-      if (!tribe) {
-        return res.status(404).json({ error: 'Tribe not found' });
-      }
-
-      const isMember = tribe.creatorId === currentUser.id || 
-                       tribe.members.some(m => m.userId === currentUser.id);
-
-      if (!isMember) {
-        return res.status(403).json({ error: 'Not a member of this tribe' });
-      }
-
-      message.tribeId = parseInt(tribeId);
-    } else if (tripId) {
-      // Group message (trip)
-      const trip = await tripRepo.findOne({ where: { id: parseInt(tripId) } });
-
-      if (!trip) {
-        return res.status(404).json({ error: 'Trip not found' });
-      }
-
-      // Check if user is creator or participant
-      const isCreator = trip.creatorId === currentUser.id;
-      const isParticipant = trip.participants ? 
-        JSON.parse(trip.participants).map(Number).includes(currentUser.id) : false;
-
-      if (!isCreator && !isParticipant) {
-        return res.status(403).json({ error: 'Not a participant of this trip' });
-      }
-
-      message.tripId = parseInt(tripId);
-    } else if (receiverId) {
-      // Private message
-      const receiver = await userRepo.findOne({ where: { id: parseInt(receiverId) } });
-
-      if (!receiver) {
-        return res.status(404).json({ error: 'Receiver not found' });
-      }
-
-      message.receiverId = parseInt(receiverId);
-    } else {
-      return res.status(400).json({ error: 'Either receiverId, tribeId, or tripId is required' });
-    }
-
-    try {
-      const savedMessage = await messageRepo.save(message);
-      
-      // Fetch the message with relations for the response
-      const fullMessage = await messageRepo.findOne({
-        where: { id: savedMessage.id },
-        relations: ['sender', 'receiver']
-      });
-
-      if (!fullMessage) {
-        return res.status(500).json({ error: 'Failed to retrieve message' });
-      }
-
-      // Emit socket event for real-time delivery
-      if (tribeId) {
-        // Emit to tribe room
-        console.log('📨 Emitting tribe message to tribe_' + tribeId);
-        io.to(`tribe_${tribeId}`).emit('receive_message', {
-          id: fullMessage.id,
-          senderId: fullMessage.senderId,
-          tribeId: fullMessage.tribeId,
-          content: fullMessage.content,
-          createdAt: fullMessage.createdAt,
-          sender: { id: currentUser.id, name: currentUser.name }
-        });
-      } else if (tripId) {
-        // Emit to trip room
-        console.log('📨 Emitting trip message to trip_' + tripId);
-        io.to(`trip_${tripId}`).emit('receive_message', {
-          id: fullMessage.id,
-          senderId: fullMessage.senderId,
-          tripId: fullMessage.tripId,
-          content: fullMessage.content,
-          createdAt: fullMessage.createdAt,
-          sender: { id: currentUser.id, name: currentUser.name }
-        });
-      } else if (receiverId) {
-        // Emit only to receiver, not to sender (prevents sender notification)
-        console.log('📨 Emitting user message to user_' + receiverId);
-        const messageData = {
-          id: fullMessage.id,
-          senderId: fullMessage.senderId,
-          receiverId: fullMessage.receiverId,
-          content: fullMessage.content,
-          createdAt: fullMessage.createdAt,
-          sender: { id: currentUser.id, name: currentUser.name }
-        };
-        io.to(`user_${receiverId}`).emit('receive_message', messageData);
-        // Do NOT emit to sender - prevents duplicate notifications
-      }
-
-      res.json(fullMessage);
-    } catch (error) {
-      console.error('Error saving message:', error);
-      res.status(500).json({ error: 'Failed to send message' });
-    }
-  });
-
-  // Handle sending a message to another user
-  app.post('/send-message/:id', async (req, res) => {
-    if (!req.session.loggedIn) {
-      return res.redirect('/');
-    }
-
-    const receiverId = parseInt(req.params.id);
-    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
-    const receiver = await userRepo.findOne({ where: { id: receiverId } });
-
-    if (!currentUser || !receiver) {
-      return res.redirect('/chat');
-    }
-
-    const { content } = req.body;
-    if (!content || content.trim() === '') {
-      return res.redirect(`/chat/${receiverId}`);
-    }
-
-    const message = new Message();
-    message.senderId = currentUser.id;
-    message.receiverId = receiver.id;
-    message.content = content.trim();
-
-    try {
-      await messageRepo.save(message);
-    } catch (error) {
-      console.error('Error saving message:', error);
-    }
-
-    res.redirect(`/chat/${receiverId}`);
-  });
-
   app.post('/set-tribe-name', async (req, res) => {
     if (!req.session.loggedIn) {
       return res.redirect('/');
@@ -3531,140 +3229,9 @@ async function main() {
     }
   });
 
-  const httpServer = createServer(app);
-  const io = new SocketIOServer(httpServer, {
-    cors: {
-      origin: '*',
-      methods: ['GET', 'POST']
-    }
-  });
-
-  // Socket.io connection handling
-  io.on('connection', (socket) => {
-    // Join user to their own room (using userId)
-    socket.on('join_user_room', (userId: number) => {
-      socket.join(`user_${userId}`);
-    });
-
-    // Join a tribe chat room
-    socket.on('join_tribe', (tribeId: number) => {
-      socket.join(`tribe_${tribeId}`);
-    });
-
-    // Join a trip chat room
-    socket.on('join_trip', (tripId: number) => {
-      socket.join(`trip_${tripId}`);
-    });
-
-    // Leave a tribe chat room
-    socket.on('leave_tribe', (tribeId: number) => {
-      socket.leave(`tribe_${tribeId}`);
-    });
-
-    // Leave a trip chat room
-    socket.on('leave_trip', (tripId: number) => {
-      socket.leave(`trip_${tripId}`);
-    });
-
-    // Handle sending messages (1-on-1)
-    socket.on('send-message', async (data: { senderId: number; receiverId: number; content: string }) => {
-      try {
-        // Save message to PostgreSQL
-        const message = new Message();
-        message.senderId = data.senderId;
-        message.receiverId = data.receiverId;
-        message.content = data.content;
-        const savedMessage = await messageRepo.save(message);
-
-        // Get sender info
-        const sender = await userRepo.findOne({ where: { id: data.senderId } });
-
-        // Emit to receiver's room
-        io.to(`user_${data.receiverId}`).emit('receive_message', {
-          id: savedMessage.id,
-          senderId: savedMessage.senderId,
-          receiverId: savedMessage.receiverId,
-          content: savedMessage.content,
-          createdAt: savedMessage.createdAt,
-          sender: { id: data.senderId, name: sender?.name || 'Unknown' }
-        });
-
-        // Emit back to sender for confirmation
-        io.to(`user_${data.senderId}`).emit('receive_message', {
-          id: savedMessage.id,
-          senderId: savedMessage.senderId,
-          receiverId: savedMessage.receiverId,
-          content: savedMessage.content,
-          createdAt: savedMessage.createdAt,
-          senderName: sender?.name || 'Unknown'
-        });
-      } catch (error) {
-        console.error('Error saving message:', error);
-        socket.emit('message-error', { error: 'Failed to send message' });
-      }
-    });
-
-    // Handle sending group messages (tribe)
-    socket.on('send-group-message', async (data: { senderId: number; tribeId: number; content: string }) => {
-      try {
-        // Save message to PostgreSQL
-        const message = new Message();
-        message.senderId = data.senderId;
-        message.tribeId = data.tribeId;
-        message.content = data.content;
-        const savedMessage = await messageRepo.save(message);
-
-        // Get sender info
-        const sender = await userRepo.findOne({ where: { id: data.senderId } });
-
-        // Emit to all members in the tribe room
-        io.to(`tribe_${data.tribeId}`).emit('receive_message', {
-          id: savedMessage.id,
-          senderId: savedMessage.senderId,
-          tribeId: savedMessage.tribeId,
-          content: savedMessage.content,
-          createdAt: savedMessage.createdAt,
-          sender: { id: data.senderId, name: sender?.name || 'Unknown' }
-        });
-      } catch (error) {
-        console.error('Error saving group message:', error);
-        socket.emit('message-error', { error: 'Failed to send group message' });
-      }
-    });
-
-    // Handle sending trip messages
-    socket.on('send-trip-message', async (data: { senderId: number; tripId: number; content: string }) => {
-      try {
-        // Save message to PostgreSQL
-        const message = new Message();
-        message.senderId = data.senderId;
-        message.tripId = data.tripId;
-        message.content = data.content;
-        const savedMessage = await messageRepo.save(message);
-
-        // Get sender info
-        const sender = await userRepo.findOne({ where: { id: data.senderId } });
-
-        // Emit to all members in the trip room
-        io.to(`trip_${data.tripId}`).emit('receive_message', {
-          id: savedMessage.id,
-          senderId: savedMessage.senderId,
-          tripId: savedMessage.tripId,
-          content: savedMessage.content,
-          createdAt: savedMessage.createdAt,
-          sender: { id: data.senderId, name: sender?.name || 'Unknown' }
-        });
-      } catch (error) {
-        console.error('Error saving trip message:', error);
-        socket.emit('message-error', { error: 'Failed to send trip message' });
-      }
-    });
-
-    socket.on('disconnect', () => {
-      console.log('User disconnected:', socket.id);
-    });
-  });
-
+  // Socket.io code has been removed - chat functionality disabled
+  const httpServer = app;
+  
   // Debug endpoint
   app.get('/debug/trips/:tribeId', async (req, res) => {
     const tribeId = parseInt(req.params.tribeId);
@@ -3698,6 +3265,16 @@ async function main() {
 
   httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Server running on port ${port}`);
+  });
+
+  // Handle uncaught exceptions
+  process.on('uncaughtException', (error: any) => {
+    console.error('Uncaught exception:', error);
+  });
+  
+  // Handle unhandled rejections
+  process.on('unhandledRejection', (error: any) => {
+    console.error('Unhandled rejection:', error);
   });
 }
 

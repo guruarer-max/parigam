@@ -10,6 +10,21 @@
   --footer-padding: 20px;
 }
 
+/* Global mobile-first styles */
+html {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  overflow-x: hidden !important;
+}
+
 /* Header Styles - MUST be consistent across all pages */
 .main-header {
   background-color: var(--header-bg) !important;
@@ -18,12 +33,17 @@
   display: flex !important;
   align-items: center !important;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
-  position: relative !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1000 !important;
   flex-shrink: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
   min-height: 70px !important;
   max-height: 70px !important;
+  width: 100% !important;
 }
 
 .header-container {
@@ -174,11 +194,17 @@
   align-items: center !important;
   justify-content: center !important;
   border-top: 2px solid #FF9800 !important;
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 999 !important;
   flex-shrink: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
   min-height: 60px !important;
   max-height: 60px !important;
+  width: 100% !important;
 }
 
 .footer-container {
@@ -210,10 +236,14 @@ body {
   margin: 0 !important;
   padding: 0 !important;
   overflow-x: hidden !important;
+  padding-top: 70px !important;
+  padding-bottom: 60px !important;
 }
 
 main {
   flex: 1 !important;
+  width: 100% !important;
+  overflow-x: hidden !important;
 }
 
 /* Global Button Styles - Orange theme with centered text */
@@ -265,9 +295,15 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
   height: 60px;
   background-color: var(--header-bg) !important;
   z-index: 1000;
-  justify-content: space-evenly;
+  justify-content: flex-start;
   align-items: center;
   box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  padding: 0 8px;
 }
 
 .mobile-nav-link {
@@ -285,6 +321,7 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
   border-radius: 8px !important;
   flex-shrink: 0 !important;
   background-color: transparent !important;
+  margin: 0 4px !important;
 }
 
 .mobile-nav-link:hover {
@@ -327,6 +364,14 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
 
 .mobile-nav-link .notification-badge.has-notifications {
   display: flex !important;
+}
+
+.mobile-logout-btn {
+  background-color: rgba(255, 76, 76, 0.2) !important;
+}
+
+.mobile-logout-btn:hover {
+  background-color: rgba(255, 76, 76, 0.4) !important;
 }
 
 /* Mobile Responsive Styles */
@@ -381,6 +426,14 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
   /* Show mobile bottom navigation */
   .mobile-bottom-nav {
     display: flex !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  
+  /* Ensure logout button is visible and accessible */
+  .mobile-logout-btn {
+    flex-shrink: 0 !important;
   }
   
   /* Add top and bottom padding to body */
@@ -394,6 +447,28 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
     margin-bottom: 0 !important;
     padding-bottom: 20px !important;
   }
+
+  /* Chat page: lock layout so only messages scroll, header stays */
+  body.chat-page {
+    display: block !important;
+    min-height: 100vh !important;
+    height: 100vh !important;
+    padding-top: 70px !important;
+    padding-bottom: 60px !important;
+    overflow: hidden !important;
+  }
+
+  body.chat-page main {
+    flex: none !important;
+    width: 100% !important;
+    height: calc(100vh - 70px - 60px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.chat-page .main-footer {
+    display: none !important;
   }
   
   /* Footer adjustments */
@@ -479,4 +554,205 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
   h3 {
     font-size: 18px !important;
   }
+}
+
+/* Additional Mobile Responsive Styles */
+@media screen and (max-width: 768px) {
+  /* Prevent horizontal scrolling */
+  * {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  
+  /* Form styles for mobile */
+  form {
+    width: 100% !important;
+    max-width: calc(100% - 24px) !important;
+    margin: 10px 12px !important;
+    padding: 15px !important;
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+  }
+  
+  input, select, textarea {
+    font-size: 16px !important; /* Prevents zoom on iOS */
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px !important;
+    margin-bottom: 10px !important;
+    box-sizing: border-box !important;
+  }
+  
+  label {
+    font-size: 14px !important;
+    margin-bottom: 8px !important;
+    display: block !important;
+    width: 100% !important;
+  }
+  
+  button, .btn, input[type="submit"], input[type="button"] {
+    font-size: 14px !important;
+    padding: 12px 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 10px 0 !important;
+    box-sizing: border-box !important;
+  }
+  
+  /* List styles for mobile */
+  ul, ol {
+    padding: 10px !important;
+    margin: 10px 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  
+  li {
+    padding: 12px 10px !important;
+    font-size: 14px !important;
+    word-break: break-word !important;
+    overflow-x: hidden !important;
+  }
+  
+  /* Table styles for mobile */
+  table {
+    font-size: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  
+  thead {
+    font-size: 13px !important;
+  }
+  
+  td, th {
+    padding: 8px 4px !important;
+    word-break: break-word !important;
+  }
+  
+  /* Back button for mobile */
+  .back-button, .back-button a {
+    width: 100% !important;
+    max-width: calc(100% - 24px) !important;
+    margin: 10px 12px !important;
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+  }
+  
+  /* Links for mobile */
+  a {
+    font-size: 14px !important;
+    padding: 10px !important;
+    word-break: break-word !important;
+  }
+  
+  /* Main content padding on mobile */
+  main {
+    padding: 12px !important;
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  
+  /* Hide desktop-specific elements on mobile */
+  .desktop-only {
+    display: none !important;
+  }
+  
+  /* Ensure mobile elements are visible */
+  .mobile-only {
+    display: block !important;
+  }
+}
+
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+  /* Tablet view adjustments */
+  form {
+    max-width: 500px !important;
+  }
+  
+  main {
+    padding: 20px !important;
+  }
+  
+  button, .btn, input[type="submit"], input[type="button"] {
+    font-size: 15px !important;
+  }
+}
+
+@media screen and (min-width: 1025px) {
+  /* Desktop view - ensure proper spacing */
+  form {
+    max-width: 600px !important;
+  }
+  
+  main {
+    padding: 25px !important;
+  }
+  
+  /* Show desktop elements */
+  .mobile-only {
+    display: none !important;
+  }
+}
+
+/* Global Profile Picture Styles */
+.profile-pic, 
+.user-profile-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.profile-pic img, 
+.user-profile-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-pic-small {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profile-pic-medium {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.profile-pic-large {
+  width: 60px;
+  height: 60px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.profile-pic-xlarge {
+  width: 80px;
+  height: 80px;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* Fallback background colors */
+.profile-pic-fallback {
+  background: linear-gradient(135deg, #FF9800, #FF6F00);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

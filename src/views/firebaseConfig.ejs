@@ -1,0 +1,59 @@
+// Firebase Client Configuration
+// This file is used in the browser for Firebase Authentication UI
+
+const firebaseConfig = {
+  apiKey: "<%= firebaseApiKey %>",
+  authDomain: "<%= firebaseAuthDomain %>",
+  projectId: "<%= firebaseProjectId %>",
+  storageBucket: "<%= firebaseStorageBucket %>",
+  messagingSenderId: "<%= firebaseMessagingSenderId %>",
+  appId: "<%= firebaseAppId %>"
+};
+
+// Initialize Firebase
+let auth, firebaseApp;
+
+async function initializeClientFirebase() {
+  try {
+    // Dynamically import Firebase modules for browser
+    if (typeof window !== 'undefined' && !firebaseApp) {
+      // This will be loaded via script tags in the HTML
+      console.log('Firebase config available in window context');
+    }
+  } catch (error) {
+    console.error('Error initializing client Firebase:', error);
+  }
+}
+
+// For Google Sign-In
+async function handleGoogleSignIn() {
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const result = await auth.signInWithPopup(provider);
+    
+    const user = result.user;
+    const idToken = await user.getIdToken();
+    
+    // Send to backend for session creation
+    const response = await fetch('/auth/firebase-login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        idToken: idToken,
+        email: user.email,
+        name: user.displayName,
+      })
+    });
+    
+    if (response.ok) {
+      window.location.href = '/menu';
+    } else {
+      alert('Login failed. Please try again.');
+    }
+  } catch (error) {
+    console.error('Google Sign-In Error:', error);
+    alert('Google Sign-In failed: ' + (error as any).message);
+  }
+}

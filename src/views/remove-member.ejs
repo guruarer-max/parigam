@@ -10,10 +10,13 @@
     h1 { color: #333; text-align: center; margin-top: 20px; }
     .content { max-width: 600px; width: 100%; margin: 20px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
     .member-list { margin-top: 20px; }
-    .member-item { padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .member-item { padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
     .member-item:hover { background-color: #fff5f5; }
+    .member-info { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .member-avatar { width: 40px; height: 40px; border-radius: 8px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
+    .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .member-name { font-weight: bold; color: #333; }
-    .btn { padding: 2px 4px; border: none; border-radius: 3px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; text-align: center; font-size: 9px; font-weight: normal; }
+    .btn { padding: 2px 4px; border: none; border-radius: 3px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; text-align: center; font-size: 9px; font-weight: normal; flex-shrink: 0; }
     .btn-remove { background-color: #FF9800; color: white; }
     .btn-remove:hover { background-color: #F57C00; }
     .message { padding: 15px; margin: 15px 0; border-radius: 4px; }
@@ -33,7 +36,16 @@
         <div class="member-list">
           <% members.forEach(member => { %>
             <div class="member-item">
-              <span class="member-name"><%= member.user.name %></span>
+              <div class="member-info">
+                <div class="member-avatar">
+                  <% if (member.user.profilePhotoUrl) { %>
+                    <img src="<%= member.user.profilePhotoUrl %>" alt="<%= member.user.name %>" onerror="this.src='/api/profile-photo/<%= member.user.id %>'; this.onerror=null;">
+                  <% } else { %>
+                    <%= member.user.name.charAt(0).toUpperCase() %>
+                  <% } %>
+                </div>
+                <span class="member-name"><%= member.user.name %></span>
+              </div>
               <button type="button" class="btn btn-remove remove-member-btn" data-user-id="<%= member.userId %>" data-user-name="<%= member.user.name %>">Remove</button>
             </div>
           <% }); %>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Profile Picture - Parigam</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #FF9800 0%, #FF6F00 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+    }
+
+    .prompt-container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .prompt-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .prompt-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .prompt-description {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .prompt-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .prompt-button {
+      padding: 15px 30px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: block;
+    }
+
+    .prompt-button-primary {
+      background: linear-gradient(135deg, #FF9800 0%, #FF6F00 100%);
+      color: white;
+    }
+
+    .prompt-button-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 152, 0, 0.3);
+    }
+
+    .prompt-button-secondary {
+      background: #f5f5f5;
+      color: #333;
+      border: 2px solid #FF9800;
+    }
+
+    .prompt-button-secondary:hover {
+      background: #fff3e0;
+    }
+
+    .prompt-note {
+      font-size: 12px;
+      color: #999;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+
+    @media (max-width: 480px) {
+      .prompt-container {
+        padding: 30px 20px;
+      }
+
+      .prompt-title {
+        font-size: 24px;
+      }
+
+      .prompt-description {
+        font-size: 14px;
+      }
+
+      .prompt-button {
+        padding: 12px 20px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs', { loggedIn: true, userId }) %>
+  
+  <div class="prompt-container">
+    <div class="prompt-icon">📷</div>
+    
+    <h1 class="prompt-title">Welcome, <%= userName %>!</h1>
+    
+    <p class="prompt-description">
+      Complete your profile by adding a profile picture. This helps your friends recognize you!
+    </p>
+
+    <div class="prompt-actions">
+      <a href="/profile-edit" class="prompt-button prompt-button-primary">
+        ➕ Add Profile Picture
+      </a>
+      <a href="/menu" class="prompt-button prompt-button-secondary">
+        Skip for Now
+      </a>
+    </div>
+
+    <p class="prompt-note">
+      You can always add or change your profile picture later from your profile page.
+    </p>
+  </div>
+</body>
+</html>

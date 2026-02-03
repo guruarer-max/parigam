@@ -9,8 +9,13 @@
     main { flex: 1; }
     h1 { color: #333; text-align: center; }
     ul { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); max-width: 600px; margin: 20px auto; }
-    li { margin: 10px 0; padding: 10px; border-bottom: 1px solid #eee; }
+    li { margin: 10px 0; padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 12px; }
     li:last-child { border-bottom: none; }
+    .user-avatar { width: 40px; height: 40px; border-radius: 8px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .user-info { flex: 1; }
+    .user-name { margin: 0; font-weight: 600; color: #333; }
+    .user-email { margin: 4px 0 0; font-size: 12px; color: #666; }
     a { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
     a:hover { text-decoration: underline; }
   </style>
@@ -21,7 +26,19 @@
     <h1>Users Added by You</h1>
     <ul>
       <% users.forEach(user => { %>
-        <li><%= user.name %> - <%= user.email %></li>
+        <li>
+          <div class="user-avatar">
+            <% if (user.profilePhotoUrl) { %>
+              <img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" onerror="this.src='/api/profile-photo/<%= user.id %>'; this.onerror=null;">
+            <% } else { %>
+              <%= user.name.charAt(0).toUpperCase() %>
+            <% } %>
+          </div>
+          <div class="user-info">
+            <div class="user-name"><%= user.name %></div>
+            <div class="user-email"><%= user.email %></div>
+          </div>
+        </li>
       <% }) %>
     </ul>
     <a href="/menu" class="back-button">Back to Menu</a>

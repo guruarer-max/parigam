@@ -12,10 +12,12 @@
     .form-group { margin-bottom: 20px; }
     label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
     .members-list { border: 1px solid #ddd; border-radius: 4px; padding: 15px; max-height: 400px; overflow-y: auto; }
-    .member-item { padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; }
+    .member-item { padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px; }
     .member-item:last-child { border-bottom: none; }
-    .member-item input[type="checkbox"] { margin-right: 10px; cursor: pointer; }
-    .member-name { font-size: 1em; color: #333; }
+    .member-item input[type="checkbox"] { margin-right: 5px; cursor: pointer; flex-shrink: 0; }
+    .member-avatar { width: 32px; height: 32px; border-radius: 6px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
+    .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .member-name { font-size: 1em; color: #333; cursor: pointer; }
     .action-buttons { display: flex; gap: 10px; margin-top: 30px; justify-content: center; }
     button { padding: 10px 30px; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; font-weight: bold; }
     .btn-submit { background: #FF9800; color: white; }
@@ -38,7 +40,14 @@
               <% members.forEach(member => { %>
                 <div class="member-item">
                   <input type="checkbox" id="member_<%= member.id %>" name="members" value="<%= member.id %>">
-                  <label for="member_<%= member.id %>" class="member-name" style="margin: 0; cursor: pointer;"><%= member.name %></label>
+                  <div class="member-avatar">
+                    <% if (member.profilePhotoUrl) { %>
+                      <img src="<%= member.profilePhotoUrl %>" alt="<%= member.name %>" onerror="this.src='/api/profile-photo/<%= member.id %>'; this.onerror=null;">
+                    <% } else { %>
+                      <%= member.name.charAt(0).toUpperCase() %>
+                    <% } %>
+                  </div>
+                  <label for="member_<%= member.id %>" class="member-name" style="margin: 0;"><%= member.name %></label>
                 </div>
               <% }); %>
             </div>

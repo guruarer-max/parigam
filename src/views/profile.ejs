@@ -24,18 +24,43 @@
       padding: 40px 20px;
       text-align: center;
       color: white;
+      position: relative;
+      transition: background 0.3s ease;
+    }
+
+    .profile-header.edit-mode {
+      background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
     }
 
     .profile-avatar {
       width: 120px;
       height: 120px;
-      border-radius: 50%;
+      border-radius: 12px;
       background: white;
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 0 auto 20px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .profile-avatar.edit-mode {
+      cursor: pointer;
+      opacity: 0.8;
+    }
+
+    .profile-avatar.edit-mode:hover {
+      opacity: 1;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .profile-avatar svg {
@@ -44,20 +69,93 @@
       stroke: #FF9800;
     }
 
+    .profile-avatar-upload {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+      display: none;
+    }
+
+    .profile-avatar.edit-mode .profile-avatar-upload {
+      display: block;
+    }
+
+    .profile-avatar-upload:hover {
+      background: rgba(0, 0, 0, 0.9);
+    }
+
+    .profile-avatar-upload input[type="file"] {
+      display: none;
+    }
+
     .profile-name {
       font-size: 28px;
       font-weight: bold;
       margin: 0 0 5px;
+      min-height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-name input {
+      width: 100%;
+      max-width: 400px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid white;
+      color: white;
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      padding: 5px;
+    }
+
+    .profile-name input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
     }
 
     .profile-email {
       font-size: 16px;
       opacity: 0.9;
       margin: 0;
+      min-height: 20px;
     }
 
     .profile-body {
       padding: 30px 20px;
+    }
+
+    .success-message {
+      display: none;
+      background: #4CAF50;
+      color: white;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+
+    .success-message.show {
+      display: block;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .profile-section {
@@ -84,6 +182,27 @@
       padding: 15px;
       border-radius: 8px;
       border-left: 4px solid #FF9800;
+      transition: all 0.3s ease;
+    }
+
+    .profile-info-item.edit-mode {
+      background: #fff;
+      border-left: 4px solid #2196F3;
+    }
+
+    .profile-info-item.edit-mode input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #2196F3;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+    }
+
+    .profile-info-item.edit-mode input:focus {
+      outline: none;
+      box-shadow: 0 0 5px rgba(33, 150, 243, 0.5);
     }
 
     .profile-info-label {
@@ -98,6 +217,7 @@
       font-size: 16px;
       color: #333;
       font-weight: 500;
+      min-height: 20px;
     }
 
     .verified-badge {
@@ -166,6 +286,73 @@
       background: #e0e0e0;
     }
 
+    .edit-mode-controls {
+      display: none;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+
+    .edit-mode-controls.show {
+      display: flex;
+    }
+
+    .edit-mode-controls button {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-save {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .btn-save:hover {
+      background: #45a049;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+    }
+
+    .btn-cancel {
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    .btn-cancel:hover {
+      background: #e0e0e0;
+    }
+
+    .edit-profile-btn {
+      width: 100%;
+      padding: 12px 20px;
+      background: #2196F3;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+    }
+
+    .edit-profile-btn:hover {
+      background: #1976D2;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(33, 150, 243, 0.3);
+    }
+
+    .edit-profile-btn.hide {
+      display: none;
+    }
+
     @media (max-width: 768px) {
       .profile-container {
         margin: 70px 10px 20px;
@@ -197,6 +384,10 @@
       .profile-actions {
         flex-direction: column;
       }
+
+      .edit-mode-controls {
+        flex-direction: column;
+      }
     }
 
     @media (max-width: 480px) {
@@ -215,22 +406,35 @@
   </style>
 </head>
 <body>
-  <%- include('header', { loggedIn, userId }) %>
+  <%- include('header.ejs', { loggedIn, userId }) %>
 
   <div class="profile-container">
     <div class="profile-card">
-      <div class="profile-header">
-        <div class="profile-avatar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
+      <div class="profile-header" id="profileHeader">
+        <div class="profile-avatar" id="profileAvatar">
+          <% if (user.profilePhotoUrl) { %>
+            <img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" id="avatarImg" onerror="handleImageError(<%= user.id %>)">
+          <% } else { %>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="avatarSvg">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          <% } %>
+          <div class="profile-avatar-upload" onclick="document.getElementById('profilePhotoInput').click()">
+            📷 Change Photo
+            <input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/gif" onchange="previewProfilePhoto(event)">
+          </div>
         </div>
-        <h1 class="profile-name"><%= user.name %></h1>
+        <div class="profile-name">
+          <span id="nameDisplay"><%= user.name %></span>
+          <input type="text" id="nameInput" value="<%= user.name %>" placeholder="Full Name" style="display: none;">
+        </div>
         <p class="profile-email"><%= user.email %></p>
       </div>
 
       <div class="profile-body">
+        <div class="success-message" id="successMessage"></div>
+
         <div class="profile-section">
           <h2 class="profile-section-title">Account Information</h2>
           <div class="profile-info-grid">
@@ -259,17 +463,17 @@
                 <% } %>
               </div>
             </div>
-            <div class="profile-info-item">
+            <div class="profile-info-item" id="fullNameItem">
               <div class="profile-info-label">Full Name</div>
-              <div class="profile-info-value"><%= user.name %></div>
+              <div class="profile-info-value"><span id="fullNameDisplay"><%= user.name %></span><input type="text" id="fullNameInput" value="<%= user.name %>" placeholder="Full Name" style="display: none;"></div>
             </div>
             <div class="profile-info-item">
               <div class="profile-info-label">Email Address</div>
               <div class="profile-info-value"><%= user.email %></div>
             </div>
-            <div class="profile-info-item">
+            <div class="profile-info-item" id="phoneItem">
               <div class="profile-info-label">Phone Number</div>
-              <div class="profile-info-value"><%= user.phoneNumber || 'Not provided' %></div>
+              <div class="profile-info-value"><span id="phoneDisplay"><%= user.phoneNumber || 'Not provided' %></span><input type="tel" id="phoneInput" value="<%= user.phoneNumber || '' %>" placeholder="+1234567890" style="display: none;"></div>
             </div>
             <div class="profile-info-item">
               <div class="profile-info-label">Member Since</div>
@@ -289,13 +493,158 @@
         </div>
 
         <div class="profile-actions">
-          <a href="/menu" class="profile-button profile-button-secondary">Back to Menu</a>
-          <a href="/chat" class="profile-button profile-button-primary">Go to Chat</a>
+          <a href="/profile-edit" class="profile-button profile-button-primary">✏️ Edit Profile</a>
         </div>
       </div>
     </div>
   </div>
 
   <%- include('footer') %>
+
+  <script>
+    let isEditMode = false;
+    let originalData = {
+      name: '<%= user.name %>',
+      fullName: '<%= user.name %>',
+      phone: '<%= user.phoneNumber || "" %>',
+      photoUrl: '<%= user.profilePhotoUrl %>'
+    };
+
+    function enterEditMode() {
+      isEditMode = true;
+      document.getElementById('profileHeader').classList.add('edit-mode');
+      document.getElementById('profileAvatar').classList.add('edit-mode');
+      document.getElementById('nameDisplay').style.display = 'none';
+      document.getElementById('nameInput').style.display = 'block';
+      document.getElementById('fullNameDisplay').style.display = 'none';
+      document.getElementById('fullNameInput').style.display = 'block';
+      document.getElementById('phoneDisplay').style.display = 'none';
+      document.getElementById('phoneInput').style.display = 'block';
+      document.getElementById('fullNameItem').classList.add('edit-mode');
+      document.getElementById('phoneItem').classList.add('edit-mode');
+      document.getElementById('editBtn').classList.add('hide');
+      document.getElementById('editControls').classList.add('show');
+    }
+
+    function exitEditMode() {
+      isEditMode = false;
+      document.getElementById('profileHeader').classList.remove('edit-mode');
+      document.getElementById('profileAvatar').classList.remove('edit-mode');
+      document.getElementById('nameDisplay').style.display = 'inline';
+      document.getElementById('nameInput').style.display = 'none';
+      document.getElementById('fullNameDisplay').style.display = 'inline';
+      document.getElementById('fullNameInput').style.display = 'none';
+      document.getElementById('phoneDisplay').style.display = 'inline';
+      document.getElementById('phoneInput').style.display = 'none';
+      document.getElementById('fullNameItem').classList.remove('edit-mode');
+      document.getElementById('phoneItem').classList.remove('edit-mode');
+      document.getElementById('editBtn').classList.remove('hide');
+      document.getElementById('editControls').classList.remove('show');
+      
+      // Reset values
+      document.getElementById('nameInput').value = originalData.name;
+      document.getElementById('fullNameInput').value = originalData.fullName;
+      document.getElementById('phoneInput').value = originalData.phone;
+    }
+
+    function previewProfilePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const avatarImg = document.getElementById('avatarImg');
+        const avatarSvg = document.getElementById('avatarSvg');
+        
+        if (avatarImg) {
+          avatarImg.src = e.target.result;
+        } else {
+          // Create img if svg exists
+          if (avatarSvg) {
+            avatarSvg.remove();
+            const img = document.createElement('img');
+            img.id = 'avatarImg';
+            img.alt = 'Profile';
+            img.src = e.target.result;
+            document.getElementById('profileAvatar').insertBefore(img, document.querySelector('.profile-avatar-upload'));
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Handle image load errors - fallback to database storage
+    function handleImageError(userId) {
+      const img = document.getElementById('avatarImg');
+      if (img && !img.src.includes('/api/profile-photo/')) {
+        console.log('Profile photo from file system failed, trying database...');
+        img.src = `/api/profile-photo/${userId}`;
+        img.onerror = function() {
+          console.log('Database photo also failed, showing placeholder');
+          document.getElementById('avatarImg').style.display = 'none';
+          if (document.getElementById('avatarSvg')) {
+            document.getElementById('avatarSvg').style.display = 'block';
+          }
+        };
+      }
+    }
+
+    async function saveProfile() {
+      const name = document.getElementById('nameInput').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+      const photoFile = document.getElementById('profilePhotoInput').files[0];
+
+      if (!name) {
+        alert('Name cannot be empty');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('phoneNumber', phone);
+      if (photoFile) {
+        formData.append('profilePhoto', photoFile);
+      }
+
+      try {
+        const response = await fetch('/api/update-profile', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          showSuccess('Profile updated successfully!');
+          originalData.name = name;
+          originalData.fullName = name;
+          originalData.phone = phone;
+          
+          document.getElementById('nameDisplay').textContent = name;
+          document.getElementById('fullNameDisplay').textContent = name;
+          document.getElementById('phoneDisplay').textContent = phone || 'Not provided';
+          
+          exitEditMode();
+          
+          // Reload avatar if changed
+          if (photoFile) {
+            setTimeout(() => window.location.reload(), 1500);
+          }
+        } else {
+          alert('Error: ' + (data.message || 'Failed to update profile'));
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error updating profile');
+      }
+    }
+
+    function showSuccess(message) {
+      const msgDiv = document.getElementById('successMessage');
+      msgDiv.textContent = '✓ ' + message;
+      msgDiv.classList.add('show');
+      setTimeout(() => msgDiv.classList.remove('show'), 3000);
+    }
+  </script>
 </body>
 </html>

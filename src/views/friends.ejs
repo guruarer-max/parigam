@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Friends - Tribe Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; max-width: 100%; width: 100%; padding: 12px; margin: 0; overflow-x: hidden; }
+    h1 { color: #333; text-align: center; margin: 12px 0 15px; font-size: 20px; }
+    h2 { color: #555; margin: 15px 0 12px; border-bottom: 2px solid #FF9800; padding-bottom: 8px; font-size: 16px; }
+    
+    /* Tabs - Mobile Responsive */
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 0; border-bottom: 2px solid #eee; padding: 0; width: 100%; }
+    .tab-btn { background: none; border: none; padding: 8px 4px; cursor: pointer; font-size: 11px; color: #666; border-bottom: 3px solid transparent; white-space: normal; word-break: break-word; transition: color 0.2s; text-align: center; }
+    .tab-btn.active { color: #FF9800; border-bottom-color: #FF9800; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    /* Card Grid - Mobile First */
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; width: 100%; }
+    .user-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 12px; text-align: center; transition: transform 0.2s, box-shadow 0.2s; width: 100%; }
+    .user-card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .user-profile-section { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
+    .user-profile-pic { width: 40px; height: 40px; background: #FF9800; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; flex-shrink: 0; overflow: hidden; border-radius: 8px; }
+    .user-profile-pic img { width: 100%; height: 100%; object-fit: cover; }
+    .user-info { flex: 1; }
+    .user-name { font-weight: bold; color: #333; font-size: 14px; margin: 0; word-break: break-word; }
+    .user-email { color: #666; font-size: 11px; word-break: break-all; margin: 4px 0 0; }
+    .action-buttons { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; width: 100%; }
+    .action-btn { background: #FF9800; color: white; border: none; padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; flex: 1; min-width: 60px; transition: background 0.2s; }
+    .action-btn:active { background: #F57C00; }
+    .action-btn:hover { background: #F57C00; }
+    .action-btn.secondary { background: #2196F3; }
+    .action-btn.secondary:active { background: #1976D2; }
+    .action-btn.secondary:hover { background: #1976D2; }
+    .action-btn.danger { background: #f44336; }
+    .action-btn.danger:active { background: #d32f2f; }
+    .action-btn.danger:hover { background: #d32f2f; }
+    .action-btn:disabled { background: #ccc; cursor: not-allowed; }
+    .empty-state { text-align: center; color: #666; padding: 30px 10px; width: 100%; }
+    .empty-state-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state p { margin: 8px 0; font-size: 12px; }
+    .request-badge { background: #f44336; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; }
+    .friend-status { color: #4CAF50; font-weight: bold; padding: 8px; background: #E8F5E9; border-radius: 4px; margin-bottom: 10px; font-size: 13px; }
+    .back-button { text-align: center; margin: 20px 0 15px; width: 100%; }
+    .back-button a { color: #2196F3; text-decoration: none; padding: 10px 15px; border: 2px solid #2196F3; border-radius: 4px; display: inline-block; font-size: 13px; transition: all 0.2s; }
+    .back-button a:active { background: #E3F2FD; }
+    .back-button a:hover { background: #E3F2FD; }
+
+    /* Tablet View */
+    @media (min-width: 600px) {
+      main { padding: 16px; }
+      h1 { margin: 16px 0 20px; font-size: 26px; }
+      h2 { margin: 20px 0 16px; font-size: 19px; }
+      .tabs { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .tab-btn { font-size: 12px; padding: 10px 6px; }
+      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+      .user-name { font-size: 15px; }
+      .user-email { font-size: 12px; }
+      .action-btn { font-size: 12px; padding: 8px 10px; }
+      .empty-state { padding: 50px 16px; }
+      .empty-state-icon { font-size: 50px; }
+    }
+
+    /* Desktop View */
+    @media (min-width: 900px) {
+      main { padding: 20px; max-width: 1000px; margin: 0 auto; }
+      h1 { margin: 20px 0 25px; font-size: 30px; }
+      h2 { margin: 25px 0 20px; font-size: 21px; }
+      .tabs { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .tab-btn { font-size: 14px; padding: 12px 10px; }
+      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+      .user-card:hover { transform: translateY(-5px); box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+      .user-name { font-size: 16px; }
+      .user-email { font-size: 13px; }
+      .action-btn { font-size: 13px; padding: 8px 12px; }
+      .empty-state { padding: 60px 20px; }
+      .empty-state-icon { font-size: 60px; }
+    }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <h1>Friends</h1>
+    
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('friends-tab')">
+        Friends
+      </button>
+      <button class="tab-btn" onclick="switchTab('received-requests-tab')">
+        Received <span id="received-request-count" class="request-badge" style="display: none;"></span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('sent-requests-tab')">
+        Sent <span id="sent-request-count" class="request-badge" style="display: none;"></span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('discover-tab')">
+        Discover
+      </button>
+    </div>
+
+    <!-- Friends Tab -->
+    <div id="friends-tab" class="tab-content active">
+      <h2>Your Friends</h2>
+      <% if (friends && friends.length > 0) { %>
+        <div class="cards-grid">
+          <% friends.forEach(friend => { %>
+            <div class="user-card">
+              <div class="user-profile-section">
+                <div class="user-profile-pic">
+                  <% if (friend.profilePhotoUrl) { %>
+                    <img src="<%= friend.profilePhotoUrl %>" alt="<%= friend.name %>" onerror="this.src='/api/profile-photo/<%= friend.id %>'; this.onerror=null;">
+                  <% } else { %>
+                    <%= friend.name.charAt(0).toUpperCase() %>
+                  <% } %>
+                </div>
+                <div class="user-info">
+                  <div class="user-name"><%= friend.name %></div>
+                  <div class="user-email"><%= friend.email %></div>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="action-btn danger" onclick="removeFriend(<%= friend.id %>)">Remove</button>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">👥</div>
+          <p>No friends yet. Start by sending friend requests!</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Received Friend Requests Tab -->
+    <div id="received-requests-tab" class="tab-content">
+      <h2>Friend Requests Received</h2>
+      <% if (pendingRequests && pendingRequests.length > 0) { %>
+        <div class="cards-grid">
+          <% pendingRequests.forEach(request => { %>
+            <div class="user-card">
+              <div class="user-profile-section">
+                <div class="user-profile-pic">
+                  <% if (request.sender.profilePhotoUrl) { %>
+                    <img src="<%= request.sender.profilePhotoUrl %>" alt="<%= request.sender.name %>" onerror="this.src='/api/profile-photo/<%= request.sender.id %>'; this.onerror=null;">
+                  <% } else { %>
+                    <%= request.sender.name.charAt(0).toUpperCase() %>
+                  <% } %>
+                </div>
+                <div class="user-info">
+                  <div class="user-name"><%= request.sender.name %></div>
+                  <div class="user-email"><%= request.sender.email %></div>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="action-btn secondary" onclick="acceptRequest(<%= request.id %>)">Accept</button>
+                <button class="action-btn danger" onclick="rejectRequest(<%= request.id %>)">Reject</button>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">📬</div>
+          <p>No pending friend requests</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Sent Friend Requests Tab -->
+    <div id="sent-requests-tab" class="tab-content">
+      <h2>Friend Requests Sent</h2>
+      <% if (sentRequests && sentRequests.length > 0) { %>
+        <div class="cards-grid">
+          <% sentRequests.forEach(request => { %>
+            <div class="user-card">
+              <div class="user-profile-section">
+                <div class="user-profile-pic">
+                  <% if (request.receiverProfilePhoto) { %>
+                    <img src="<%= request.receiverProfilePhoto %>" alt="<%= request.receiverName %>" onerror="this.src='/api/profile-photo/<%= request.receiverId %>'; this.onerror=null;">
+                  <% } else { %>
+                    <%= request.receiverName.charAt(0).toUpperCase() %>
+                  <% } %>
+                </div>
+                <div class="user-info">
+                  <div class="user-name"><%= request.receiverName %></div>
+                  <div class="user-email"><%= request.receiverEmail %></div>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="action-btn danger" onclick="deleteSentRequest(<%= request.id %>)">Delete Request</button>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">✉️</div>
+          <p>No pending requests sent</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Discover Tab -->
+    <div id="discover-tab" class="tab-content">
+      <h2>Discover Users</h2>
+      <% if (allUsers && allUsers.length > 0) { %>
+        <div class="cards-grid">
+          <% allUsers.forEach(user => { %>
+            <div class="user-card">
+              <div class="user-profile-section">
+                <div class="user-profile-pic">
+                  <% if (user.profilePhotoUrl) { %>
+                    <img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" onerror="this.src='/api/profile-photo/<%= user.id %>'; this.onerror=null;">
+                  <% } else { %>
+                    <%= user.name.charAt(0).toUpperCase() %>
+                  <% } %>
+                </div>
+                <div class="user-info">
+                  <div class="user-name"><%= user.name %></div>
+                  <div class="user-email"><%= user.email %></div>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="action-btn" onclick="sendRequest(<%= user.id %>, this)">Send Request</button>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">🔍</div>
+          <p>No other users to discover</p>
+        </div>
+      <% } %>
+    </div>
+
+    <div style="text-align: center; margin-top: 40px; margin-bottom: 40px;">
+      <a href="/menu" class="btn" style="color: #2196F3; text-decoration: none; padding: 10px 20px; border: 2px solid #2196F3; border-radius: 4px; display: inline-block;">Back to Menu</a>
+    </div>
+  </main>
+  <%- include('footer.ejs') %>
+
+  <script>
+    function switchTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      // Show selected tab
+      document.getElementById(tabName).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    async function sendRequest(receiverId, buttonElement) {
+      try {
+        const response = await fetch('/send-friend-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ receiverId })
+        });
+        const data = await response.json();
+        if (data.success || response.ok) {
+          alert('Friend request sent!');
+          // Reload and navigate back to discover tab
+          sessionStorage.setItem('selectedTab', 'discover-tab');
+          location.reload();
+        } else {
+          alert(data.error || 'Error sending request');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    async function acceptRequest(requestId) {
+      try {
+        const response = await fetch('/accept-friend-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestId })
+        });
+        const data = await response.json();
+        if (data.success) {
+          alert('Friend request accepted!');
+          // Reload and navigate back to received-requests tab
+          sessionStorage.setItem('selectedTab', 'received-requests-tab');
+          location.reload();
+        } else {
+          alert(data.error || 'Error accepting request');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    async function rejectRequest(requestId) {
+      try {
+        const response = await fetch('/reject-friend-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestId })
+        });
+        const data = await response.json();
+        if (data.success) {
+          alert('Request rejected');
+          // Reload and navigate back to received-requests tab
+          sessionStorage.setItem('selectedTab', 'received-requests-tab');
+          location.reload();
+        } else {
+          alert(data.error || 'Error rejecting request');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    async function deleteSentRequest(requestId) {
+      if (!confirm('Delete this friend request?')) return;
+      try {
+        const response = await fetch('/delete-sent-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestId })
+        });
+        const data = await response.json();
+        if (data.success) {
+          alert('Request deleted');
+          // Reload and navigate back to sent-requests tab
+          sessionStorage.setItem('selectedTab', 'sent-requests-tab');
+          location.reload();
+        } else {
+          alert(data.error || 'Error deleting request');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    async function removeFriend(friendId) {
+      if (!confirm('Remove this friend?')) return;
+      try {
+        const response = await fetch('/remove-friend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ friendId })
+        });
+        const data = await response.json();
+        if (data.success) {
+          alert('Friend removed');
+          location.reload();
+        } else {
+          alert(data.error || 'Error removing friend');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    // Update request count badges
+    (function() {
+      const receivedCount = <%= pendingRequests ? pendingRequests.length : 0 %>;
+      const sentCount = <%= sentRequests ? sentRequests.length : 0 %>;
+      
+      const receivedBadge = document.getElementById('received-request-count');
+      if (receivedCount > 0) {
+        receivedBadge.textContent = receivedCount > 99 ? '99+' : receivedCount;
+        receivedBadge.style.display = 'flex';
+      }
+
+      const sentBadge = document.getElementById('sent-request-count');
+      if (sentCount > 0) {
+        sentBadge.textContent = sentCount > 99 ? '99+' : sentCount;
+        sentBadge.style.display = 'flex';
+      }
+
+      // Restore previously selected tab
+      const selectedTab = sessionStorage.getItem('selectedTab');
+      if (selectedTab && document.getElementById(selectedTab)) {
+        switchTab(selectedTab);
+      }
+      sessionStorage.removeItem('selectedTab');
+    })();
+  </script>
+</body>
+</html>

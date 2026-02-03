@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
 import { User } from "./User";
 import { Tribe } from "./Tribe";
 import { Trip } from "./Trip";
@@ -23,7 +23,13 @@ export class Message {
   @Column()
   content: string;
 
-  @CreateDateColumn()
+  @Column({ nullable: true })
+  fileUrl: string;
+
+  @Column({ nullable: true })
+  fileType: string;
+
+  @Column({ type: 'timestamp with time zone', nullable: false, default: () => 'NOW()' })
   createdAt: Date;
 
   @ManyToOne(() => User)

@@ -2,6 +2,15 @@
   <div class="header-container">
     <% if(loggedIn) { %>
     <div class="header-icons-left">
+      <a href="/friends" class="header-icon-link" id="friendIconLink" title="Friends">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span class="notification-badge" id="friendNotificationBadge" style="display: none;">0</span>
+      </a>
       <a href="/logout" class="header-icon-link logout-btn" title="Logout">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -80,11 +89,20 @@
       <circle cx="12" cy="7" r="4"></circle>
     </svg>
   </a>
-  <a href="/sos" class="mobile-nav-link" title="SOS">
+  <a href="/friends" class="mobile-nav-link" title="Friends">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="10"></circle>
-      <line x1="12" y1="8" x2="12" y2="12"></line>
-      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+      <circle cx="9" cy="7" r="4"></circle>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+    </svg>
+    <span class="notification-badge" id="mobileFriendNotificationBadge" style="display: none;"></span>
+  </a>
+  <a href="/logout" class="mobile-nav-link mobile-logout-btn" title="Logout">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+      <polyline points="16 17 21 12 16 7"></polyline>
+      <line x1="21" y1="12" x2="9" y2="12"></line>
     </svg>
   </a>
 </nav>
@@ -169,8 +187,12 @@
       // Fetch and join all tribe rooms
       try {
         const response = await fetch('/api/user/tribes');
-        if (response.ok) {
-          const data = await response.json();
+        if (!response.ok) {
+          console.warn('Failed to fetch tribes:', response.status);
+          return;
+        }
+        const data = await response.json();
+        if (data.tribeIds && Array.isArray(data.tribeIds)) {
           data.tribeIds.forEach(tribeId => {
             socket.emit('join_tribe', tribeId);
           });
@@ -309,13 +331,15 @@
       // Check tribes
       try {
         const response = await fetch('/api/user/tribes');
-        if (response.ok) {
-          const data = await response.json();
-          console.log('✓ User tribes:', data.tribeIds);
-          console.log('✓ Total tribes:', data.tribeIds.length);
-          if (data.tribeIds.length === 0) {
-            console.warn('⚠️ WARNING: User belongs to NO tribes!');
-          }
+        if (!response.ok) {
+          console.warn('✗ Failed to fetch tribes:', response.status);
+          return;
+        }
+        const data = await response.json();
+        console.log('✓ User tribes:', data.tribeIds);
+        console.log('✓ Total tribes:', data.tribeIds.length);
+        if (data.tribeIds && data.tribeIds.length === 0) {
+          console.warn('⚠️ WARNING: User belongs to NO tribes!');
         }
       } catch (error) {
         console.error('✗ Error fetching tribes:', error);
@@ -344,6 +368,63 @@
     // Auto-run on page load to help debug
     console.log('🔴 === PAGE LOADED - HEADER INITIALIZED ===');
     console.log('🔴 Run window.checkNotificationSetup() for detailed debug info');
+  })();
+
+  // Friend notification system
+  (function() {
+    if (typeof io === 'undefined') return;
+
+    const socket = window.socket || io();
+    const friendBadge = document.getElementById('friendNotificationBadge');
+    if (!friendBadge) return;
+
+    async function updateFriendBadge() {
+      try {
+        const response = await fetch('/api/friend-requests');
+        if (!response.ok) {
+          console.warn('Friend requests API not available (404):', response.status);
+          friendBadge.style.display = 'none';
+          return;
+        }
+        const data = await response.json();
+        if (data.count && data.count > 0) {
+          friendBadge.textContent = data.count > 99 ? '99+' : data.count;
+          friendBadge.style.display = 'flex';
+        } else {
+          friendBadge.style.display = 'none';
+        }
+      } catch(error) {
+        console.error('Error updating friend badge:', error);
+        friendBadge.style.display = 'none';
+      }
+    }
+
+    // Update badge on load
+    updateFriendBadge();
+
+    // Listen for friend request events
+    socket.on('friend-request', (data) => {
+      updateFriendBadge();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(data.message, {
+          body: `${data.senderName} wants to be your friend`,
+          icon: '/favicon.ico'
+        });
+      }
+    });
+
+    socket.on('friend-request-accepted', (data) => {
+      updateFriendBadge();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Friend Request Accepted', {
+          body: data.message,
+          icon: '/favicon.ico'
+        });
+      }
+    });
+
+    // Update badge periodically
+    setInterval(updateFriendBadge, 10000);
   })();
 </script>
 </style>

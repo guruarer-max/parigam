@@ -3229,35 +3229,7 @@ async function main() {
     }
   });
 
-  // Socket.io code has been removed - chat functionality disabled
   const httpServer = app;
-  
-  // Debug endpoint
-  app.get('/debug/trips/:tribeId', async (req, res) => {
-    const tribeId = parseInt(req.params.tribeId);
-    try {
-      const trips = await tripRepo.find({ where: { tribeId: tribeId } });
-      const allTrips = await tripRepo.find();
-      res.json({ 
-        tribeId, 
-        tripCount: trips.length, 
-        trips: trips,
-        totalTripsInDB: allTrips.length,
-        allTrips: allTrips.map(t => ({ id: t.id, name: t.name, tribeId: t.tribeId, creatorId: t.creatorId }))
-      });
-    } catch(error: any) {
-      res.json({ error: error.message, stack: error.stack });
-    }
-  });
-
-  app.get('/debug/all-trips', async (req, res) => {
-    try {
-      const trips = await tripRepo.find();
-      res.json({ tripCount: trips.length, trips });
-    } catch(error: any) {
-      res.json({ error: error.message });
-    }
-  });
 
   app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok' });

@@ -2,14 +2,47 @@
 <html>
 <head>
   <title>Set Your Location - Tribe Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="stylesheet" href="/views/styles.css">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; }
-    h1 { color: #333; text-align: center; }
-    .content { max-width: 500px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    * { box-sizing: border-box; }
+    
+    html {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body { 
+      height: 100%;
+      width: 100%;
+      margin: 0; 
+      padding: 0; 
+      display: flex; 
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #f0f0f0; 
+      font-family: Arial, sans-serif;
+    }
+    
+    h1 { color: #333; text-align: center; margin: 0; }
+    
+    /* Main container positioned between header and footer */
+    main { 
+      position: absolute;
+      top: 70px;
+      left: 0;
+      right: 0;
+      bottom: 70px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 0;
+      padding: 20px;
+    }
+    
+    .content { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
     .form-group { margin-bottom: 15px; }
     label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
     input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
@@ -35,7 +68,7 @@
       <p>Click "Get My GPS Location" to automatically detect your current location</p>
     </div>
 
-    <form id="locationForm">
+    <form id="locationForm" method="POST" action="/set-location">
       <div class="form-group">
         <button type="button" id="gpsBtn" style="background: #2196F3; margin-top: 0;">📍 Get My GPS Location</button>
       </div>
@@ -49,7 +82,9 @@
         </div>
         <input type="hidden" id="latitude" name="latitude">
         <input type="hidden" id="longitude" name="longitude">
-        <input type="hidden" id="address" name="address">
+        <input type="hidden" id="location" name="location">
+        <input type="hidden" id="type" name="type" value="<%= type %>">
+        <input type="hidden" id="entityId" name="entityId" value="<%= entity.id %>">
       </div>
 
       <div id="successMessage" class="message success">✓ Location saved successfully!</div>
@@ -160,7 +195,7 @@
         .then(data => {
           if (data.results && data.results.length > 0) {
             const address = data.results[0].formatted_address;
-            document.getElementById('address').value = address;
+            document.getElementById('location').value = address;
             document.getElementById('addressDisplay').textContent = address;
           } else {
             document.getElementById('addressDisplay').textContent = 'Address not available';
@@ -178,7 +213,7 @@
       
       const latitude = document.getElementById('latitude').value;
       const longitude = document.getElementById('longitude').value;
-      const address = document.getElementById('address').value;
+      const address = document.getElementById('location').value;
       const successMsg = document.getElementById('successMessage');
       const errorMsg = document.getElementById('errorMessage');
 
@@ -196,7 +231,7 @@
       submitBtn.textContent = '⏳ Saving location...';
 
       // Send location to server
-      fetch('/update-location', {
+      fetch('/set-location', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -204,7 +239,9 @@
         body: JSON.stringify({
           latitude: parseFloat(latitude),
           longitude: parseFloat(longitude),
-          address: address
+          location: address,
+          type: document.getElementById('type').value,
+          entityId: document.getElementById('entityId').value
         })
       })
       .then(response => response.json())
@@ -214,7 +251,7 @@
           errorMsg.style.display = 'none';
           document.getElementById('submitBtn').textContent = originalText;
           setTimeout(() => {
-            window.location.href = '/menu';
+            window.location.href = data.redirectUrl || '/menu';
           }, 2000);
         } else {
           errorMsg.textContent = data.message || 'Failed to save location.';

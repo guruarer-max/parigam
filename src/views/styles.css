@@ -295,33 +295,30 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
   height: 60px;
   background-color: var(--header-bg) !important;
   z-index: 1000;
-  justify-content: flex-start;
+  justify-content: space-around;
   align-items: center;
   box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
   width: 100%;
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-  padding: 0 8px;
+  padding: 0;
 }
 
 .mobile-nav-link {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 50px !important;
-  height: 50px !important;
-  min-width: 50px !important;
-  min-height: 50px !important;
+  flex: 1 !important;
+  height: 60px !important;
   color: white !important;
   text-decoration: none !important;
   position: relative !important;
   transition: background-color 0.3s ease !important;
-  border-radius: 8px !important;
+  border-radius: 0 !important;
   flex-shrink: 0 !important;
   background-color: transparent !important;
-  margin: 0 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .mobile-nav-link:hover {

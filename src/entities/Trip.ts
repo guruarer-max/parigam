@@ -47,4 +47,13 @@ export class Trip {
 
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
+
+  @Column('double precision', { nullable: true })
+  latitude: number;
+
+  @Column('double precision', { nullable: true })
+  longitude: number;
+
+  @Column({ nullable: true })
+  location: string;
 }

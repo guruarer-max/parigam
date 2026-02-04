@@ -2,39 +2,234 @@
 <html>
 <head>
   <title>Tribes - Tribe Tracker</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
-    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    h1 { color: #333; text-align: center; margin-top: 20px; }
-    main { flex: 1; max-width: 1000px; margin: 0 auto; width: 100%; padding: 20px; }
-    .tribes-container { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-    .tribe-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee; }
-    .tribe-item:last-child { border-bottom: none; }
-    .tribe-item.deleted { background-color: #f5f5f5; opacity: 0.7; }
-    .tribe-info h3 { margin: 0 0 5px 0; color: #333; }
-    .tribe-info h3 a { color: #2196F3; text-decoration: none; cursor: pointer; }
-    .tribe-info h3 a:hover { text-decoration: underline; }
-    .tribe-info p { margin: 5px 0; color: #666; font-size: 14px; }
-    .deleted-badge { background: #E74C3C; color: white; padding: 2px 8px; border-radius: 3px; font-size: 12px; margin-left: 10px; font-weight: normal; }
-    .tribe-actions { display: flex; gap: 10px; }
-    .btn-chat { background: #E3F2FD !important; color: #01579B !important; border: 1px solid #BBDEFB !important; }
-    .btn-chat:hover { background: #BBDEFB !important; color: #01579B !important; }
-    .empty-state { text-align: center; padding: 40px 20px; color: #666; }
-    .empty-state p { font-size: 16px; margin-bottom: 20px; }
-    .tribes-header { margin-bottom: 20px; }
-    .back-menu-container { text-align: center; margin-top: 20px; }
+    * { box-sizing: border-box; }
+    
+    html {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body { 
+      height: 100vh;
+      width: 100%;
+      margin: 0; 
+      padding: 0; 
+      display: flex; 
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #f0f0f0; 
+      font-family: Arial, sans-serif;
+    }
+    
+    h1 { color: #333; text-align: left; margin: 0; }
+    
+    /* Main container positioned between header and footer */
+    main { 
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+      padding: 20px;
+      position: relative;
+    }
+    
+    /* User info section */
+    .user-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 0;
+      background: transparent;
+      border-bottom: none;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    
+    .user-header img,
+    .user-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    
+    .user-avatar {
+      background: #FF9800;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 24px;
+    }
+    
+    .user-header h1 {
+      margin: 0;
+      flex: 1;
+      font-size: 24px;
+      display: block;
+    }
+
+    .user-header .tribe-name {
+      margin: 0;
+      flex: 1;
+      font-size: 14px;
+      display: none;
+    }
+
+    .tribes-container {
+      border-radius: 8px;
+      padding-top: 15px;
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 20px;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 0;
+      margin: 28.5px;
+      position: relative;
+    }
+    
+    .tribe-item { 
+      display: flex; 
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 20px; 
+      background: white; 
+      border-radius: 8px; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+      margin: 12px 10px;
+      border: none;
+      width: calc(100% - 20px);
+    }
+    
+    .tribe-item:last-child { margin-bottom: 20px; }
+    
+    .tribe-item.deleted { 
+      background-color: #f5f5f5; 
+      opacity: 0.7; 
+    }
+    
+    .tribe-info { 
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      gap: 6px;
+    }
+    
+    .tribe-info h3 { 
+      margin: 0; 
+      padding: 0;
+      padding-left: 0;
+      color: #333; 
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      line-height: 1.2;
+    }
+    
+    .tribe-info h3 a { 
+      color: #2196F3; 
+      text-decoration: none; 
+      cursor: pointer;
+      display: inline;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .tribe-info h3 a:hover { 
+      text-decoration: underline; 
+    }
+    
+    .tribe-info p { 
+      margin: 0; 
+      padding: 0;
+      color: #666; 
+      font-size: 13px; 
+      width: 100%;
+      line-height: 1.2;
+    }
+    
+    .deleted-badge { 
+      background: #E74C3C; 
+      color: white; 
+      padding: 3px 10px; 
+      border-radius: 4px; 
+      font-size: 11px; 
+      margin-left: 10px; 
+      font-weight: normal; 
+    }
+    
+    .tribe-actions { 
+      display: flex; 
+      gap: 10px; 
+    }
+    
+    .btn-chat { 
+      background: #E3F2FD !important; 
+      color: #01579B !important; 
+      border: 1px solid #BBDEFB !important; 
+    }
+    
+    .btn-chat:hover { 
+      background: #BBDEFB !important; 
+      color: #01579B !important; 
+    }
+    
+    .empty-state { 
+      text-align: center; 
+      padding: 40px 20px; 
+      color: #666; 
+    }
+    
+    .empty-state p { 
+      font-size: 16px; 
+      margin-bottom: 20px; 
+    }
+    
+    .tribes-header { 
+      margin-bottom: 0;
+    }
+    
+    .back-menu-container { 
+      text-align: center; 
+      padding: 15px 20px;
+      background: white;
+      border-top: 1px solid #eee;
+      flex-shrink: 0;
+      display: none;
+    }
     
     /* Floating Action Button */
     .fab-container {
       position: fixed;
-      bottom: 80px;
+      bottom: 90px;
       right: 20px;
+      left: auto;
       display: flex;
       flex-direction: column-reverse;
       align-items: center;
       gap: 10px;
       z-index: 1000;
+      pointer-events: none;
+    }
+    
+    .fab-container > * {
+      pointer-events: auto;
     }
     
     .fab-button-wrapper {
@@ -109,83 +304,138 @@
       color: white;
       background: #FF9800;
     }
+
+    /* Web view adjustments */
+    @media (min-width: 768px) {
+      .back-menu-container {
+        display: none;
+      }
+    }
+
+    /* Mobile view adjustments */
+    @media (max-width: 767px) {
+      .user-header {
+        top: 0 !important;
+        right: auto !important;
+        left: 0 !important;
+        padding: 0 !important;
+        flex-direction: row !important;
+        gap: 15px !important;
+      }
+
+      .user-header h1 {
+        display: block !important;
+      }
+
+      .user-header .tribe-name {
+        display: none !important;
+      }
+
+      .fab-container {
+        right: 20px !important;
+        left: auto !important;
+      }
+
+      .tribes-container {
+        margin: 24.37px !important;
+        padding-top: 10px !important;
+      }
+
+      .tribe-info h3 {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .tribe-info h3 a {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
   </style>
 </head>
 <body>
   <%- include('header.ejs') %>
   <main>
-    <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin: 20px 20px 0; padding: 0 20px;">
-      <% if (userProfilePhoto) { %>
-        <img src="<%= userProfilePhoto %>" alt="Your Profile" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex-shrink: 0;">
+    <div class="user-header">
+      <% if (user.profilePhoto) { %>
+        <img src="<%= user.profilePhoto %>" alt="User" class="user-avatar">
       <% } else { %>
-        <div style="width: 50px; height: 50px; border-radius: 8px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex-shrink: 0;"><%= userName.charAt(0).toUpperCase() %></div>
+        <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
       <% } %>
-      <h1 style="margin: 0; flex: 1; text-align: left; font-size: 24px;">Your Tribes</h1>
+      <h1><%= user.name %>'s Tribes</h1>
+      <span class="tribe-name"><%= user.name %>'s Tribes</span>
     </div>
     <div class="tribes-container">
-      <div class="tribes-header">
+      <div class="fab-container">
+        <div class="fab-menu" id="fabMenu">
+          <a href="/Buildyourtribe" class="fab-item">New Tribe</a>
+        </div>
+        <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
       </div>
-      
-      <% if(tribes && tribes.length > 0) { %>
-        <% tribes.forEach(tribe => { %>
-          <div class="tribe-item <%= tribe.endDate ? 'deleted' : '' %>">
-            <div class="tribe-info">
-              <h3>
-                <a href="/edit-tribe/<%= tribe.id %>"><%= tribe.name %></a>
-                <% if (tribe.endDate) { %>
-                  <span class="deleted-badge">DELETED</span>
-                <% } %>
-                <% if (tribe.description) { %>
-                  <span style="font-size: 0.85em; color: #666; font-weight: normal; margin-left: 10px;">- <%= tribe.description %></span>
-                <% } %>
-              </h3>
-              <p>Members: <%= (tribe.members ? tribe.members.length : 0) + 1 %></p>
-              <% if (tribe.endDate) { %>
-                <p style="color: #E74C3C; font-size: 12px;">Deleted on: <%= new Date(tribe.endDate).toLocaleDateString() %></p>
-              <% } %>
-            </div>
-          </div>
-        <% }); %>
-      <% } else { %>
+      <% if (tribes.length === 0) { %>
         <div class="empty-state">
           <p>You haven't created any tribes yet.</p>
           <a href="/page1" class="btn">Create Your First Tribe</a>
         </div>
+      <% } else { %>
+        <% tribes.forEach(tribe => { %>
+          <div class="tribe-item <%= tribe.endDate ? 'deleted' : '' %>">
+            <div class="tribe-info">
+              <h3><a href="/edit-tribe/<%= tribe.id %>"><%= tribe.name %></a></h3><% if(tribe.endDate){%><span class="deleted-badge">DELETED</span><% } %>
+              <p><%= tribe.description || 'No description' %></p>
+              <p>Members: <%= (tribe.members ? tribe.members.length : 0) + 1 %></p>
+            </div>
+          </div>
+        <% }); %>
       <% } %>
     </div>
+    
     <div class="back-menu-container">
       <a href="/menu" class="btn">Back to Menu</a>
-    </div>
-    
-    <!-- Floating Action Button -->
-    <div class="fab-container">
-      <div class="fab-button-wrapper">
-        <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
-        <div class="fab-menu" id="fabMenu">
-          <a href="/page1" class="fab-menu-item">👥 Create Tribe</a>
-        </div>
-      </div>
     </div>
   </main>
   <%- include('footer.ejs') %>
   
   <script>
-    // FAB Menu Toggle
-    function toggleFabMenu() {
-      const fabButton = document.getElementById('fabButton');
-      const fabMenu = document.getElementById('fabMenu');
-      fabButton.classList.toggle('open');
-      fabMenu.classList.toggle('open');
-    }
-    
-    // Close FAB menu when clicking outside
-    document.addEventListener('click', function(event) {
-      const fabContainer = document.querySelector('.fab-container');
-      const fabButton = document.getElementById('fabButton');
-      if (fabContainer && !fabContainer.contains(event.target)) {
-        fabButton.classList.remove('open');
-        document.getElementById('fabMenu').classList.remove('open');
+    // Debug positioning on page load
+    window.addEventListener('load', function() {
+      const mainContainer = document.querySelector('main');
+      const header = document.querySelector('.main-header');
+      const footer = document.querySelector('.main-footer');
+      
+      if (mainContainer) {
+        const rect = mainContainer.getBoundingClientRect();
+        console.log('=== TRIBES PAGE LAYOUT DEBUG ===');
+        console.log('Main Container Position:', {
+          top: rect.top,
+          bottom: rect.bottom,
+          left: rect.left,
+          right: rect.right,
+          height: rect.height,
+          width: rect.width
+        });
       }
+      
+      if (header) {
+        const headerRect = header.getBoundingClientRect();
+        console.log('Header Position:', {
+          top: headerRect.top,
+          bottom: headerRect.bottom,
+          height: headerRect.height
+        });
+      }
+      
+      if (footer) {
+        const footerRect = footer.getBoundingClientRect();
+        console.log('Footer Position:', {
+          top: footerRect.top,
+          bottom: footerRect.bottom,
+          height: footerRect.height
+        });
+      }
+      
+      console.log('Viewport Height:', window.innerHeight);
+      console.log('=== END DEBUG ===');
     });
   </script>
 </body>

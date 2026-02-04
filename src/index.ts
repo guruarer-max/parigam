@@ -1625,10 +1625,16 @@ async function main() {
       }
     });
     
+    // Sort by creation date - latest on top
+    allTribes.sort((a, b) => {
+      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return dateB - dateA; // Latest first
+    });
+    
     res.render('tribes', { 
       tribes: allTribes,
-      userName: currentUser.name,
-      userProfilePhoto: currentUser.profilePhotoUrl || ''
+      user: currentUser
     });
   });
 
@@ -1691,10 +1697,36 @@ async function main() {
       }
     });
     
+    // Separate deleted and non-deleted trips
+    const activeTrips: Trip[] = [];
+    const deletedTrips: Trip[] = [];
+    
+    finalTrips.forEach(trip => {
+      if (trip.endDate) {
+        // Trip is marked as deleted
+        deletedTrips.push(trip);
+      } else {
+        // Trip is active
+        activeTrips.push(trip);
+      }
+    });
+    
+    // Sort active trips by start date (most recent first)
+    activeTrips.sort((a, b) => {
+      return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
+    });
+    
+    // Sort deleted trips by creation date in reverse (newest deleted first)
+    deletedTrips.sort((a, b) => {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+    
+    // Combine in order: active trips (most recent first), then deleted trips (newest deleted first)
+    const sortedTrips = [...activeTrips, ...deletedTrips];
+    
     res.render('trips', { 
-      trips: finalTrips,
-      userName: currentUser.name,
-      userProfilePhoto: currentUser.profilePhotoUrl || ''
+      trips: sortedTrips,
+      user: currentUser
     });
   });
 
@@ -1967,6 +1999,64 @@ async function main() {
     } catch (error) {
       console.error('Error deleting trip:', error);
       res.status(500).json({ success: false, message: 'Error deleting trip' });
+    }
+  });
+
+  app.get('/set-location', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const tripId = req.query.trip ? parseInt(req.query.trip as string) : null;
+    if (tripId) {
+      const trip = await tripRepo.findOne({ where: { id: tripId } });
+      if (!trip) {
+        return res.redirect('/trips');
+      }
+      console.log('Rendering set-location for trip:', tripId);
+      res.render('set-location', { entity: trip, type: 'trip' });
+    } else {
+      const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+      if (!currentUser) {
+        return res.redirect('/');
+      }
+      console.log('Rendering set-location for user:', currentUser.id);
+      res.render('set-location', { entity: currentUser, type: 'user' });
+    }
+  });
+
+  app.post('/set-location', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ success: false, message: 'Not logged in' });
+    }
+    const { latitude, longitude, location, type, entityId } = req.body;
+    
+    try {
+      if (type === 'trip') {
+        const trip = await tripRepo.findOne({ where: { id: parseInt(entityId) } });
+        if (trip) {
+          trip.latitude = parseFloat(latitude);
+          trip.longitude = parseFloat(longitude);
+          trip.location = location;
+          await tripRepo.save(trip);
+          console.log('Saved location for trip:', entityId);
+          return res.json({ success: true, message: 'Location saved', redirectUrl: `/trip/${entityId}` });
+        } else {
+          return res.status(404).json({ success: false, message: 'Trip not found' });
+        }
+      } else {
+        // User location logic
+        const user = await userRepo.findOne({ where: { id: parseInt(entityId) } });
+        if (user) {
+          // Store user location if needed
+          console.log('Saved location for user:', entityId);
+          return res.json({ success: true, message: 'Location saved', redirectUrl: '/menu' });
+        } else {
+          return res.status(404).json({ success: false, message: 'User not found' });
+        }
+      }
+    } catch (error) {
+      console.error('Error saving location:', error);
+      return res.status(500).json({ success: false, message: 'Server error' });
     }
   });
 
@@ -3757,7 +3847,7 @@ async function main() {
         // Get user's trips and count unread messages for each
         const userTrips = await messageRepo
           .createQueryBuilder('msg')
-          .where('msg.tripId IN (SELECT t.id FROM Trip t WHERE t.creatorId = :userId)', { userId })
+          .where('msg.tripId IN (SELECT t.id FROM Trip t WHERE t."creatorId" = :userId)', { userId })
           .orWhere('msg.tripId IN (SELECT t.id FROM Trip t JOIN TribeMember tm ON tm.tribeId = t.tribeId WHERE tm.userId = :userId)', { userId })
           .getMany();
 

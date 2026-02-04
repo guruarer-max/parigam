@@ -2,12 +2,46 @@
 <html>
 <head>
   <title><%= trip.name %> - Trip Details</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
-    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; max-width: 900px; margin: 0 auto; width: 100%; padding: 20px; }
-    h1 { color: #333; text-align: center; margin-top: 20px; }
+    * { box-sizing: border-box; }
+    
+    html {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body { 
+      height: 100%;
+      width: 100%;
+      margin: 0; 
+      padding: 0; 
+      display: flex; 
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #f0f0f0; 
+      font-family: Arial, sans-serif;
+    }
+    
+    h1 { color: #333; text-align: center; margin: 0; }
+    
+    /* Main container positioned between header and footer */
+    main { 
+      position: absolute;
+      top: 70px;
+      left: 0;
+      right: 0;
+      bottom: 70px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 0;
+      padding: 20px;
+    }
+    
     .content { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
     .trip-header { margin-bottom: 30px; border-bottom: 2px solid #FF9800; padding-bottom: 20px; }
     .trip-name { font-size: 2em; font-weight: bold; color: #333; margin: 0 0 10px 0; }
@@ -140,6 +174,7 @@
       align-items: flex-start;
       margin-top: 20px;
       padding-right: 10px;
+      border: 3px solid #FF6B6B;
     }
 
     .fab-button-wrapper {
@@ -148,6 +183,7 @@
       flex-direction: column-reverse;
       align-items: center;
       gap: 10px;
+      border: 3px solid #4ECDC4;
     }
 
     .fab-menu {
@@ -155,6 +191,7 @@
       flex-direction: column;
       gap: 10px;
       margin-bottom: 10px;
+      border: 3px solid #FFE66D;
     }
 
     .fab-menu.open {
@@ -177,6 +214,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      outline: 2px solid #00AA00;
     }
 
     .fab-menu-item:hover {
@@ -203,6 +241,7 @@
       font-size: 32px;
       font-weight: 300;
       line-height: 1;
+      outline: 3px solid #95E1D3;
     }
 
     .fab-button:hover {
@@ -316,6 +355,7 @@
             <a href="/trip-expenses/<%= trip.id %>" class="fab-menu-item">💰 Enter Expense</a>
             <button class="fab-menu-item" onclick="document.getElementById('mediaInput').click(); closeFabMenu();" style="border: none; background: white; cursor: pointer; display: flex; align-items: center; gap: 8px;">📸 Upload Media</button>
             <a href="/trip-tracking/<%= trip.id %>" class="fab-menu-item">📍 Track</a>
+            <a href="/set-location?trip=<%= trip.id %>" class="fab-menu-item">📍 Set Location</a>
           </div>
         </div>
       </div>

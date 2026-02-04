@@ -6,9 +6,41 @@
   <title>Profile - Parigam</title>
   <link rel="stylesheet" href="/views/styles.css">
   <style>
+    * { box-sizing: border-box; }
+    
+    html {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: #f0f0f0;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      position: absolute;
+      top: 70px;
+      left: 0;
+      right: 0;
+      bottom: 70px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
     .profile-container {
       max-width: 800px;
-      margin: 80px auto 20px;
+      margin: 20px auto;
       padding: 20px;
     }
 

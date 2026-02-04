@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= group.name %> - Tribe Tracker</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    * { box-sizing: border-box; }
+    
+    html {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #f0f0f0;
+      font-family: Arial, sans-serif;
+    }
+
+    .chat-container {
+      position: absolute;
+      top: 70px;
+      left: 0;
+      right: 0;
+      bottom: 70px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0;
+      box-sizing: border-box;
+      background: #f0f0f0;
+    }
+
+    /* Hide mobile bottom nav on this page */
+    .mobile-bottom-nav {
+      display: none !important;
+    }
+
+    /* Force header constraints */
+    header {
+      height: 70px !important;
+      max-height: 70px !important;
+      overflow: hidden !important;
+    }
+
+    .main-header {
+      height: 70px !important;
+      max-height: 70px !important;
+      overflow: hidden !important;
+    }
+
+    .header-container {
+      height: 70px !important;
+      overflow: hidden !important;
+    }
+
+    .chat-header {
+      background: white;
+      padding: 5px 2px; /* Reduced vertical padding from 10px to 5px */
+      border-bottom: 1px solid #ddd;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px; /* Adjusted gap */
+      flex-shrink: 0;
+      justify-content: flex-start;
+      height: 50px; /* Force a smaller fixed height */
+    }
+
+    .back-btn {
+      color: #FF9800;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 100%; /* Match header height */
+      flex-shrink: 0;
+    }
+
+    .back-btn svg {
+      stroke-width: 3.5px; /* High visibility thickness */
+    }
+
+    .chat-header-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-header-name {
+      font-weight: 600;
+      color: #333;
+      font-size: 16px;
+    }
+
+    .chat-header-subtitle {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: scroll;
+      overflow-x: hidden;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 0; /* Removed gap */
+      -webkit-overflow-scrolling: touch;
+      min-height: 0;
+      overscroll-behavior-y: contain;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+    }
+
+    .message {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 2px; /* Reduced margin */
+      flex-shrink: 0; /* Prevent messages from shrinking */
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.sent {
+      justify-content: flex-end;
+    }
+
+    .message.received {
+      justify-content: flex-start;
+    }
+
+    .message-bubble {
+      max-width: 75%;
+      padding: 8px 12px;
+      word-wrap: break-word;
+      line-height: 1.4;
+      font-size: 14px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message.sent .message-bubble {
+      background: #FFF3E0;
+      color: #333;
+      border: 1px solid #FFE0B2;
+    }
+
+    .message.received .message-bubble {
+      background: #fff;
+      color: #333;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .message-sender {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .message-content {
+      margin-bottom: 4px;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #999;
+      align-self: flex-end;
+      margin-top: 2px;
+    }
+
+    .input-area {
+      background: white;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid #ddd;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 100;
+      min-height: 50px;
+      box-sizing: border-box;
+    }
+
+    .message-input {
+      width: 75%;
+      max-width: 500px;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      font-size: 14px;
+      resize: none;
+      max-height: 100px;
+      min-height: 36px;
+      font-family: inherit;
+      display: block;
+      margin: 0;
+      line-height: 20px;
+      box-sizing: border-box;
+    }
+
+    .message-input:focus {
+      outline: none;
+      border-color: #FF9800;
+    }
+
+    .send-link {
+      color: #FF9800;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+    }
+
+    .send-link:hover {
+      text-decoration: underline;
+    }
+
+    .empty-messages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #999;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 0;
+      }
+
+      .messages {
+        padding: 15px;
+      }
+
+      .message-bubble {
+        max-width: 85%;
+      }
+
+      .input-area {
+        padding: 0; /* Removed padding to stick to keyboard */
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('header') %>
+
+  <div class="chat-container">
+    <div class="chat-header">
+       <a class="back-btn" onclick="window.history.back()" title="Back to chat list">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </a>
+      <div class="chat-header-info">
+        <div class="chat-header-name"><%= group.name %></div>
+        <div class="chat-header-subtitle"><%= groupType === 'tribe' ? '🏘️ Tribe Chat' : '✈️ Trip Chat' %></div>
+      </div>
+    </div>
+
+    <div class="messages" id="messagesContainer">
+      <% if (messages && messages.length > 0) { %>
+        <% messages.forEach(msg => { %>
+          <div class="message <%= msg.senderId === user.id ? 'sent' : 'received' %>">
+            <div class="message-bubble">
+              <% if (msg.senderId !== user.id) { %>
+                <div class="message-sender"><%= msg.sender?.name || 'Unknown' %></div>
+              <% } %>
+              <div class="message-content"><%= msg.content %></div>
+              <div class="message-time"><%= new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %></div>
+            </div>
+          </div>
+        <% }); %>
+      <% } else { %>
+        <div class="empty-messages">
+          <div style="font-size: 60px; margin-bottom: 20px;">💬</div>
+          <p>No messages yet. Start the conversation!</p>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="input-area">
+      <textarea id="messageInput" class="message-input" placeholder="Type a message..." rows="1"></textarea>
+      <a class="send-link" id="sendBtn" title="Send message">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <%- include('footer') %>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script>
+    const currentUserId = '<%= user.id %>';
+    const groupType = '<%= groupType %>';
+    const groupId = '<%= groupId %>';
+    const socket = io();
+
+    socket.emit('join-group', groupType, groupId);
+
+    const messagesContainer = document.getElementById('messagesContainer');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // Auto-resize textarea
+    messageInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+    });
+
+    // Send message on Enter (not Shift+Enter)
+    messageInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    
+    sendBtn.addEventListener('click', sendMessage);
+
+    function sendMessage() {
+      const content = messageInput.value.trim();
+      if (!content) return;
+
+      socket.emit('send-group-message', {
+        senderId: currentUserId,
+        groupType: groupType,
+        groupId: groupId,
+        content: content
+      });
+
+      messageInput.value = '';
+      messageInput.style.height = 'auto';
+      messageInput.focus();
+    }
+
+    socket.on('receive-group-message', (data) => {
+      // Ensure the message belongs to the current group
+      if (String(data.groupId) === String(groupId) && data.groupType === groupType) {
+        displayMessage(data);
+      }
+    });
+
+    function displayMessage(msg) {
+      const isSent = msg.sender.id === currentUserId;
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+      
+      const date = new Date(msg.createdAt);
+      const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+      
+      let senderHtml = '';
+      if (!isSent) {
+        senderHtml = `<div class="message-sender">${escapeHtml(msg.sender.name || 'Unknown')}</div>`;
+      }
+
+      messageDiv.innerHTML = `
+        <div class="message-bubble">
+          ${senderHtml}
+          <div class="message-content">${escapeHtml(msg.content)}</div>
+          <div class="message-time">${timeStr}</div>
+        </div>
+      `;
+      
+      messagesContainer.appendChild(messageDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    // Scroll to bottom on load
+    window.addEventListener('load', () => {
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    });
+
+    // ===== KEYBOARD RESIZE HANDLER =====
+    (function() {
+      const chatContainer = document.querySelector('.chat-container');
+      const messagesEl = document.getElementById('messagesContainer');
+      const headerHeight = 70; // Fixed header height
+      
+      function updateLayout() {
+        const viewportHeight = window.visualViewport 
+          ? window.visualViewport.height 
+          : window.innerHeight;
+        
+        chatContainer.style.height = (viewportHeight - headerHeight) + 'px';
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateLayout);
+        window.visualViewport.addEventListener('scroll', function(e) {
+          e.preventDefault();
+        });
+      }
+
+      window.addEventListener('resize', updateLayout);
+      
+      messageInput.addEventListener('focus', function() {
+        setTimeout(updateLayout, 300);
+        setTimeout(updateLayout, 500);
+      });
+
+      // Initial layout
+      updateLayout();
+    })();
+  </script>
+</body>
+</html>

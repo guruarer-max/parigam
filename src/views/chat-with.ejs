@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" style="overflow: hidden !important; height: 100% !important;">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Chat with <%= selectedUser.name %> - Tribe Tracker</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      height: 100%;
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: none;
+      touch-action: none;
+    }
+
+    body {
+      padding-top: 70px !important;
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100% - 70px); /* Use percentage, will be adjusted by JS */
+      overflow: hidden;
+      padding: 0;
+      box-sizing: border-box;
+      background: #f0f0f0;
+    }
+
+    /* Hide mobile bottom nav on this page */
+    .mobile-bottom-nav {
+      display: none !important;
+    }
+
+    /* Force header constraints */
+    header {
+      height: 70px !important;
+      max-height: 70px !important;
+      overflow: hidden !important;
+    }
+
+    .main-header {
+      height: 70px !important;
+      max-height: 70px !important;
+      overflow: hidden !important;
+    }
+
+    .header-container {
+      height: 70px !important;
+      overflow: hidden !important;
+    }
+
+    .chat-header {
+      background: white;
+      padding: 5px 2px; /* Reduced vertical padding from 10px to 5px */
+      border-bottom: 1px solid #ddd;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      justify-content: flex-start;
+      height: 50px; /* Force a smaller fixed height */
+    }
+
+    .back-btn {
+      color: #FF9800;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 100%; /* Match header height */
+      flex-shrink: 0;
+    }
+
+    .back-btn svg {
+      stroke-width: 3.5px; /* High visibility thickness */
+    }
+
+    .back-btn:hover {
+      text-decoration: underline;
+    }
+
+    .send-link {
+      color: #FF9800;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+    }
+
+    .send-link:hover {
+      text-decoration: underline;
+    }
+
+    .chat-header-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    .chat-header-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-header-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .chat-header-email {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: scroll;
+      overflow-x: hidden;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 0; /* Removed gap */
+      -webkit-overflow-scrolling: touch;
+      min-height: 0;
+      overscroll-behavior-y: contain;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+    }
+
+    .message {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 2px; /* Reduced margin */
+      flex-shrink: 0; /* Prevent messages from shrinking */
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.sent {
+      justify-content: flex-end;
+    }
+
+    .message.received {
+      justify-content: flex-start;
+    }
+
+    .message-bubble {
+      max-width: 75%;
+      padding: 8px 12px;
+      word-wrap: break-word;
+      line-height: 1.4;
+      font-size: 14px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message.sent .message-bubble {
+      background: #FFF3E0;
+      color: #333;
+      border: 1px solid #FFE0B2;
+    }
+
+    .message.received .message-bubble {
+      background: #fff;
+      color: #333;
+      border: 1px solid #e0e0e0;
+    }
+
+    .message-content {
+      margin-bottom: 4px;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #999;
+      align-self: flex-end;
+      margin-top: 2px;
+    }
+
+    .input-area {
+      background: white;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid #ddd;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 100;
+      min-height: 50px;
+      box-sizing: border-box;
+    }
+
+    .message-input {
+      width: 75%;
+      max-width: 500px;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      font-size: 14px;
+      resize: none;
+      max-height: 100px;
+      min-height: 36px;
+      font-family: inherit;
+      display: block;
+      margin: 0;
+      line-height: 20px;
+      box-sizing: border-box;
+    }
+
+    .message-input:focus {
+      outline: none;
+      border-color: #FF9800;
+    }
+
+    .send-btn:hover {
+      background: #F57C00;
+    }
+
+    .send-btn:active {
+      transform: scale(0.95);
+    }
+
+    .empty-messages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #999;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 0;
+      }
+
+      .messages {
+        padding: 15px;
+      }
+
+      .message-bubble {
+        max-width: 85%;
+      }
+
+      .input-area {
+        padding: 0; /* Removed padding to stick to keyboard */
+        gap: 8px;
+      }
+
+      .send-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <%- include('header') %>
+
+  <div class="chat-container">
+    <div class="chat-header">
+      <a class="back-btn" onclick="window.history.back()" title="Back to chat list">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </a>
+      <div class="chat-header-avatar">
+        <%= selectedUser.name.charAt(0).toUpperCase() %>
+      </div>
+      <div class="chat-header-info">
+        <div class="chat-header-name"><%= selectedUser.name %></div>
+        <div class="chat-header-email"><%= selectedUser.email %></div>
+      </div>
+    </div>
+
+    <div class="messages" id="messagesContainer">
+      <% if (messages && messages.length > 0) { %>
+        <% messages.forEach(msg => { %>
+          <div class="message <%= msg.senderId === user.id ? 'sent' : 'received' %>">
+            <div class="message-bubble">
+              <div class="message-content"><%= msg.content %></div>
+              <div class="message-time"><%= new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) %></div>
+            </div>
+          </div>
+        <% }); %>
+      <% } else { %>
+        <div class="empty-messages">
+          <div style="font-size: 60px; margin-bottom: 20px;">💬</div>
+          <p>No messages yet. Start the conversation!</p>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="input-area">
+      <textarea id="messageInput" class="message-input" placeholder="Type a message..." rows="1"></textarea>
+      <a class="send-link" id="sendBtn" title="Send message">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.js"></script>
+  <script>
+    const selectedUserId = <%= selectedUser.id %>;
+    const currentUserId = <%= user.id %>;
+    
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // Auto-resize textarea
+    messageInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+    });
+
+    // Send message on Enter (Shift+Enter for new line)
+    messageInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    sendBtn.addEventListener('click', sendMessage);
+
+    function sendMessage() {
+      const content = messageInput.value.trim();
+      if (!content) return;
+
+      // Check if socket is connected
+      if (!window.socket || !window.socket.connected) {
+        console.error('Socket not connected, reconnecting...');
+        window.socket = io();
+        window.socket.on('connect', () => {
+          window.socket.emit('join_user_room', currentUserId);
+          // Now send the message
+          window.socket.emit('send-message', {
+            senderId: currentUserId,
+            receiverId: selectedUserId,
+            content: content
+          });
+        });
+      } else {
+        // Send via Socket.io
+        window.socket.emit('send-message', {
+          senderId: currentUserId,
+          receiverId: selectedUserId,
+          content: content
+        });
+      }
+
+      // Clear input
+      messageInput.value = '';
+      messageInput.style.height = 'auto';
+      messageInput.focus();
+    }
+
+    // Initialize Socket.io
+    window.socket = io();
+
+    // Handle connection errors
+    window.socket.on('connect_error', (error) => {
+      console.error('Socket connection error:', error);
+    });
+
+    // Handle message errors
+    window.socket.on('message-error', (data) => {
+      console.error('Message error:', data.error);
+      alert('Failed to send message. Please try again.');
+    });
+
+    // Join user room
+    window.socket.on('connect', () => {
+      console.log('Socket connected, joining room for user:', currentUserId);
+      window.socket.emit('join_user_room', currentUserId);
+    });
+
+    // Receive messages
+    window.socket.on('receive_message', (data) => {
+      if ((data.senderId === currentUserId && data.receiverId === selectedUserId) ||
+          (data.senderId === selectedUserId && data.receiverId === currentUserId)) {
+        displayMessage(data);
+      }
+    });
+
+    function displayMessage(msg) {
+      const isSent = msg.senderId === currentUserId;
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+      
+      const date = new Date(msg.createdAt);
+      const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+      
+      messageDiv.innerHTML = `
+        <div class="message-bubble">
+          <div class="message-content">${escapeHtml(msg.content)}</div>
+          <div class="message-time">${timeStr}</div>
+        </div>
+      `;
+      
+      messagesContainer.appendChild(messageDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    // Scroll to bottom on load
+    window.addEventListener('load', () => {
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    });
+
+    // ===== KEYBOARD RESIZE HANDLER =====
+    // This handles the mobile keyboard appearing and shrinks the message area
+    (function() {
+      const chatContainer = document.querySelector('.chat-container');
+      const messagesEl = document.getElementById('messagesContainer');
+      const inputArea = document.querySelector('.input-area');
+      const headerHeight = 70; // Fixed header height
+      
+      function updateLayout() {
+        // Get the visual viewport height (shrinks when keyboard opens)
+        const viewportHeight = window.visualViewport 
+          ? window.visualViewport.height 
+          : window.innerHeight;
+        
+        // Set the chat container height to fill available space
+        chatContainer.style.height = (viewportHeight - headerHeight) + 'px';
+        
+        // Scroll messages to bottom to keep latest visible
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      // Listen for visual viewport changes (keyboard open/close)
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateLayout);
+        window.visualViewport.addEventListener('scroll', function(e) {
+          // Prevent any page-level scroll when keyboard moves
+          e.preventDefault();
+        });
+      }
+
+      // Fallback for browsers without visualViewport
+      window.addEventListener('resize', updateLayout);
+      
+      // When input is focused (keyboard opens)
+      messageInput.addEventListener('focus', function() {
+        // Small delay to let keyboard fully open
+        setTimeout(updateLayout, 300);
+        setTimeout(updateLayout, 500);
+      });
+
+      // When input is blurred (keyboard closes)
+      messageInput.addEventListener('blur', function() {
+        setTimeout(updateLayout, 100);
+      });
+
+      // Prevent any touch scrolling on the body
+      document.body.addEventListener('touchmove', function(e) {
+        // Only allow scrolling inside the messages container
+        if (!messagesEl.contains(e.target)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // Initial layout
+      updateLayout();
+    })();
+
+    // Clear unread notifications for this chat
+    (function() {
+      const selectedUserId = <%= selectedUser.id %>;
+      const currentUserId = <%= user.id %>;
+      
+      // Request updated unread counts when opening this chat
+      if (window.socket && window.socket.connected) {
+        window.socket.emit('get_unread_messages', { userId: currentUserId });
+      }
+    })();
+  </script>
+
+  <%- include('footer') %>
+</body>
+</html>

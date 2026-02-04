@@ -376,65 +376,73 @@ async function main() {
     }
     const userId = req.session.userId;
     
-    // Fetch user's friends
-    const friendRecords = await friendRepo.find({
-      where: [
-        { userId1: userId },
-        { userId2: userId }
-      ]
-    });
-    
-    // Get the friend user objects
-    const friendIds = friendRecords.map(f => f.userId1 === userId ? f.userId2 : f.userId1);
-    const friends = friendIds.length > 0 ? await userRepo.find({ where: { id: In(friendIds) } }) : [];
-    
-    // Fetch pending friend requests received by this user
-    const pendingRequests = await friendRequestRepo.find({
-      where: { receiverId: userId, status: 'pending' },
-      relations: ['sender']
-    });
-    
-    // Fetch sent friend requests from this user
-    const sentRequestsData = await friendRequestRepo.find({
-      where: { senderId: userId, status: 'pending' },
-      relations: ['receiver']
-    });
-    
-    // Map sent requests to include receiver info for display
-    const sentRequests = sentRequestsData.map(req => ({
-      id: req.id,
-      receiverId: req.receiverId,
-      receiverName: req.receiver.name,
-      receiverEmail: req.receiver.email,
-      receiverProfilePhoto: req.receiver.profilePhotoUrl
-    }));
-    
-    // Fetch all users except current user and existing friends
-    const allUsersData = await userRepo.find();
-    
-    // Get IDs of users with pending requests (both sent and received)
-    const requestsWithUser = await friendRequestRepo.find({
-      where: [
-        { senderId: userId, status: 'pending' },
-        { receiverId: userId, status: 'pending' }
-      ]
-    });
-    
-    const usersWithRequests = new Set<number>();
-    requestsWithUser.forEach(req => {
-      if (req.senderId === userId) usersWithRequests.add(req.receiverId);
-      if (req.receiverId === userId) usersWithRequests.add(req.senderId);
-    });
-    
-    // Filter out: current user, existing friends, and users with pending requests
-    const allUsers = allUsersData.filter(u => 
-      u.id !== userId && 
-      !friendIds.includes(u.id) &&
-      !usersWithRequests.has(u.id)
-    );
-    
-    // Render the friends.ejs page with all data
-    res.render('friends', { friends, pendingRequests, sentRequests, allUsers });
+    try {
+      // Fetch user's friends with proper relations loaded
+      const friendRecords = await friendRepo.find({
+        where: [
+          { userId1: userId },
+          { userId2: userId }
+        ],
+        relations: ['user1', 'user2']
+      });
+      
+      // Get the friend user objects
+      const friendIds = friendRecords.map(f => f.userId1 === userId ? f.userId2 : f.userId1);
+      const friends = friendIds.length > 0 ? await userRepo.find({ where: { id: In(friendIds) } }) : [];
+      
+      // Fetch pending friend requests received by this user
+      const pendingRequests = await friendRequestRepo.find({
+        where: { receiverId: userId, status: 'pending' },
+        relations: ['sender']
+      });
+      
+      // Fetch sent friend requests from this user
+      const sentRequestsData = await friendRequestRepo.find({
+        where: { senderId: userId, status: 'pending' },
+        relations: ['receiver']
+      });
+      
+      // Map sent requests to include receiver info for display
+      const sentRequests = sentRequestsData.map(req => ({
+        id: req.id,
+        receiverId: req.receiverId,
+        receiverName: req.receiver.name,
+        receiverEmail: req.receiver.email,
+        receiverProfilePhoto: req.receiver.profilePhotoUrl
+      }));
+      
+      // Fetch all users except current user and existing friends
+      const allUsersData = await userRepo.find();
+      
+      // Get IDs of users with pending requests (both sent and received)
+      const requestsWithUser = await friendRequestRepo.find({
+        where: [
+          { senderId: userId, status: 'pending' },
+          { receiverId: userId, status: 'pending' }
+        ]
+      });
+      
+      const usersWithRequests = new Set<number>();
+      requestsWithUser.forEach(req => {
+        if (req.senderId === userId) usersWithRequests.add(req.receiverId);
+        if (req.receiverId === userId) usersWithRequests.add(req.senderId);
+      });
+      
+      // Filter out: current user, existing friends, and users with pending requests
+      const allUsers = allUsersData.filter(u => 
+        u.id !== userId && 
+        !friendIds.includes(u.id) &&
+        !usersWithRequests.has(u.id)
+      );
+      
+      // Render the friends.ejs page with all data
+      res.render('friends', { friends, pendingRequests, sentRequests, allUsers });
+    } catch (error) {
+      console.error('=== ERROR IN FRIENDS ROUTE ===');
+      console.error('Error:', error instanceof Error ? error.message : String(error));
+      console.error('Stack:', error instanceof Error ? error.stack : 'No stack');
+      res.status(500).render('error', { message: 'Error loading friends page', error });
+    }
   });
 
   // Get friend request count for notification badge
@@ -455,6 +463,37 @@ async function main() {
     } catch (error) {
       console.error('Error getting friend request count:', error);
       res.status(500).json({ count: 0 });
+    }
+  });
+
+  // Get user's tribes for Socket.io room joining
+  app.get('/api/user/tribes', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ tribeIds: [] });
+      }
+      
+      const userId = req.session.userId;
+      
+      // Get tribes for the user
+      const tribeMemberships = await tribeMemberRepo.find({
+        where: { userId },
+        relations: ['tribe']
+      });
+      
+      const tribeIds = tribeMemberships.map((tm: any) => tm.tribe.id);
+      
+      // Also get trip IDs for Socket.io room joining
+      const trips = await tripRepo.find({
+        where: { creatorId: userId }
+      });
+      
+      const tripIds = trips.map((t: any) => t.id);
+      
+      res.json({ tribeIds, tripIds });
+    } catch (error) {
+      console.error('Error getting user tribes:', error);
+      res.status(500).json({ tribeIds: [], tripIds: [] });
     }
   });
 
@@ -613,30 +652,59 @@ async function main() {
       const userId = req.session.userId;
       const user = await userRepo.findOne({ where: { id: userId } });
       
-      // Get list of users user has chatted with
-      const messages = await messageRepo
-        .createQueryBuilder('message')
-        .where('message.senderId = :userId OR message.receiverId = :userId', { userId })
+      if (!user) {
+        return res.status(404).render('error', { message: 'User not found' });
+      }
+      
+      // Get friends (established friendships) using query builder for reliability
+      const friendRecords = await friendRepo
+        .createQueryBuilder('f')
+        .where('f.userId1 = :userId OR f.userId2 = :userId', { userId })
         .getMany();
       
-      // Get unique users from messages
-      const userIds = new Set<number>();
-      messages.forEach(msg => {
-        if (msg.senderId === userId) userIds.add(msg.receiverId);
-        if (msg.receiverId === userId) userIds.add(msg.senderId);
+      // Extract friend IDs from the records
+      const friendIds = friendRecords.map(f => f.userId1 === userId ? f.userId2 : f.userId1);
+      
+      // Fetch the actual user objects
+      const friends = friendIds.length > 0 
+        ? await userRepo.find({ where: { id: In(friendIds) } })
+        : [];
+
+      // Get tribes for the user
+      const tribeMemberships = await tribeMemberRepo.find({ 
+        where: { userId },
+        relations: ['tribe']
       });
       
-      const users = userIds.size > 0 ? await userRepo.find({ where: { id: In(Array.from(userIds)) } }) : [];
+      const tribes = tribeMemberships.map((tm: any) => ({
+        id: tm.tribe.id,
+        name: tm.tribe.name,
+        type: 'tribe'
+      }));
+
+      // Get trips for the user (through tribes)
+      const tribeIds = tribeMemberships.map((tm: any) => tm.tribe.id);
+      const trips = tribeIds.length > 0 
+        ? await tripRepo.find({ where: { tribeId: In(tribeIds) } })
+        : [];
+
+      const tripsData = trips.map((trip: any) => ({
+        id: trip.id,
+        name: trip.name,
+        type: 'trip'
+      }));
       
       res.render('chat', { 
         user, 
-        users,
+        friends,
+        tribes,
+        trips: tripsData,
         firebaseEnabled: res.locals.firebaseEnabled,
         firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || ''
       });
     } catch (error) {
       console.error('Error loading chat:', error);
-      res.status(500).render('error', { message: 'Error loading chat' });
+      res.status(500).render('error', { message: 'Error loading chat', error });
     }
   });
 
@@ -649,8 +717,15 @@ async function main() {
       const loggedInUserId = req.session.userId;
       const selectedUserId = parseInt(req.params.userId);
       
+      console.log('=== CHAT-WITH ROUTE ===');
+      console.log('Logged in user:', loggedInUserId);
+      console.log('Selected user:', selectedUserId);
+      
       const user = await userRepo.findOne({ where: { id: loggedInUserId } });
       const selectedUser = await userRepo.findOne({ where: { id: selectedUserId } });
+      
+      console.log('User found:', user?.name);
+      console.log('Selected user found:', selectedUser?.name);
       
       if (!selectedUser) {
         return res.status(404).render('error', { message: 'User not found' });
@@ -665,6 +740,9 @@ async function main() {
         order: { createdAt: 'ASC' }
       });
       
+      console.log('Messages found:', messages.length);
+      console.log('=== RENDERING CHAT-WITH PAGE ===');
+      
       res.render('chat-with', { 
         user, 
         selectedUser, 
@@ -675,6 +753,81 @@ async function main() {
     } catch (error) {
       console.error('Error loading chat:', error);
       res.status(500).render('error', { message: 'Error loading chat' });
+    }
+  });
+
+  // Group chat route (tribe or trip)
+  app.get('/chat/group/:groupType/:groupId', async (req, res) => {
+    if (!req.session.loggedIn || !req.session.userId) {
+      return res.redirect('/');
+    }
+    
+    try {
+      const userId = req.session.userId;
+      const { groupType, groupId } = req.params;
+      const groupIdNum = parseInt(groupId);
+      
+      const user = await userRepo.findOne({ where: { id: userId } });
+      
+      let group: any;
+      let messages: any[];
+      
+      if (groupType === 'tribe') {
+        group = await tribeRepo.findOne({ where: { id: groupIdNum } });
+        if (!group) {
+          return res.status(404).render('error', { message: 'Tribe not found' });
+        }
+        
+        // Check if user is a member
+        const membership = await tribeMemberRepo.findOne({ 
+          where: { userId, tribeId: groupIdNum } 
+        });
+        if (!membership) {
+          return res.status(403).render('error', { message: 'You are not a member of this tribe' });
+        }
+        
+        messages = await messageRepo.find({
+          where: { tribeId: groupIdNum },
+          relations: ['sender'],
+          order: { createdAt: 'ASC' }
+        });
+      } else if (groupType === 'trip') {
+        group = await tripRepo.findOne({ where: { id: groupIdNum }, relations: ['tribe'] });
+        if (!group) {
+          return res.status(404).render('error', { message: 'Trip not found' });
+        }
+        
+        // Check if user is a member of the tribe
+        if (group.tribe) {
+          const membership = await tribeMemberRepo.findOne({ 
+            where: { userId, tribeId: group.tribe.id } 
+          });
+          if (!membership) {
+            return res.status(403).render('error', { message: 'You are not a member of this trip\'s tribe' });
+          }
+        }
+        
+        messages = await messageRepo.find({
+          where: { tripId: groupIdNum },
+          relations: ['sender'],
+          order: { createdAt: 'ASC' }
+        });
+      } else {
+        return res.status(400).render('error', { message: 'Invalid group type' });
+      }
+      
+      res.render('group-chat', { 
+        user,
+        group,
+        groupType,
+        groupId: groupIdNum,
+        messages,
+        firebaseEnabled: res.locals.firebaseEnabled,
+        firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || ''
+      });
+    } catch (error) {
+      console.error('Error loading group chat:', error);
+      res.status(500).render('error', { message: 'Error loading group chat', error });
     }
   });
 
@@ -843,7 +996,22 @@ async function main() {
     if (!req.session.loggedIn) {
       return res.redirect('/');
     }
-    res.render('menu', { userName: req.session.userName });
+    const currentUser = req.session.userName;
+    res.render('menu', { userName: currentUser, user: currentUser });
+  });
+
+  app.get('/stories', (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    res.render('stories');
+  });
+
+  app.get('/forum', (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    res.render('forum');
   });
 
   // Admin route: Clean duplicate users (one-time use)
@@ -1459,6 +1627,72 @@ async function main() {
     
     res.render('tribes', { 
       tribes: allTribes,
+      userName: currentUser.name,
+      userProfilePhoto: currentUser.profilePhotoUrl || ''
+    });
+  });
+
+  app.get('/trips', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+    
+    // Get all trips from user's tribes
+    const userTribes = await tribeMemberRepo.find({ where: { userId: currentUser.id }, relations: ['tribe'] });
+    const tribeIds = userTribes.map(tm => tm.tribeId);
+    
+    // Get all trips
+    let allTrips: Trip[] = [];
+    if (tribeIds.length > 0) {
+      allTrips = await tripRepo.find({ where: { tribeId: In(tribeIds) } });
+    }
+    
+    // Also add trips created by user
+    const createdTrips = await tripRepo.find({ where: { creatorId: currentUser.id } });
+    
+    // Combine and remove duplicates
+    const tripIdSet = new Set<number>();
+    const finalTrips: any[] = [];
+    
+    allTrips.forEach(trip => {
+      if (!tripIdSet.has(trip.id)) {
+        tripIdSet.add(trip.id);
+        finalTrips.push(trip);
+      }
+    });
+    
+    createdTrips.forEach(trip => {
+      if (!tripIdSet.has(trip.id)) {
+        tripIdSet.add(trip.id);
+        finalTrips.push(trip);
+      }
+    });
+    
+    // Also check participants field for additional trips
+    const allTripsInSystem = await tripRepo.find();
+    allTripsInSystem.forEach(trip => {
+      if (!tripIdSet.has(trip.id) && trip.participants) {
+        try {
+          const participantIds = JSON.parse(trip.participants);
+          if (Array.isArray(participantIds) && participantIds.includes(currentUser.id)) {
+            tripIdSet.add(trip.id);
+            finalTrips.push(trip);
+          }
+        } catch (e) {
+          // Ignore parse errors
+        }
+      }
+    });
+    
+    res.render('trips', { 
+      trips: finalTrips,
       userName: currentUser.name,
       userProfilePhoto: currentUser.profilePhotoUrl || ''
     });
@@ -3430,6 +3664,130 @@ async function main() {
         console.error('Error saving message:', error);
         socket.emit('message-error', { error: 'Failed to send message' });
       }
+    });
+
+    // Handle group messages (tribes and trips)
+    socket.on('send-group-message', async (data: { senderId: number; groupType: string; groupId: number; content: string }) => {
+      try {
+        const serverNow = new Date();
+        
+        const messageData: any = {
+          senderId: data.senderId,
+          content: data.content,
+          createdAt: serverNow
+        };
+
+        if (data.groupType === 'tribe') {
+          messageData.tribeId = data.groupId;
+        } else if (data.groupType === 'trip') {
+          messageData.tripId = data.groupId;
+        }
+
+        // Save message
+        const result = await messageRepo
+          .createQueryBuilder()
+          .insert()
+          .into(Message)
+          .values(messageData)
+          .returning('*')
+          .execute();
+        
+        const savedMessage = await messageRepo.findOne({ where: { id: result.identifiers[0].id } });
+
+        if (!savedMessage) {
+          throw new Error('Failed to retrieve saved message');
+        }
+
+        // Get sender info
+        const sender = await userRepo.findOne({ where: { id: data.senderId } });
+
+        // Broadcast to group room
+        const roomName = `${data.groupType}_${data.groupId}`;
+        io.to(roomName).emit('receive-group-message', {
+          id: savedMessage.id,
+          senderId: savedMessage.senderId,
+          content: savedMessage.content,
+          createdAt: savedMessage.createdAt,
+          groupId: data.groupId,
+          groupType: data.groupType,
+          sender: { id: data.senderId, name: sender?.name || 'Unknown' }
+        });
+      } catch (error) {
+        console.error('Error saving group message:', error);
+        socket.emit('message-error', { error: 'Failed to send message' });
+      }
+    });
+
+    // Handle request for unread messages
+    socket.on('get_unread_messages', async (data: { userId: number }) => {
+      try {
+        const userId = data.userId;
+        
+        // Get all direct messages for this user
+        const receivedMessages = await messageRepo.find({
+          where: { receiverId: userId, tribeId: IsNull(), tripId: IsNull() }
+        });
+
+        // Count unread messages per sender
+        const unreadCounts: { [key: string | number]: number } = {};
+        receivedMessages.forEach(msg => {
+          // Consider all messages as unread (you can add a isRead field if needed)
+          if (!unreadCounts[msg.senderId]) {
+            unreadCounts[msg.senderId] = 0;
+          }
+          unreadCounts[msg.senderId]++;
+        });
+
+        // Get user's tribes and count unread messages for each
+        const userTribes = await tribeMemberRepo.find({
+          where: { userId: userId },
+          relations: ['tribe']
+        });
+
+        for (const member of userTribes) {
+          const tribeMessages = await messageRepo.find({
+            where: { tribeId: member.tribeId }
+          });
+          if (tribeMessages.length > 0) {
+            const key = `tribe_${member.tribeId}`;
+            unreadCounts[key] = tribeMessages.length;
+          }
+        }
+
+        // Get user's trips and count unread messages for each
+        const userTrips = await messageRepo
+          .createQueryBuilder('msg')
+          .where('msg.tripId IN (SELECT t.id FROM Trip t WHERE t.creatorId = :userId)', { userId })
+          .orWhere('msg.tripId IN (SELECT t.id FROM Trip t JOIN TribeMember tm ON tm.tribeId = t.tribeId WHERE tm.userId = :userId)', { userId })
+          .getMany();
+
+        const tripMap: { [key: number]: number } = {};
+        userTrips.forEach(msg => {
+          if (msg.tripId) {
+            if (!tripMap[msg.tripId]) {
+              tripMap[msg.tripId] = 0;
+            }
+            tripMap[msg.tripId]++;
+          }
+        });
+
+        Object.keys(tripMap).forEach(tripId => {
+          const key = `trip_${tripId}`;
+          unreadCounts[key] = tripMap[parseInt(tripId)];
+        });
+
+        // Emit unread counts back to the user
+        io.to(`user_${userId}`).emit('unread_messages_count', { unreadCounts });
+      } catch (error) {
+        console.error('Error getting unread messages:', error);
+      }
+    });
+
+    // Join group room
+    socket.on('join-group', (groupType: string, groupId: number | string) => {
+      const roomName = `${groupType}_${groupId}`;
+      socket.join(roomName);
+      console.log(`User ${socket.id} joined room: ${roomName}`);
     });
 
     socket.on('disconnect', () => {

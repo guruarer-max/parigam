@@ -81,7 +81,7 @@
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
     </svg>
-    <span class="notification-badge" id="mobileChatNotificationBadge">0</span>
+    <span class="notification-badge" id="mobileChatNotificationBadge" style="display: none;">0</span>
   </a>
   <a href="/profile" class="mobile-nav-link" title="Profile">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -113,7 +113,7 @@
   <div id="currentUserData" style="display: none;" data-user-id="<%= userId %>"></div>
 <% } %>
 
-<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
   // Global notification system for chat badge
   (function() {
@@ -184,7 +184,7 @@
       
       socket.emit('join_user_room', currentUserId);
       
-      // Fetch and join all tribe rooms
+      // Fetch and join all tribe and trip rooms
       try {
         const response = await fetch('/api/user/tribes');
         if (!response.ok) {
@@ -195,6 +195,11 @@
         if (data.tribeIds && Array.isArray(data.tribeIds)) {
           data.tribeIds.forEach(tribeId => {
             socket.emit('join_tribe', tribeId);
+          });
+        }
+        if (data.tripIds && Array.isArray(data.tripIds)) {
+          data.tripIds.forEach(tripId => {
+            socket.emit('join_trip', tripId);
           });
         }
       } catch (error) {
@@ -252,7 +257,7 @@
       
       // Play notification sound
       try {
-        const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OWhUhEJT6Xl77BdGwc2jdXvxnMpBSh+zPDdkUELElyx6OyrWBQJQJre8cR0KwUqf87y2Ik2Bhxqv/DloVIRCU6k5O+xYBoHNIzU78d0KgUofs3x3I9ACxNbr+jrrVoVCT+Y3vLGdSwGKn/O8tmIMgYbab7w5qFSEgpNpOTwsmAaBzSM1O/HdCsFKH7M8tyQPwsUXLDo7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYpf87y2og2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxRcsOnrrVoVCUGY3vLGdSwGKn/O8tqJNgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8tyQPwsUXLDo7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1yw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3JA/CxRcsOnrrVoVCUGY3vLGdSwGKn/O8tqJNgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8tyQPwsTW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxNbsOjsrVoVCUGY3vLGdSwGKn/O8tqINgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8dyQPwsUW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x');
+        const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OWhUhEJT6Xl77BdGwc2jdXvxnMpBSh+zPDdkUELElyx6OyrWBQJQJre8cR0KwUqf87y2Ik2Bhxqv/DloVIRCU6k5O+xYBoHNIzU78d0KgUofs3x3I9ACxNbr+jrrVoVCT+Y3vLGdSwGKn/O8tmIMgYbab7w5qFSEgpNpOTwsmAaBzSM1O/HdCsFKH7M8tyQPwsUXLDo7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYpf87y2og2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x3I9ACxNbsOjsrVoVCUGY3vLGdSwGKn/O8tqJNgYcab7w5qFSEgpOo+PwsmAaBjSM1O/HdCsFKH7M8tyQPwsUW7Do7K1aFQlBmN7yxnUsBip/zvLaiTYGHGm+8OahUhIKTqPj8LJgGgY0jNTvx3QrBSh+zPLckD8LE1uw6OytWhUJQZje8sZ1LAYqf87y2ok2BhxpvvDmoVISCk6j4/CyYBoGNIzU78d0KwUofs3x');
         audio.play().catch(() => {});
       } catch (e) {}
 

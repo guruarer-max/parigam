@@ -21,7 +21,7 @@
     <div class="content">
       <h1>⚠️ Error</h1>
       <p><%= message %></p>
-      <% if(error && error.message) { %>
+      <% if(typeof error !== 'undefined' && error && error.message) { %>
         <div class="error-details">
           <strong>Error Details:</strong><br>
           <%= error.message %>

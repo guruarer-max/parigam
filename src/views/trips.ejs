@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Trips - Tribe Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    h1 { color: #333; text-align: center; margin-top: 20px; }
+    main { flex: 1; max-width: 1000px; margin: 0 auto; width: 100%; padding: 20px; }
+    .trips-container { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    .trip-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee; }
+    .trip-item:last-child { border-bottom: none; }
+    .trip-item.deleted { background-color: #f5f5f5; opacity: 0.7; }
+    .trip-info h3 { margin: 0 0 5px 0; color: #333; }
+    .trip-info h3 a { color: #2196F3; text-decoration: none; cursor: pointer; }
+    .trip-info h3 a:hover { text-decoration: underline; }
+    .trip-info p { margin: 5px 0; color: #666; font-size: 14px; }
+    .deleted-badge { background: #E74C3C; color: white; padding: 2px 8px; border-radius: 3px; font-size: 12px; margin-left: 10px; font-weight: normal; }
+    .trip-actions { display: flex; gap: 10px; }
+    .btn-chat { background: #E3F2FD !important; color: #01579B !important; border: 1px solid #BBDEFB !important; }
+    .btn-chat:hover { background: #BBDEFB !important; color: #01579B !important; }
+    .empty-state { text-align: center; padding: 40px 20px; color: #666; }
+    .empty-state p { font-size: 16px; margin-bottom: 20px; }
+    .trips-header { margin-bottom: 20px; }
+    .back-menu-container { text-align: center; margin-top: 20px; }
+    
+    /* Floating Action Button */
+    .fab-container {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+    }
+    
+    .fab-button-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .fab-menu {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    
+    .fab-menu.open {
+      display: flex;
+    }
+    
+    .fab-menu-item {
+      background: white;
+      border: 2px solid #FF9800;
+      color: #FF9800;
+      padding: 12px 20px;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .fab-menu-item:hover {
+      background: #FF9800;
+      color: white;
+      transform: translateX(-5px);
+    }
+    
+    /* Plus Button */
+    .fab-button {
+      width: 50px;
+      height: 50px;
+      background: white;
+      border: 2px solid #FF9800;
+      color: #FF9800;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0;
+      transition: all 0.3s ease;
+      font-size: 32px;
+      font-weight: 300;
+      line-height: 1;
+    }
+    
+    .fab-button:hover {
+      color: white;
+      background: #FF9800;
+    }
+    
+    .fab-button.open {
+      color: white;
+      background: #FF9800;
+    }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin: 20px 20px 0; padding: 0 20px;">
+      <% if (userProfilePhoto) { %>
+        <img src="<%= userProfilePhoto %>" alt="Your Profile" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex-shrink: 0;">
+      <% } else { %>
+        <div style="width: 50px; height: 50px; border-radius: 8px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex-shrink: 0;"><%= userName.charAt(0).toUpperCase() %></div>
+      <% } %>
+      <h1 style="margin: 0; flex: 1; text-align: left; font-size: 24px;">Your Trips</h1>
+    </div>
+    <div class="trips-container">
+      <div class="trips-header">
+      </div>
+      
+      <% if(trips && trips.length > 0) { %>
+        <% trips.forEach(trip => { %>
+          <div class="trip-item <%= trip.endDate ? 'deleted' : '' %>">
+            <div class="trip-info">
+              <h3>
+                <a href="/trip/<%= trip.id %>"><%= trip.name %></a>
+                <% if (trip.endDate) { %>
+                  <span class="deleted-badge">DELETED</span>
+                <% } %>
+                <% if (trip.description) { %>
+                  <span style="font-size: 0.85em; color: #666; font-weight: normal; margin-left: 10px;">- <%= trip.description %></span>
+                <% } %>
+              </h3>
+              <p>Destination: <%= trip.location || 'Not specified' %></p>
+              <% if (trip.startDate || trip.endDate) { %>
+                <p>
+                  <% if (trip.startDate) { %>
+                    From: <%= new Date(trip.startDate).toLocaleDateString() %>
+                  <% } %>
+                  <% if (trip.endDate && !trip.endDate.includes('1970')) { %>
+                    To: <%= new Date(trip.endDate).toLocaleDateString() %>
+                  <% } %>
+                </p>
+              <% } %>
+            </div>
+          </div>
+        <% }); %>
+      <% } else { %>
+        <div class="empty-state">
+          <p>You haven't created any trips yet.</p>
+          <a href="/page1" class="btn">Create Your First Trip</a>
+        </div>
+      <% } %>
+    </div>
+    <div class="back-menu-container">
+      <a href="/menu" class="btn">Back to Menu</a>
+    </div>
+    
+    <!-- Floating Action Button -->
+    <div class="fab-container">
+      <div class="fab-button-wrapper">
+        <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
+        <div class="fab-menu" id="fabMenu">
+          <a href="/page1" class="fab-menu-item">✈️ Create Trip</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('footer.ejs') %>
+  
+  <script>
+    // FAB Menu Toggle
+    function toggleFabMenu() {
+      const fabButton = document.getElementById('fabButton');
+      const fabMenu = document.getElementById('fabMenu');
+      fabButton.classList.toggle('open');
+      fabMenu.classList.toggle('open');
+    }
+    
+    // Close FAB menu when clicking outside
+    document.addEventListener('click', function(event) {
+      const fabContainer = document.querySelector('.fab-container');
+      const fabButton = document.getElementById('fabButton');
+      if (fabContainer && !fabContainer.contains(event.target)) {
+        fabButton.classList.remove('open');
+        document.getElementById('fabMenu').classList.remove('open');
+      }
+    });
+  </script>
+</body>
+</html>

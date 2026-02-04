@@ -3,3 +3,88 @@
     <p>&copy; 2026 Parigam. All rights reserved.</p>
   </div>
 </footer>
+
+<script>
+    // This script should be included in a global layout or on pages where notifications are relevant.
+    document.addEventListener('DOMContentLoaded', () => {
+      <% if (typeof user !== 'undefined' && user) { %>
+      const currentUserId = '<%= user.id %>';
+      
+      if (currentUserId) {
+        const socket = io();
+
+        socket.on('connect', () => {
+          socket.emit('join_user_room', currentUserId);
+          // Request unread counts on connection
+          socket.emit('get_unread_messages', { userId: currentUserId });
+        });
+
+        socket.on('unread_messages_count', (data) => {
+          updateNotificationUI(data.unreadCounts);
+        });
+
+        socket.on('receive_message', (message) => {
+          // When a new message arrives, request updated unread counts
+          socket.emit('get_unread_messages', { userId: currentUserId });
+        });
+
+        socket.on('receive-group-message', (data) => {
+          // When a new group message arrives, request updated unread counts
+          socket.emit('get_unread_messages', { userId: currentUserId });
+        });
+
+        function updateNotificationUI(unreadCounts) {
+          const totalUnread = Object.values(unreadCounts).reduce((sum, count) => sum + count, 0);
+
+          // Update header chat icon
+          const chatBadge = document.getElementById('chatNotificationBadge');
+          if (chatBadge) {
+            if (totalUnread > 0) {
+              chatBadge.textContent = totalUnread;
+              chatBadge.style.display = 'block';
+            } else {
+              chatBadge.style.display = 'none';
+            }
+          }
+
+          // Update mobile chat icon
+          const mobileChatBadge = document.getElementById('mobileChatNotificationBadge');
+          if (mobileChatBadge) {
+            if (totalUnread > 0) {
+              mobileChatBadge.textContent = totalUnread;
+              mobileChatBadge.style.display = 'block';
+            } else {
+              mobileChatBadge.style.display = 'none';
+            }
+          }
+
+          // Update individual friend chat items
+          const chatItems = document.querySelectorAll('.chat-item[data-user-id]');
+          chatItems.forEach(item => {
+            const userId = item.getAttribute('data-user-id');
+            const dot = item.querySelector('.notification-dot');
+            if (dot && unreadCounts[userId] > 0) {
+              dot.style.display = 'block';
+            } else if (dot) {
+              dot.style.display = 'none';
+            }
+          });
+
+          // Update group chat items (tribes and trips)
+          const groupItems = document.querySelectorAll('.chat-item[data-group-type][data-group-id]');
+          groupItems.forEach(item => {
+            const groupType = item.getAttribute('data-group-type');
+            const groupId = item.getAttribute('data-group-id');
+            const dot = item.querySelector('.notification-dot');
+            const key = `${groupType}_${groupId}`;
+            if (dot && unreadCounts[key] > 0) {
+              dot.style.display = 'block';
+            } else if (dot) {
+              dot.style.display = 'none';
+            }
+          });
+        }
+      }
+      <% } %>
+    });
+  </script>

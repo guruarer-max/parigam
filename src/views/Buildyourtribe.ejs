@@ -77,8 +77,14 @@
     .fab-menu {
       display: none;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
       margin-bottom: 10px;
+      background: white;
+      border-radius: 6px;
+      padding: 8px 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      min-width: 200px;
+      z-index: 9999;
     }
     
     .fab-menu.open {
@@ -86,11 +92,11 @@
     }
     
     .fab-menu-item {
-      background: white;
-      border: 2px solid #FF9800;
-      color: #FF9800;
-      padding: 12px 20px;
-      border-radius: 25px;
+      background: #FF9800;
+      border: none;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 6px;
       text-decoration: none;
       font-weight: 600;
       font-size: 14px;
@@ -100,7 +106,7 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     
     .fab-menu-item:hover {
@@ -113,6 +119,10 @@
     .fab-button {
       width: 50px;
       height: 50px;
+      min-width: 50px;
+      min-height: 50px;
+      max-width: 50px;
+      max-height: 50px;
       background: white;
       border: 2px solid #FF9800;
       color: #FF9800;
@@ -123,20 +133,107 @@
       justify-content: center;
       position: relative;
       padding: 0;
-      transition: all 0.3s ease;
+      margin: 0;
+      transition: background-color 0.3s ease, color 0.3s ease;
       font-size: 32px;
       font-weight: 300;
       line-height: 1;
+      outline: none;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    
+    .fab-button:active,
+    .fab-button:focus,
+    .fab-button:focus-visible {
+      width: 50px !important;
+      height: 50px !important;
+      min-width: 50px !important;
+      min-height: 50px !important;
+      max-width: 50px !important;
+      max-height: 50px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      border: 2px solid #FF9800 !important;
     }
     
     .fab-button:hover {
       color: white;
       background: #FF9800;
+      width: 50px;
+      height: 50px;
     }
     
     .fab-button.open {
       color: white;
       background: #FF9800;
+    }
+
+    /* Mobile view adjustments */
+    @media (max-width: 767px) {
+      .fab-container {
+        position: fixed !important;
+        bottom: 90px !important;
+        right: 20px !important;
+        left: auto !important;
+        width: 50px !important;
+        height: auto !important;
+        min-width: 50px !important;
+        max-width: 50px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 10px !important;
+        z-index: 9999 !important;
+        pointer-events: none !important;
+        overflow: visible !important;
+      }
+
+      .fab-container > * {
+        pointer-events: auto !important;
+      }
+
+      .fab-menu {
+        gap: 4px !important;
+        padding: 6px 8px !important;
+        min-width: auto !important;
+      }
+
+      .fab-menu-item {
+        padding: 6px 8px !important;
+        font-size: 13px !important;
+        border-radius: 6px !important;
+        gap: 4px !important;
+      }
+
+      .fab-button {
+        width: 50px !important;
+        height: 50px !important;
+        min-width: 50px !important;
+        min-height: 50px !important;
+        max-width: 50px !important;
+        max-height: 50px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        position: relative !important;
+      }
+
+      .fab-button:active,
+      .fab-button:focus,
+      .fab-button:focus-visible {
+        width: 50px !important;
+        height: 50px !important;
+        min-width: 50px !important;
+        min-height: 50px !important;
+        max-width: 50px !important;
+        max-height: 50px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
     }
   </style>
 </head>

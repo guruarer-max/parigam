@@ -221,7 +221,7 @@
       right: 20px;
       left: auto;
       display: flex;
-      flex-direction: column-reverse;
+      flex-direction: column;
       align-items: center;
       gap: 10px;
       z-index: 1000;
@@ -235,16 +235,17 @@
     .fab-button-wrapper {
       position: relative;
       display: flex;
-      flex-direction: column-reverse;
+      flex-direction: column;
       align-items: center;
       gap: 10px;
     }
     
     .fab-menu {
       display: none;
-      flex-direction: column;
+      flex-direction: column-reverse;
       gap: 10px;
       margin-bottom: 10px;
+      order: -1;
     }
     
     .fab-menu.open {
@@ -279,6 +280,11 @@
     .fab-button {
       width: 50px;
       height: 50px;
+      min-width: 50px;
+      min-height: 50px;
+      max-width: 50px;
+      max-height: 50px;
+      flex-shrink: 0;
       background: white;
       border: 2px solid #FF9800;
       color: #FF9800;
@@ -289,7 +295,7 @@
       justify-content: center;
       position: relative;
       padding: 0;
-      transition: all 0.3s ease;
+      transition: background-color 0.3s ease, color 0.3s ease;
       font-size: 32px;
       font-weight: 300;
       line-height: 1;
@@ -368,7 +374,7 @@
     <div class="tribes-container">
       <div class="fab-container">
         <div class="fab-menu" id="fabMenu">
-          <a href="/Buildyourtribe" class="fab-item">New Tribe</a>
+          <a href="/page1" class="fab-menu-item">Create Tribe</a>
         </div>
         <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
       </div>
@@ -397,6 +403,32 @@
   <%- include('footer.ejs') %>
   
   <script>
+    // Toggle FAB Menu
+    function toggleFabMenu() {
+      const fabMenu = document.getElementById('fabMenu');
+      const fabButton = document.getElementById('fabButton');
+      
+      if (fabMenu.classList.contains('open')) {
+        fabMenu.classList.remove('open');
+        fabButton.classList.remove('open');
+      } else {
+        fabMenu.classList.add('open');
+        fabButton.classList.add('open');
+      }
+    }
+    
+    // Close FAB menu when clicking outside or on a menu item
+    document.addEventListener('click', function(event) {
+      const fabContainer = document.querySelector('.fab-container');
+      const fabButton = document.getElementById('fabButton');
+      const fabMenu = document.getElementById('fabMenu');
+      
+      if (fabContainer && !fabContainer.contains(event.target)) {
+        fabMenu.classList.remove('open');
+        fabButton.classList.remove('open');
+      }
+    });
+
     // Debug positioning on page load
     window.addEventListener('load', function() {
       const mainContainer = document.querySelector('main');

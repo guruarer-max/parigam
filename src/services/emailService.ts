@@ -1,9 +1,9 @@
 import nodemailer from 'nodemailer';
 
 // Email Configuration
-const EMAIL_USER = process.env.EMAIL_USER || 'your-email@gmail.com';
-const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD || 'your-app-password';
-const EMAIL_FROM = process.env.EMAIL_FROM || 'Parigam <noreply@parigam.com>';
+const EMAIL_USER = (process.env.EMAIL_USER || 'your-email@gmail.com').trim();
+const EMAIL_PASSWORD = (process.env.EMAIL_PASSWORD || 'your-app-password').trim();
+const EMAIL_FROM = (process.env.EMAIL_FROM || 'Parigam <noreply@parigam.com>').trim();
 
 // Create transporter
 let transporter: any = null;

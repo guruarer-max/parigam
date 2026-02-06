@@ -30,11 +30,11 @@ COPY package*.json ./
 # Install production dependencies only
 RUN npm install --production
 
-# Copy entire src directory (for views and styles)
-COPY src ./src
-
 # Copy built application from builder
 COPY --from=builder /app/dist ./dist
+
+# Copy entire src directory (for views and styles) - needed for EJS templates
+COPY src ./src
 
 # Copy uploads folder
 COPY uploads ./uploads
@@ -43,6 +43,7 @@ COPY uploads ./uploads
 
 # Copy entrypoint script
 COPY entrypoint.sh .
+RUN sed -i 's/\r$//' entrypoint.sh
 RUN chmod +x entrypoint.sh
 
 # Create and initialize directories
@@ -56,8 +57,8 @@ ENV PORT=3000
 # Expose port
 EXPOSE 3000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+# Health check - increased start-period to allow database initialization
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
   CMD curl -f http://localhost:3000/health || exit 1
 
 # Start with entrypoint

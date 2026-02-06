@@ -1,6 +1,3 @@
 #!/bin/bash
-
-# Environment variables are provided by Cloud Run
-# Database connection through VPC Connector
-
+set -e
 exec node /app/dist/index.js

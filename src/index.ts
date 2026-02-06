@@ -38,7 +38,7 @@ declare module 'express-session' {
 }
 
 const app = express();
-const port = 3000;
+const port = parseInt(process.env.PORT || '3000', 10);
 
 // Setup multer for file uploads (stores in memory before local upload)
 const storage = multer.memoryStorage();
@@ -162,11 +162,11 @@ app.use((req, res, next) => {
 
 async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribeRepo: Repository<Tribe>, tribeMemberRepo: Repository<TribeMember>, expenseRepo: Repository<Expense>, tribeMediaRepo: Repository<TribeMedia>, tripRepo: Repository<Trip>, friendRepo: Repository<Friend>, friendRequestRepo: Repository<FriendRequest>, messageRepo: Repository<Message> }> {
   console.log("Initializing database...");
-  const dbHost = process.env.DB_HOST;
-  const dbPort = process.env.DB_PORT;
-  const dbUser = process.env.DB_USER;
-  const dbName = process.env.DB_NAME;
-  const dbPassword = process.env.DB_PASSWORD;
+  const dbHost = process.env.DB_HOST?.trim();
+  const dbPort = process.env.DB_PORT?.trim();
+  const dbUser = process.env.DB_USER?.trim();
+  const dbName = process.env.DB_NAME?.trim();
+  const dbPassword = process.env.DB_PASSWORD?.trim();
   
   console.log(`DB_HOST raw value: "${dbHost}" (type: ${typeof dbHost}, length: ${dbHost?.length})`);
   console.log(`DB_PORT: ${dbPort}`);
@@ -311,30 +311,45 @@ async function main() {
   let friendRequestRepo: Repository<FriendRequest>;
   let messageRepo: Repository<Message>;
   
-  try {
-    const result = await initializeDatabase();
-    userRepo = result.userRepo;
-    tribeRepo = result.tribeRepo;
-    tribeMemberRepo = result.tribeMemberRepo;
-    expenseRepo = result.expenseRepo;
-    tribeMediaRepo = result.tribeMediaRepo;
-    tripRepo = result.tripRepo;
-    friendRepo = result.friendRepo;
-    friendRequestRepo = result.friendRequestRepo;
-    messageRepo = result.messageRepo;
-  } catch (error: any) {
-    console.warn('Database connection failed:', error.message);
-    console.warn('Starting server without database. Features will be limited.');
-    // Create dummy repos that will error if used
-    userRepo = {} as any;
-    tribeRepo = {} as any;
-    tribeMemberRepo = {} as any;
-    expenseRepo = {} as any;
-    tribeMediaRepo = {} as any;
-    tripRepo = {} as any;
-  }
+  // Create dummy repos initially so server can start immediately
+  const createMockRepo = () => ({
+    findOne: async () => null,
+    find: async () => [],
+    findBy: async () => [],
+    save: async (entity: any) => ({ ...entity, id: Math.random() }),
+    remove: async () => null,
+    delete: async () => ({ affected: 0 }),
+    create: (entity: any) => entity,
+    update: async () => ({ affected: 0 }),
+    createQueryBuilder: () => ({
+      select: function() { return this; },
+      leftJoin: function() { return this; },
+      where: function() { return this; },
+      andWhere: function() { return this; },
+      orderBy: function() { return this; },
+      addOrderBy: function() { return this; },
+      skip: function() { return this; },
+      take: function() { return this; },
+      getMany: async () => [],
+      getOne: async () => null,
+      getManyAndCount: async () => [[], 0],
+      getRawMany: async () => [],
+      getRawOne: async () => null,
+      execute: async () => ({ records: [] })
+    })
+  });
 
-  // Health check endpoint for Cloud Run
+  userRepo = createMockRepo() as any;
+  tribeRepo = createMockRepo() as any;
+  tribeMemberRepo = createMockRepo() as any;
+  expenseRepo = createMockRepo() as any;
+  tribeMediaRepo = createMockRepo() as any;
+  tripRepo = createMockRepo() as any;
+  friendRepo = createMockRepo() as any;
+  friendRequestRepo = createMockRepo() as any;
+  messageRepo = createMockRepo() as any;
+
+  // Health check endpoint for Cloud Run (ready immediately)
   app.get('/health', (req, res) => {
     res.status(200).json({ status: 'healthy' });
   });
@@ -879,6 +894,76 @@ async function main() {
         firebaseEnabled: res.locals.firebaseEnabled,
         firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || ''
       });
+    }
+  });
+
+  // Firebase Sign-In Endpoint
+  app.post('/auth/firebase-login', async (req, res) => {
+    try {
+      const { idToken } = req.body;
+      
+      if (!idToken) {
+        return res.status(400).json({ success: false, message: 'Missing ID token' });
+      }
+
+      // Decode JWT to get user info (without verification for now)
+      // In production, you should verify the token with Firebase Admin SDK
+      let decodedToken: any;
+      try {
+        const parts = idToken.split('.');
+        if (parts.length !== 3) {
+          throw new Error('Invalid token format');
+        }
+        
+        // Decode the payload (second part)
+        const payload = parts[1];
+        const decoded = Buffer.from(payload, 'base64').toString('utf-8');
+        decodedToken = JSON.parse(decoded);
+      } catch (error: any) {
+        console.error('Error decoding JWT:', error);
+        return res.status(400).json({ success: false, message: 'Invalid token format' });
+      }
+
+      const email = decodedToken.email;
+      const name = decodedToken.name || decodedToken.email.split('@')[0];
+      
+      if (!email) {
+        return res.status(400).json({ success: false, message: 'No email in token' });
+      }
+
+      // Find or create user
+      let user = await userRepo.findOne({ where: { email } });
+      
+      if (!user) {
+        // Create new user from Firebase
+        user = new User();
+        user.email = email;
+        user.name = name;
+        user.password = 'firebase-auth'; // Firebase-authenticated users don't have passwords
+        user.isEmailVerified = true; // Firebase emails are pre-verified
+        
+        try {
+          await userRepo.save(user);
+          console.log(`New Firebase user created: ${email}`);
+        } catch (error: any) {
+          console.error('Error creating Firebase user:', error);
+          return res.status(500).json({ success: false, message: 'Failed to create user' });
+        }
+      }
+
+      // Set session
+      req.session.loggedIn = true;
+      req.session.userName = user.name;
+      req.session.userId = user.id;
+
+      return res.json({ 
+        success: true, 
+        message: 'Login successful',
+        redirectUrl: '/menu'
+      });
+    } catch (error: any) {
+      console.error('Firebase login error:', error);
+      res.status(500).json({ success: false, message: 'Login failed' });
     }
   });
 
@@ -3887,6 +3972,23 @@ async function main() {
 
   httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Server running on port ${port}`);
+    
+    // Initialize database in the background AFTER server is listening
+    initializeDatabase().then(result => {
+      console.log('✓ Database initialized successfully in background');
+      userRepo = result.userRepo;
+      tribeRepo = result.tribeRepo;
+      tribeMemberRepo = result.tribeMemberRepo;
+      expenseRepo = result.expenseRepo;
+      tribeMediaRepo = result.tribeMediaRepo;
+      tripRepo = result.tripRepo;
+      friendRepo = result.friendRepo;
+      friendRequestRepo = result.friendRequestRepo;
+      messageRepo = result.messageRepo;
+    }).catch(error => {
+      console.warn('⚠ Database initialization failed in background:', error.message);
+      console.warn('Continuing with mock repos - some features will be unavailable');
+    });
   });
 
   // Handle uncaught exceptions

@@ -168,11 +168,14 @@
 
     .user-header {
       border: 3px solid red;
-      margin-bottom: 80px;
+      margin-bottom: 100px;
+      background: rgba(255, 0, 0, 0.1);
     }
 
     .trip-details-container {
       border: 3px solid green;
+      background: rgba(0, 255, 0, 0.05);
+      margin-top: 20px;
     }
 
     /* Floating Action Button */
@@ -697,6 +700,10 @@
         uploadMedia();
       }
     });
+    
+    console.log('✅ trip-details.ejs loaded - CSS changes deployed');
+    console.log('Red background (#FF0000 with 0.1 opacity) on header');
+    console.log('Green background (#00FF00 with 0.05 opacity) on details container');
   </script>
 
   <%- include('footer.ejs') %>

@@ -21,11 +21,13 @@
     
     .user-header {
       border: 3px solid red;
-      margin-bottom: 80px;
+      margin-bottom: 100px;
+      background: rgba(255, 0, 0, 0.1);
     }
 
     .trips-container {
       border: 3px solid green;
+      background: rgba(0, 255, 0, 0.05);
     }
     
     /* Floating Action Button */
@@ -300,6 +302,10 @@
         document.getElementById('fabMenu').classList.remove('open');
       }
     });
+    
+    console.log('✅ tribe-trips.ejs loaded - CSS changes deployed');
+    console.log('Red background (#FF0000 with 0.1 opacity) on header');
+    console.log('Green background (#00FF00 with 0.05 opacity) on trips container');
   </script>
 </body>
 </html>

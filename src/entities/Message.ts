@@ -20,11 +20,14 @@ export class Message {
   @Column({ nullable: true })
   tripId: number;
 
-  @Column()
+  @Column({ nullable: true })
   content: string;
 
   @Column({ nullable: true })
   fileUrl: string;
+
+  @Column({ nullable: true })
+  fileName: string;
 
   @Column({ nullable: true })
   fileType: string;

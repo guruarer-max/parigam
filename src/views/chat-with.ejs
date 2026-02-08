@@ -27,14 +27,18 @@
       padding-top: 70px !important;
     }
 
+
+
     .chat-container {
       display: flex;
       flex-direction: column;
-      height: calc(100% - 70px); /* Account for header that uses the padding-top space */
+      height: 100%;
       overflow: hidden;
       padding: 0;
       box-sizing: border-box;
       background: #f0f0f0;
+      flex: 1;
+      min-height: 0;
     }
 
     /* Hide mobile bottom nav on this page */
@@ -73,15 +77,15 @@
 
     .chat-header {
       background: white;
-      padding: 5px 2px; /* Reduced vertical padding from 10px to 5px */
+      padding: 5px 8px;
       border-bottom: 1px solid #ddd;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 8px;
       flex-shrink: 0;
       justify-content: flex-start;
-      height: 50px; /* Force a smaller fixed height */
+      height: 50px;
     }
 
     .back-btn {
@@ -96,6 +100,7 @@
       width: 32px;
       height: 100%; /* Match header height */
       flex-shrink: 0;
+      min-width: 32px;
     }
 
     .back-btn svg {
@@ -107,7 +112,7 @@
     }
 
     .send-link {
-      color: #FF9800;
+      color: white;
       text-decoration: none;
       cursor: pointer;
       display: flex;
@@ -116,10 +121,25 @@
       flex-shrink: 0;
       width: 40px;
       height: 40px;
+      background: #FF9800;
+      border-radius: 20px;
+      transition: all 0.2s;
     }
 
     .send-link:hover {
-      text-decoration: underline;
+      background: #F57C00;
+      transform: scale(1.05);
+    }
+
+    .send-link:active {
+      transform: scale(0.95);
+    }
+
+    .send-link svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      flex-shrink: 0;
     }
 
     .chat-header-avatar {
@@ -151,14 +171,15 @@
 
     .messages {
       flex: 1;
-      overflow-y: scroll;
+      overflow-y: auto;
       overflow-x: hidden;
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 0; /* Removed gap */
+      gap: 0;
       -webkit-overflow-scrolling: touch;
       min-height: 0;
+      max-height: calc(100% - 56px);
       overscroll-behavior-y: contain;
       overscroll-behavior-x: none;
       touch-action: pan-y;
@@ -224,39 +245,35 @@
       margin-top: 2px;
     }
 
-    .input-area {
-      background: white;
-      padding: 6px 10px;
-      margin: 0;
-      border-top: 1px solid #ddd;
-      display: flex;
-      gap: 8px;
+    .input-area {\n      background: white;\n      padding: 8px 10px;\n      margin: 0;\n      border-top: 1px solid #ddd;\n      border: 2px solid green;\n      display: flex;\n      gap: 8px;
       align-items: center;
       justify-content: flex-start;
       flex-shrink: 0;
-      position: relative;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
       z-index: 100;
-      min-height: 48px;
+      min-height: 56px;
       box-sizing: border-box;
       width: 100%;
     }
 
     .message-input {
       flex: 1;
-      max-width: 100%;
+      min-width: 0;
       padding: 8px 12px;
       border: 1px solid #ddd;
       border-radius: 20px;
       font-size: 14px;
       resize: none;
       max-height: 100px;
-      min-height: 36px;
+      min-height: 44px;
       font-family: inherit;
       display: block;
       margin: 0;
       line-height: 20px;
       box-sizing: border-box;
-      width: 100%;
     }
 
     .message-input:focus {
@@ -265,20 +282,41 @@
     }
 
     .send-btn:hover {
-      background: #F57C00;
+      color: #F57C00;
     }
 
     .send-btn:active {
       transform: scale(0.95);
     }
 
-    .empty-messages {
+    .attach-btn {
+      color: #FF9800;
+      cursor: pointer;
+      padding: 8px;
+      margin: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 100%;
-      color: #999;
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .attach-btn:hover {
+      color: #F57C00;
+      transform: scale(1.1);
+    }
+
+    .attach-btn:active {
+      transform: scale(0.95);
+    }
+
+    .attach-btn svg {
+      width: 24px;
+      height: 24px;
+      display: block;
     }
 
     @media (max-width: 768px) {
@@ -286,12 +324,38 @@
         padding-bottom: 0;
       }
 
+      .chat-header {
+        padding: 5px 8px;
+        gap: 8px;
+        margin-top: 0;
+      }
+
+      .chat-header-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      .chat-header-name {
+        font-size: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .chat-header-subtitle {
+        font-size: 11px;
+      }
+
       .chat-container {
-        height: calc(100% - 70px); /* Mobile - account for header, footer is hidden */
+        height: calc(100% - 70px);
+        padding-bottom: 44px;
       }
 
       .messages {
         padding: 8px;
+        max-height: calc(100% - 44px);
       }
 
       .message {
@@ -316,17 +380,313 @@
       }
 
       .input-area {
-        padding: 0; /* Removed padding to stick to keyboard */
-        gap: 8px;
+        padding: 0 6px;
+        gap: 4px;
+        min-height: 44px;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        border: 2px solid cyan;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
       }
 
-      .send-btn {
-        width: 36px;
-        height: 36px;
-        font-size: 16px;
+      .message-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 32px;
+        padding: 6px 10px;
+        font-size: 13px;
+        width: 100%;
+        max-width: calc(100% - 64px);
+      }
+
+      .attach-btn {
+        color: #FF9800 !important;
+        background: transparent !important;
+        padding: 4px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+        width: 28px !important;
+        height: 28px !important;
+        border: none !important;
+      }
+
+      .attach-btn svg {
+        width: 20px !important;
+        height: 20px !important;
+        display: block !important;
+        flex-shrink: 0 !important;
+      }
+
+      .send-link {
+        color: #FF9800 !important;
+        background: transparent !important;
+        flex-shrink: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 4px !important;
+        margin: 0 !important;
+        width: 28px !important;
+        height: 28px !important;
+        border: none !important;
+      }
+
+      .send-link svg {
+        width: 20px !important;
+        height: 20px !important;
+        display: block !important;
+        flex-shrink: 0 !important;
       }
     }
 
+    /* Desktop/Web View (> 768px) */
+    @media (min-width: 769px) {
+      html, body {
+        height: 100vh;
+        max-height: 100vh;
+        max-height: 100dvh;
+      }
+
+      .chat-header {
+        background: white;
+        padding: 5px 8px;
+        border-bottom: 1px solid #ddd;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        justify-content: flex-start;
+        height: 50px;
+        border: 2px solid red;
+      }
+
+      .chat-container {
+        height: calc(100vh - 70px);
+        max-height: calc(100vh - 70px);
+        border: 2px solid blue;
+        padding-bottom: 56px;
+      }
+
+      .messages {
+        border: 2px solid purple;
+        max-height: calc(100% - 56px);
+      }
+
+      .input-area {
+        display: flex !important;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 8px 10px;
+        gap: 8px;
+        min-height: 56px;
+        flex-shrink: 0;
+        border: 2px solid orange;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+      }
+
+      .message-input {
+        flex: 1;
+        min-width: 0;
+        max-width: initial;
+      }
+
+      .attach-btn {
+        color: #FF9800;
+        background: transparent;
+        padding: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+      }
+
+      .send-link {
+        color: #FF9800;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+      }
+
+      .send-link svg {
+        width: 24px;
+        height: 24px;
+        display: block;
+        flex-shrink: 0;
+      }
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      max-width: 90vw;
+      max-height: 90vh;
+      overflow: auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0;
+      box-shadow: 0 8px 32px rgba(255, 152, 0, 0.25);
+      border: 2px solid #FF9800;
+    }
+
+    .modal-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 3px solid #FF9800;
+      background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: white;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-btn {
+      background: #FF9800;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      white-space: nowrap;
+      transition: all 0.2s;
+      font-weight: 600;
+    }
+
+    .modal-header .modal-btn {
+      background: white;
+      color: #FF9800;
+      border: 2px solid #FF9800;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .modal-btn:hover {
+      background: #FF9800;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .modal-btn:active {
+      opacity: 0.8;
+      transform: scale(0.95);
+    }
+
+    .modal-btn span {
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: auto;
+      max-height: calc(100vh - 300px);
+      background: #f9f9f9;
+    }
+
+    .modal-body img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(255, 152, 0, 0.2);
+    }
+
+    @media (max-width: 600px) {
+      .modal-content {
+        max-width: 95vw;
+        max-height: calc(100vh - 160px);
+        border-radius: 8px;
+      }
+
+      .modal-header {
+        padding: 10px 12px;
+      }
+
+      .modal-title {
+        font-size: 14px;
+      }
+
+      .modal-buttons {
+        gap: 6px;
+      }
+
+      .modal-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .modal-body {
+        padding: 12px;
+        max-height: calc(100vh - 320px);
+      }
+
+      .modal-body img {
+        max-height: 100%;
+      }
+    }
     
   </style>
 </head>
@@ -337,7 +697,6 @@
     <div class="chat-header">
       <a class="back-btn" onclick="window.history.back()" title="Back to chat list">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
       </a>
@@ -356,6 +715,18 @@
           <div class="message <%= msg.senderId === user.id ? 'sent' : 'received' %>">
             <div class="message-bubble">
               <div class="message-content"><%= msg.content %></div>
+              <% if (msg.fileUrl) { %>
+                <% const isImage = (msg.fileType || '').startsWith('image/'); %>
+                <% if (isImage) { %>
+                  <img src="<%= msg.fileUrl %>" class="message-attachment" alt="<%= msg.fileName || 'attachment' %>" style="max-width: 100%; max-height: 200px; border-radius: 8px; margin: 4px 0; cursor: pointer;" data-file-name="<%= msg.fileName || 'attachment' %>" data-file-url="<%= msg.fileUrl %>">
+                <% } else { %>
+                  <div style="margin: 4px 0;">
+                    <a href="/download/<%= msg.fileUrl.split('/').pop() %>?name=<%= encodeURIComponent(msg.fileName || 'attachment') %>" class="file-link" data-file-name="<%= msg.fileName || 'attachment' %>" data-file-url="<%= msg.fileUrl %>" style="color: #FF9800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                      <span>📎</span><%= msg.fileName || 'attachment' %>
+                    </a>
+                  </div>
+                <% } %>
+              <% } %>
               <div class="message-time"><%= new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) %></div>
             </div>
           </div>
@@ -370,21 +741,115 @@
 
     <div class="input-area">
       <textarea id="messageInput" class="message-input" placeholder="Type a message..." rows="1"></textarea>
+      <button class="attach-btn" id="attachBtn" title="Attach file">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+        </svg>
+      </button>
       <a class="send-link" id="sendBtn" title="Send message">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
         </svg>
       </a>
     </div>
   </div>
 
+  <!-- Modal for viewing attachments -->
+  <div class="modal-overlay" id="attachmentModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle">Photo</span>
+        <div class="modal-buttons">
+          <button class="modal-btn" id="downloadBtn" title="Download">
+            <span>⬇️</span>
+          </button>
+          <button class="modal-btn" id="closeModal" title="Close">
+            <span>✕</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Content will be inserted here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for selecting attachments -->
+  <div class="modal-overlay" id="attachSelectModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">📎 Select attachment</span>
+        <div class="modal-buttons">
+          <button class="modal-btn" id="attachCancelBtn" title="Close">
+            <span>✕</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div style="width: 100%; text-align: center; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; gap: 20px;">
+          <div style="font-size: 48px; color: #FF9800;">📁</div>
+          <label for="attachFileInput" style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%;">
+            <div style="font-size: 16px; font-weight: 600; color: #333;">Choose a file</div>
+            <input type="file" id="attachFileInput" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar" style="display: none;" />
+            <div style="padding: 20px; border: 2px dashed #FF9800; border-radius: 12px; width: 100%; color: #FF9800; font-size: 14px; transition: all 0.2s;">
+              Click to select file or drag & drop
+            </div>
+          </label>
+          <div id="attachFileName" style="color: #FF9800; font-size: 14px; font-weight: 600; min-height: 20px; max-width: 100%; word-break: break-word;"></div>
+          <button class="modal-btn" id="attachSendBtn" style="padding: 12px 28px; font-size: 16px; margin-top: 8px;">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.socket.io/4.5.4/socket.io.js"></script>
   <script>
+    // ===== WEB VIEW DEBUG LOGGING =====
+    console.log('[WEB-CHAT] Individual chat page loaded');
+    
+    // Log container information
+    const chatHeader = document.querySelector('.chat-header');
+    const chatContainer = document.querySelector('.chat-container');
+    const messagesContainer = document.querySelector('.messages');
+    const inputArea = document.querySelector('.input-area');
+    
+    console.log('[WEB-CHAT] DOM Elements:');
+    console.log('  - chat-header:', !!chatHeader, chatHeader ? `${chatHeader.offsetWidth}x${chatHeader.offsetHeight}px` : 'NOT FOUND');
+    console.log('  - chat-container:', !!chatContainer, chatContainer ? `${chatContainer.offsetWidth}x${chatContainer.offsetHeight}px` : 'NOT FOUND');
+    console.log('  - messages:', !!messagesContainer, messagesContainer ? `${messagesContainer.offsetWidth}x${messagesContainer.offsetHeight}px` : 'NOT FOUND');
+    console.log('  - input-area:', !!inputArea, inputArea ? `${inputArea.offsetWidth}x${inputArea.offsetHeight}px` : 'NOT FOUND');
+    
+    // Log computed styles for containers
+    if (chatHeader) console.log('[WEB-CHAT] chat-header styles:', {border: getComputedStyle(chatHeader).border, position: getComputedStyle(chatHeader).position});
+    if (chatContainer) console.log('[WEB-CHAT] chat-container styles:', {border: getComputedStyle(chatContainer).border, height: getComputedStyle(chatContainer).height});
+    if (inputArea) console.log('[WEB-CHAT] input-area styles:', {border: getComputedStyle(inputArea).border, display: getComputedStyle(inputArea).display, alignItems: getComputedStyle(inputArea).alignItems});
+    
+    console.log('[DEBUG] Chat script loading...');
     const selectedUserId = <%= selectedUser.id %>;
     const currentUserId = <%= user.id %>;
     
+    console.log('[DEBUG] Current user ID:', currentUserId);
+    console.log('[DEBUG] Selected user ID:', selectedUserId);
+    
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
+    const attachBtn = document.getElementById('attachBtn');
+    const attachSelectModal = document.getElementById('attachSelectModal');
+    const attachFileInput = document.getElementById('attachFileInput');
+    const attachFileName = document.getElementById('attachFileName');
+    const attachCancelBtn = document.getElementById('attachCancelBtn');
+    const attachSendBtn = document.getElementById('attachSendBtn');
+    let selectedFile = null;
+
+    console.log('[DEBUG] DOM elements loaded:');
+    console.log('[DEBUG] - messageInput:', !!messageInput);
+    console.log('[DEBUG] - sendBtn:', !!sendBtn);
+    console.log('[DEBUG] - attachBtn:', !!attachBtn);
+    console.log('[DEBUG] - attachSelectModal:', !!attachSelectModal);
+    console.log('[DEBUG] - attachFileInput:', !!attachFileInput);
+    console.log('[DEBUG] - attachFileName:', !!attachFileName);
+    console.log('[DEBUG] - attachCancelBtn:', !!attachCancelBtn);
+    console.log('[DEBUG] - attachSendBtn:', !!attachSendBtn);
 
     // Auto-resize textarea
     messageInput.addEventListener('input', function() {
@@ -400,38 +865,205 @@
       }
     });
 
-    sendBtn.addEventListener('click', sendMessage);
+    sendBtn.addEventListener('click', () => {
+      console.log('[DEBUG] Send button clicked');
+      sendMessage();
+    });
+    attachBtn.addEventListener('click', () => {
+      console.log('[DEBUG] Attach button clicked');
+      openAttachModal();
+    });
+    attachCancelBtn.addEventListener('click', () => {
+      console.log('[DEBUG] Cancel button clicked');
+      closeAttachModal();
+    });
+    attachSendBtn.addEventListener('click', () => {
+      console.log('[DEBUG] Attach send button clicked');
+      sendAttachment();
+    });
+    attachFileInput.addEventListener('change', handleAttachSelection);
+
+    function openAttachModal() {
+      console.log('[DEBUG] Opening attach modal');
+      attachSelectModal.classList.add('active');
+      attachFileInput.value = '';
+      attachFileName.textContent = 'No file selected';
+      selectedFile = null;
+    }
+
+    function closeAttachModal() {
+      console.log('[DEBUG] Closing attach modal');
+      attachSelectModal.classList.remove('active');
+    }
+
+    function handleAttachSelection(e) {
+      console.log('[DEBUG] File input changed');
+      const file = e.target.files[0];
+      if (!file) {
+        console.log('[DEBUG] No file selected');
+        return;
+      }
+
+      console.log('[DEBUG] File selected:', file.name, 'Type:', file.type, 'Size:', file.size);
+
+      const videoTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime', 'video/x-msvideo'];
+      const isVideo = videoTypes.some(vt => file.type.startsWith('video/')) ||
+                      /\.(mp4|webm|ogg|mov|avi|mkv|flv|wmv)$/i.test(file.name);
+      if (isVideo) {
+        console.warn('[DEBUG] Video file rejected');
+        alert('Unsupported type of media');
+        attachFileInput.value = '';
+        selectedFile = null;
+        attachFileName.textContent = 'No file selected';
+        return;
+      }
+
+      const allowedTypes = [
+        'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/jpg',
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'text/plain',
+        'application/zip',
+        'application/x-rar-compressed'
+      ];
+
+      const isAllowed = allowedTypes.some(at => file.type === at) ||
+                        /\.(jpg|jpeg|png|gif|webp|pdf|doc|docx|xls|xlsx|txt|zip|rar)$/i.test(file.name);
+      if (!isAllowed) {
+        console.warn('[DEBUG] File type not allowed:', file.type);
+        alert('File type not supported. Please upload an image or document.');
+        attachFileInput.value = '';
+        selectedFile = null;
+        attachFileName.textContent = 'No file selected';
+        return;
+      }
+
+      selectedFile = file;
+      attachFileName.textContent = file.name;
+      console.log('[DEBUG] File accepted and stored:', file.name);
+    }
+
+    function emitDirectMessage(payload) {
+      console.log('[DEBUG] emitDirectMessage called with payload:', payload);
+      if (!window.socket || !window.socket.connected) {
+        console.log('[DEBUG] Socket not connected, creating new socket');
+        window.socket = io();
+        window.socket.on('connect', () => {
+          console.log('[DEBUG] Socket connected');
+          window.socket.emit('join_user_room', currentUserId);
+          console.log('[DEBUG] Emitting send-message event');
+          window.socket.emit('send-message', payload);
+        });
+      } else {
+        console.log('[DEBUG] Socket already connected, emitting send-message');
+        window.socket.emit('send-message', payload);
+      }
+    }
 
     function sendMessage() {
       const content = messageInput.value.trim();
       if (!content) return;
 
-      // Check if socket is connected
-      if (!window.socket || !window.socket.connected) {
-        console.error('Socket not connected, reconnecting...');
-        window.socket = io();
-        window.socket.on('connect', () => {
-          window.socket.emit('join_user_room', currentUserId);
-          // Now send the message
-          window.socket.emit('send-message', {
-            senderId: currentUserId,
-            receiverId: selectedUserId,
-            content: content
-          });
-        });
-      } else {
-        // Send via Socket.io
-        window.socket.emit('send-message', {
-          senderId: currentUserId,
-          receiverId: selectedUserId,
-          content: content
-        });
-      }
+      emitDirectMessage({
+        senderId: currentUserId,
+        receiverId: selectedUserId,
+        content: content
+      });
 
-      // Clear input
       messageInput.value = '';
       messageInput.style.height = 'auto';
-      messageInput.focus();
+      
+      // Keep keyboard visible on mobile after sending
+      setTimeout(() => {
+        messageInput.focus();
+      }, 50);
+    }
+
+    function sendAttachment() {
+      console.log('[DEBUG] sendAttachment called');
+      console.log('[DEBUG] selectedFile:', selectedFile);
+      
+      if (!selectedFile) {
+        console.warn('[DEBUG] No file selected');
+        alert('Please select a file first.');
+        return;
+      }
+
+      const content = messageInput.value.trim();
+      console.log('[DEBUG] Message content:', content);
+      console.log('[DEBUG] File name:', selectedFile.name);
+      console.log('[DEBUG] File type:', selectedFile.type);
+      console.log('[DEBUG] File size:', selectedFile.size);
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      
+      console.log('[DEBUG] FormData created, starting upload to /api/upload-message-file');
+
+      fetch('/api/upload-message-file', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      })
+      .catch(fetchError => {
+        console.error('[DEBUG] FETCH NETWORK ERROR:', fetchError);
+        console.error('[DEBUG] Fetch error type:', fetchError.name);
+        console.error('[DEBUG] Fetch error message:', fetchError.message);
+        alert('Network error uploading file. Please check your connection.');
+        return Promise.reject(fetchError);
+      })
+      .then(res => {
+        console.log('[DEBUG] Upload response received, status:', res.status);
+        if (!res.ok) {
+          console.error('[DEBUG] Upload failed with status:', res.status);
+          throw new Error(`Upload failed with status ${res.status}`);
+        }
+        return res.json();
+      })
+      .then(data => {
+        console.log('[DEBUG] Parse JSON response:', data);
+        if (!data || !data.success) {
+          console.error('[DEBUG] Upload failed - success flag false or no data');
+          alert('File upload failed. Please try again.');
+          return;
+        }
+
+        console.log('[DEBUG] Upload successful, emitting message with file');
+        console.log('[DEBUG] File URL:', data.fileUrl);
+        console.log('[DEBUG] File name:', data.fileName);
+        console.log('[DEBUG] File type:', data.fileType);
+
+        emitDirectMessage({
+          senderId: currentUserId,
+          receiverId: selectedUserId,
+          content: content,
+          fileUrl: data.fileUrl,
+          fileName: data.fileName,
+          fileType: data.fileType
+        });
+
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+        selectedFile = null;
+        attachFileInput.value = '';
+        attachFileName.textContent = 'No file selected';
+        console.log('[DEBUG] Closing attach modal');
+        closeAttachModal();
+        
+        // Keep keyboard visible on mobile after sending attachment
+        setTimeout(() => {
+          messageInput.focus();
+        }, 50);
+      })
+      .catch(err => {
+        console.error('[DEBUG] Upload error caught:', err);
+        console.error('[DEBUG] Error message:', err.message);
+        console.error('[DEBUG] Error stack:', err.stack);
+        alert('File upload error. Please try again.');
+      });
     }
 
     // Initialize Socket.io
@@ -470,15 +1102,51 @@
       const date = new Date(msg.createdAt);
       const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
       
+      let contentHtml = '';
+      
+      // Display text content if present
+      if (msg.content) {
+        contentHtml += `<div class="message-content">${escapeHtml(msg.content)}</div>`;
+      }
+      
+      // Display file attachment if present
+      if (msg.fileUrl) {
+        const fileName = msg.fileName || 'attachment';
+        const isImage = (msg.fileType || '').startsWith('image/');
+        if (isImage) {
+          contentHtml += `<img src="${msg.fileUrl}" class="message-attachment" alt="${fileName}" style="max-width: 100%; max-height: 200px; border-radius: 8px; margin: 4px 0; cursor: pointer;" data-file-name="${fileName}" data-file-url="${msg.fileUrl}">`;
+        } else {
+          contentHtml += `<div style="margin: 4px 0;"><a href="#" class="file-link" data-file-name="${fileName}" data-file-url="${msg.fileUrl}" style="color: #FF9800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><span>📎</span>${escapeHtml(fileName)}</a></div>`;
+        }
+      }
+      
       messageDiv.innerHTML = `
         <div class="message-bubble">
-          <div class="message-content">${escapeHtml(msg.content)}</div>
+          ${contentHtml}
           <div class="message-time">${timeStr}</div>
         </div>
       `;
       
       messagesContainer.appendChild(messageDiv);
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      
+      // Attach event listeners to images
+      const images = messageDiv.querySelectorAll('.message-attachment');
+      images.forEach(img => {
+        img.addEventListener('click', function(e) {
+          e.preventDefault();
+          openAttachmentModal(this.dataset.fileName, this.dataset.fileUrl, true);
+        });
+      });
+      
+      // Attach event listeners to file links
+      const fileLinks = messageDiv.querySelectorAll('.file-link');
+      fileLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          openAttachmentModal(this.dataset.fileName, this.dataset.fileUrl, false);
+        });
+      });
     }
 
     function escapeHtml(text) {
@@ -492,6 +1160,93 @@
       return text.replace(/[&<>"']/g, m => map[m]);
     }
 
+    // Modal functionality for attachments
+    const modal = document.getElementById('attachmentModal');
+    const modalBody = document.getElementById('modalBody');
+    const modalTitle = document.getElementById('modalTitle');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const closeModalBtn = document.getElementById('closeModal');
+    let currentFileData = null;
+    let currentFileName = null;
+
+    function openAttachmentModal(fileName, fileUrl, isImage) {
+      currentFileData = fileUrl;
+      currentFileName = fileName;
+      modalTitle.textContent = fileName;
+      
+      modalBody.innerHTML = '';
+      if (isImage) {
+        const img = document.createElement('img');
+        img.src = fileUrl;
+        img.alt = fileName;
+        modalBody.appendChild(img);
+      } else {
+        const doc = document.createElement('div');
+        doc.style.textAlign = 'center';
+        doc.style.padding = '40px 20px';
+        doc.innerHTML = `<div style="font-size: 60px; margin-bottom: 20px;">📄</div><p style="color: #666; font-size: 16px;">${escapeHtml(fileName)}</p><p style="color: #999; font-size: 14px;">Click Download to save this file</p>`;
+        modalBody.appendChild(doc);
+      }
+      
+      modal.classList.add('active');
+    }
+
+    function bindAttachmentHandlers(container) {
+      const images = container.querySelectorAll('.message-attachment');
+      images.forEach(img => {
+        img.addEventListener('click', function(e) {
+          e.preventDefault();
+          openAttachmentModal(this.dataset.fileName, this.dataset.fileUrl, true);
+        });
+      });
+
+      const fileLinks = container.querySelectorAll('.file-link');
+      fileLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          openAttachmentModal(this.dataset.fileName, this.dataset.fileUrl, false);
+        });
+      });
+    }
+
+    function closeAttachmentModal() {
+      modal.classList.remove('active');
+      modalBody.innerHTML = '';
+      currentFileData = null;
+      currentFileName = null;
+    }
+
+    downloadBtn.addEventListener('click', function() {
+      if (!currentFileData || !currentFileName) {
+        return;
+      }
+      const storedName = currentFileData.split('/').pop();
+      const downloadUrl = `/download/${storedName}?name=${encodeURIComponent(currentFileName)}`;
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = currentFileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    bindAttachmentHandlers(messagesContainer);
+
+    closeModalBtn.addEventListener('click', closeAttachmentModal);
+
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        closeAttachmentModal();
+      }
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && modal.classList.contains('active')) {
+        closeAttachmentModal();
+      }
+    });
+
     // Scroll to bottom on load
     window.addEventListener('load', () => {
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -501,10 +1256,23 @@
     // This handles the mobile keyboard appearing and shrinks the message area
     (function() {
       const chatContainer = document.querySelector('.chat-container');
+      const chatHeader = document.querySelector('.chat-header');
       const messagesEl = document.getElementById('messagesContainer');
       const inputArea = document.querySelector('.input-area');
       const headerHeight = 70; // Fixed header height
       const isDesktop = window.matchMedia('(min-width: 769px)').matches;
+      
+      console.log('===== CHAT-WITH DEBUG =====');
+      console.log('Chat Container:', chatContainer);
+      console.log('Chat Header:', chatHeader);
+      console.log('Messages Container:', messagesEl);
+      console.log('Input Area:', inputArea);
+      console.log('Is Desktop:', isDesktop);
+      console.log('Header Height:', headerHeight);
+      console.log('Window innerHeight:', window.innerHeight);
+      console.log('Chat Header Position:', chatHeader ? window.getComputedStyle(chatHeader).position : 'N/A');
+      console.log('Chat Header Margin-Top:', chatHeader ? window.getComputedStyle(chatHeader).marginTop : 'N/A');
+      console.log('Chat Header Top:', chatHeader ? window.getComputedStyle(chatHeader).top : 'N/A');
       
       function updateLayout() {
         if (isDesktop) {
@@ -518,6 +1286,7 @@
           : window.innerHeight;
 
         // Set the chat container height to fill available space
+        console.log('updateLayout - viewportHeight:', viewportHeight, 'setting container height to:', (viewportHeight - headerHeight));
         chatContainer.style.height = (viewportHeight - headerHeight) + 'px';
 
         // Scroll messages to bottom to keep latest visible

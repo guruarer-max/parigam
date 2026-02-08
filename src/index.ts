@@ -40,6 +40,26 @@ declare module 'express-session' {
 const app = express();
 const port = parseInt(process.env.PORT || '3000', 10);
 
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(session({
+  secret: 'secret',
+  resave: false,
+  saveUninitialized: true
+}));
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, '../src/views'));
+
+// Middleware to pass loggedIn status to all views
+app.use((req, res, next) => {
+  res.locals.loggedIn = req.session.loggedIn || false;
+  res.locals.userName = req.session.userName || null;
+  res.locals.userId = req.session.userId || null;
+  // Check if Firebase is configured
+  res.locals.firebaseEnabled = !!(process.env.FIREBASE_API_KEY && process.env.FIREBASE_AUTH_DOMAIN && process.env.FIREBASE_PROJECT_ID);
+  next();
+});
+
 // Setup multer for file uploads (stores in memory before local upload)
 const storage = multer.memoryStorage();
 const upload = multer({
@@ -52,6 +72,39 @@ const upload = multer({
     } else {
       cb(new Error('Invalid file type. Only images and videos are allowed.'));
     }
+  }
+});
+
+const messageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
+  fileFilter: (req: any, file: any, cb: any) => {
+    const allowedMimes = [
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'image/webp',
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'text/plain',
+      'application/zip',
+      'application/x-zip-compressed',
+      'application/x-rar-compressed'
+    ];
+    const allowedExts = [
+      '.jpg', '.jpeg', '.png', '.gif', '.webp',
+      '.pdf', '.doc', '.docx', '.xls', '.xlsx',
+      '.txt', '.zip', '.rar'
+    ];
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (allowedMimes.includes(file.mimetype) || allowedExts.includes(ext)) {
+      cb(null, true);
+      return;
+    }
+    cb(new Error('Invalid file type.'));
   }
 });
 
@@ -119,8 +172,87 @@ app.get('/uploads/:filename', async (req, res) => {
 // Serve static files from uploads directory (for non-gz files)
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
+app.post('/api/upload-message-file', messageUpload.single('file'), async (req: any, res) => {
+  console.log('[UPLOAD] Request received');
+  console.log('[UPLOAD] Session logged in:', req.session?.loggedIn);
+  
+  if (!req.session.loggedIn) {
+    console.log('[UPLOAD] Not authenticated');
+    return res.status(401).json({ success: false, message: 'Not authenticated' });
+  }
+
+  try {
+    console.log('[UPLOAD] File object:', req.file ? 'Present' : 'Missing');
+    
+    if (!req.file) {
+      console.log('[UPLOAD] No file provided in request');
+      return res.status(400).json({ success: false, message: 'No file provided' });
+    }
+
+    console.log('[UPLOAD] File details:', {
+      originalname: req.file.originalname,
+      mimetype: req.file.mimetype,
+      size: req.file.size,
+      encoding: req.file.encoding
+    });
+
+    const uploadDir = path.join(__dirname, '../uploads');
+    console.log('[UPLOAD] Upload directory:', uploadDir);
+    
+    if (!fs.existsSync(uploadDir)) {
+      console.log('[UPLOAD] Creating upload directory');
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+
+    const safeBase = path.basename(req.file.originalname || 'attachment').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storedName = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeBase}`;
+    const filePath = path.join(uploadDir, storedName);
+
+    console.log('[UPLOAD] Saving file to:', filePath);
+    await fs.promises.writeFile(filePath, req.file.buffer);
+    console.log('[UPLOAD] File saved successfully');
+
+    const response = {
+      success: true,
+      fileUrl: `/uploads/${storedName}`,
+      fileName: req.file.originalname,
+      fileType: req.file.mimetype,
+      storedName: storedName
+    };
+    
+    console.log('[UPLOAD] Sending response:', response);
+    return res.json(response);
+  } catch (error: any) {
+    console.error('[UPLOAD] Error occurred:', error.message);
+    console.error('[UPLOAD] Stack:', error.stack);
+    return res.status(500).json({ success: false, message: error.message || 'Upload error' });
+  }
+});
+
+app.get('/download/:filename', (req, res) => {
+  const filename = req.params.filename;
+  const uploadDir = path.join(__dirname, '../uploads');
+  const filePath = path.join(uploadDir, filename);
+  const resolvedUploadDir = path.resolve(uploadDir);
+  const resolvedFilePath = path.resolve(filePath);
+
+  if (!resolvedFilePath.startsWith(resolvedUploadDir)) {
+    return res.status(400).send('Invalid file path');
+  }
+
+  if (!fs.existsSync(resolvedFilePath)) {
+    return res.status(404).send('File not found');
+  }
+
+  const downloadName = typeof req.query.name === 'string' ? req.query.name : filename;
+  return res.download(resolvedFilePath, downloadName);
+});
+
 // Serve static files from views directory (for CSS, etc.)
 app.use('/views', express.static(path.join(__dirname, '../src/views')));
+
+// Serve static files from uploads directory (for attachments)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Helper function to determine mime type
 function getMimeType(filename: string): string {
@@ -139,26 +271,6 @@ function getMimeType(filename: string): string {
   return mimeTypes[ext] || 'application/octet-stream';
 }
 
-app.use(express.json());
-
-app.use(express.urlencoded({ extended: true }));
-app.use(session({
-  secret: 'secret',
-  resave: false,
-  saveUninitialized: true
-}));
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, '../src/views'));
-
-// Middleware to pass loggedIn status to all views
-app.use((req, res, next) => {
-  res.locals.loggedIn = req.session.loggedIn || false;
-  res.locals.userName = req.session.userName || null;
-  res.locals.userId = req.session.userId || null;
-  // Check if Firebase is configured
-  res.locals.firebaseEnabled = !!(process.env.FIREBASE_API_KEY && process.env.FIREBASE_AUTH_DOMAIN && process.env.FIREBASE_PROJECT_ID);
-  next();
-});
 
 async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribeRepo: Repository<Tribe>, tribeMemberRepo: Repository<TribeMember>, expenseRepo: Repository<Expense>, tribeMediaRepo: Repository<TribeMedia>, tripRepo: Repository<Trip>, friendRepo: Repository<Friend>, friendRequestRepo: Repository<FriendRequest>, messageRepo: Repository<Message> }> {
   console.log("Initializing database...");
@@ -919,11 +1031,23 @@ async function main() {
         });
       }
 
-      const tripMessages = await messageRepo
-        .createQueryBuilder('msg')
-        .where('msg.tripId IN (SELECT t.id FROM Trip t WHERE t."creatorId" = :userId)', { userId })
-        .orWhere('msg.tripId IN (SELECT t.id FROM Trip t JOIN TribeMember tm ON tm.tribeId = t.tribeId WHERE tm.userId = :userId)', { userId })
-        .getMany();
+      const tripWhere: Array<{ creatorId?: number; tribeId?: any }> = [{ creatorId: userId }];
+      if (tribeIds.length > 0) {
+        tripWhere.push({ tribeId: In(tribeIds) });
+      }
+
+      const trips = await tripRepo.find({
+        where: tripWhere,
+        select: ['id']
+      });
+      const tripIds = trips.map(trip => trip.id);
+
+      let tripMessages: Message[] = [];
+      if (tripIds.length > 0) {
+        tripMessages = await messageRepo.find({
+          where: { tripId: In(tripIds) }
+        });
+      }
 
       tripMessages.forEach(msg => {
         if (!msg.tripId) return;
@@ -3876,7 +4000,7 @@ async function main() {
     });
 
     // Handle sending messages (1-on-1)
-    socket.on('send-message', async (data: { senderId: number; receiverId: number; content: string }) => {
+    socket.on('send-message', async (data: { senderId: number; receiverId: number; content: string; fileUrl?: string; fileName?: string; fileType?: string }) => {
       try {
         const serverNow = new Date();
         
@@ -3889,6 +4013,9 @@ async function main() {
             senderId: data.senderId,
             receiverId: data.receiverId,
             content: data.content,
+            fileUrl: data.fileUrl || undefined,
+            fileName: data.fileName || undefined,
+            fileType: data.fileType || undefined,
             createdAt: serverNow,
             readBy: [String(data.senderId)]
           })
@@ -3910,6 +4037,9 @@ async function main() {
           senderId: savedMessage.senderId,
           receiverId: savedMessage.receiverId,
           content: savedMessage.content,
+          fileUrl: savedMessage.fileUrl,
+          fileName: savedMessage.fileName,
+          fileType: savedMessage.fileType,
           createdAt: savedMessage.createdAt,
           sender: { id: data.senderId, name: sender?.name || 'Unknown' }
         });
@@ -3920,6 +4050,9 @@ async function main() {
           senderId: savedMessage.senderId,
           receiverId: savedMessage.receiverId,
           content: savedMessage.content,
+          fileUrl: savedMessage.fileUrl,
+          fileName: savedMessage.fileName,
+          fileType: savedMessage.fileType,
           createdAt: savedMessage.createdAt,
           senderName: sender?.name || 'Unknown'
         });
@@ -3930,13 +4063,16 @@ async function main() {
     });
 
     // Handle group messages (tribes and trips)
-    socket.on('send-group-message', async (data: { senderId: number; groupType: string; groupId: number; content: string }) => {
+    socket.on('send-group-message', async (data: { senderId: number; groupType: string; groupId: number; content: string; fileUrl?: string; fileName?: string; fileType?: string }) => {
       try {
         const serverNow = new Date();
         
         const messageData: any = {
           senderId: data.senderId,
           content: data.content,
+          fileUrl: data.fileUrl || undefined,
+          fileName: data.fileName || undefined,
+          fileType: data.fileType || undefined,
           createdAt: serverNow,
           readBy: [String(data.senderId)]
         };
@@ -3971,6 +4107,9 @@ async function main() {
           id: savedMessage.id,
           senderId: savedMessage.senderId,
           content: savedMessage.content,
+          fileUrl: savedMessage.fileUrl,
+          fileName: savedMessage.fileName,
+          fileType: savedMessage.fileType,
           createdAt: savedMessage.createdAt,
           groupId: data.groupId,
           groupType: data.groupType,
@@ -4019,11 +4158,23 @@ async function main() {
         });
       }
 
-      const tripMessages = await messageRepo
-        .createQueryBuilder('msg')
-        .where('msg.tripId IN (SELECT t.id FROM Trip t WHERE t."creatorId" = :userId)', { userId })
-        .orWhere('msg.tripId IN (SELECT t.id FROM Trip t JOIN TribeMember tm ON tm.tribeId = t.tribeId WHERE tm.userId = :userId)', { userId })
-        .getMany();
+      const tripWhere: Array<{ creatorId?: number; tribeId?: any }> = [{ creatorId: userId }];
+      if (tribeIds.length > 0) {
+        tripWhere.push({ tribeId: In(tribeIds) });
+      }
+
+      const trips = await tripRepo.find({
+        where: tripWhere,
+        select: ['id']
+      });
+      const tripIds = trips.map(trip => trip.id);
+
+      let tripMessages: Message[] = [];
+      if (tripIds.length > 0) {
+        tripMessages = await messageRepo.find({
+          where: { tripId: In(tripIds) }
+        });
+      }
 
       tripMessages.forEach(msg => {
         if (!msg.tripId) return;

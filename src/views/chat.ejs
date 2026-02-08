@@ -41,7 +41,7 @@
       display: flex;
       flex-direction: column;
       height: 100%;
-      overflow: hidden;
+      overflow: visible;
       background: white;
     }
 
@@ -71,16 +71,20 @@
     .filter-buttons {
       width: 100%;
       display: flex;
-      gap: 8px;
+      gap: 0;
       justify-content: flex-start;
-      padding: 6px 15px;
+      padding: 0 !important;
+      margin: 0 !important;
       box-sizing: border-box;
       border-bottom: 1px solid #eee;
       background: white;
+      overflow: visible;
+      border: 2px solid yellow;
     }
 
     .filter-btn {
-      padding: 8px 16px;
+      padding: 0 !important;
+      margin: 0 !important;
       border: 1px solid #FF9800;
       background: white;
       color: #FF9800;
@@ -90,6 +94,13 @@
       font-weight: 500;
       transition: all 0.2s ease;
       flex: 0 1 auto;
+      overflow: visible;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      min-width: 32px;
+      white-space: nowrap;
     }
 
     .filter-btn:hover {
@@ -105,6 +116,7 @@
     .chat-list {
       flex: 1;
       overflow-y: auto; /* Changed to auto to allow scrolling */
+      overflow-x: visible;
       padding: 0;
       display: block; /* Changed to block */
     }
@@ -116,7 +128,7 @@
       border: none;
       border-radius: 12px;
       background: white;
-      overflow: hidden;
+      overflow: visible;
       display: flex;
       flex-direction: column;
       height: 100%;
@@ -126,11 +138,13 @@
       padding: 0;
       border-bottom: none; /* Removed border */
       flex-shrink: 0;
+      overflow: visible;
     }
 
     .chat-list-items {
-        flex: 1;
-        overflow-y: auto;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: visible;
     }
 
     .chat-item {
@@ -145,6 +159,7 @@
       transition: all 0.2s;
       border: none;
       border-bottom: 1px solid #eee;
+      overflow: visible;
     }
 
     .chat-item:last-child {
@@ -184,18 +199,126 @@
       font-weight: bold;
       font-size: 14px;
       flex-shrink: 0;
+      overflow: visible;
     }
 
     .notification-dot {
       position: absolute;
-      top: -6px;
-      right: -6px;
+      top: -8px;
+      right: -8px;
       width: 10px;
       height: 10px;
       background-color: red;
       border-radius: 50%;
       border: 2px solid white;
-      display: none; /* Hidden by default */
+      display: none !important; /* Hidden by default - only show on header/nav */
+      z-index: 20;
+    }
+
+    /* Hide notification dots completely on chat items */
+    .chat-item .notification-dot {
+      display: none !important;
+    }
+
+    /* Ensure notification dot is visible on all screens (header only) */
+    .group-avatar .notification-dot {
+      display: none !important;
+    }
+
+    .filter-btn {
+      position: relative;
+    }
+
+    .filter-btn-badge {
+      position: relative;
+      display: inline-block;
+    }
+
+    .filter-badge-count {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      background-color: #FF3B30;
+      color: white;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid white;
+      z-index: 25;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      display: none;
+      line-height: 1;
+      min-width: 26px;
+    }
+
+    .filter-badge-count.show {
+      display: flex !important;
+    }
+
+    .unread-badge {
+      display: none !important;
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      background-color: #FF3B30;
+      color: white;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      z-index: 30;
+      line-height: 1;
+      min-width: 26px;
+    }
+
+    .name-unread-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      margin-left: 6px;
+      border-radius: 999px;
+      background-color: #FF3B30;
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      border: 2px solid white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .unread-badge[style*="display: none"] {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .unread-badge {
+        top: 0;
+        right: 0;
+        width: 22px;
+        height: 22px;
+        font-size: 11px;
+        border: 2px solid white;
+      }
+
+      .chat-item-avatar .unread-badge {
+        display: none !important;
+      }
+
+      .name-unread-badge {
+        display: none;
+      }
     }
 
     .chat-item-content {
@@ -245,18 +368,54 @@
     @media (max-width: 768px) {
       body {
         padding-bottom: 70px !important;
+        border: 2px solid red;
       }
 
       .container {
         height: calc(100vh - 140px);
+        border: 2px solid blue;
       }
 
       .chat-header {
         padding: 15px;
+        border: 2px solid green;
       }
 
       .chat-header h1 {
         font-size: 20px;
+      }
+
+      .filter-buttons {
+        border: 2px solid yellow !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .chat-list {
+        border: 2px solid orange;
+      }
+
+      .chat-list-items {
+        border: 2px solid purple;
+      }
+
+      /* Hide notification dots on mobile chat items */
+      .notification-dot {
+        display: none !important;
+      }
+
+      .filter-btn {
+        padding-right: 26px;
+      }
+
+      /* Ensure filter badges are visible on mobile with larger size */
+      .filter-badge-count.show {
+        display: flex !important;
+        font-size: 11px;
+        width: 22px;
+        height: 22px;
+        top: 2px;
+        right: 2px;
       }
     }
   </style>
@@ -269,9 +428,9 @@
       <input type="text" class="search-box" id="searchInput" placeholder="Search...">
     </div>
     <div class="filter-buttons">
-      <button class="filter-btn active" onclick="setFilter('friends')">Friends</button>
-      <button class="filter-btn" onclick="setFilter('tribe')">Tribe</button>
-      <button class="filter-btn" onclick="setFilter('trip')">Trip</button>
+      <button class="filter-btn active" onclick="setFilter('friends')">Friends<span class="filter-badge-count" id="friends-badge">0</span></button>
+      <button class="filter-btn" onclick="setFilter('tribe')">Tribe<span class="filter-badge-count" id="tribe-badge">0</span></button>
+      <button class="filter-btn" onclick="setFilter('trip')">Trip<span class="filter-badge-count" id="trip-badge">0</span></button>
     </div>
     <div class="chat-list">
       <div class="chat-list-items">
@@ -283,9 +442,10 @@
                 <div class="chat-item-avatar">
                   <%= u.name.charAt(0).toUpperCase() %>
                   <div class="notification-dot"></div>
+                  <div class="unread-badge" data-badge-for="<%= u.id %>">0</div>
                 </div>
                 <div class="chat-item-content">
-                  <div class="chat-item-name"><%= u.name %></div>
+                  <div class="chat-item-name"><%= u.name %><span class="name-unread-badge" data-badge-for="<%= u.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="<%= u.id %>"></div>
                   <div class="chat-item-email"><%= u.email %></div>
                 </div>
@@ -307,9 +467,10 @@
                 <div class="chat-item-avatar group-avatar">
                   <%= g.name.charAt(0).toUpperCase() %>
                   <div class="notification-dot"></div>
+                  <div class="unread-badge" data-badge-for="tribe_<%= g.id %>">0</div>
                 </div>
                 <div class="chat-item-content">
-                  <div class="chat-item-name"><%= g.name %></div>
+                  <div class="chat-item-name"><%= g.name %><span class="name-unread-badge" data-badge-for="tribe_<%= g.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="tribe_<%= g.id %>"></div>
                   <div class="chat-item-email">🏘️ Tribe</div>
                 </div>
@@ -331,9 +492,10 @@
                 <div class="chat-item-avatar group-avatar">
                   <%= g.name.charAt(0).toUpperCase() %>
                   <div class="notification-dot"></div>
+                  <div class="unread-badge" data-badge-for="trip_<%= g.id %>">0</div>
                 </div>
                 <div class="chat-item-content">
-                  <div class="chat-item-name"><%= g.name %></div>
+                  <div class="chat-item-name"><%= g.name %><span class="name-unread-badge" data-badge-for="trip_<%= g.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="trip_<%= g.id %>"></div>
                   <div class="chat-item-email">✈️ Trip</div>
                 </div>
@@ -353,6 +515,27 @@
   <%- include('footer') %>
 
   <script>
+    // ===== MOBILE CHAT LIST DEBUG LOGGING =====
+    console.log('[MOBILE-CHAT] Chat list page loaded');
+    
+    // Log initial container sizes
+    const chatContainer = document.querySelector('.container');
+    const chatHeader = document.querySelector('.chat-header');
+    const filterButtons = document.querySelector('.filter-buttons');
+    const chatList = document.querySelector('.chat-list');
+    const chatListItems = document.querySelector('.chat-list-items');
+    
+    console.log('[MOBILE-CHAT] DOM Elements on load:');
+    console.log('  - container:', !!chatContainer, chatContainer ? `${chatContainer.offsetWidth}x${chatContainer.offsetHeight}px` : 'NOT FOUND');
+    console.log('  - chat-header:', !!chatHeader, chatHeader ? `${chatHeader.offsetWidth}x${chatHeader.offsetHeight}px` : 'NOT FOUND');
+    console.log('  - filter-buttons:', !!filterButtons, filterButtons ? `${filterButtons.offsetWidth}x${filterButtons.offsetHeight}px` : 'NOT FOUND');
+    console.log('  - chat-list:', !!chatList, chatList ? `${chatList.offsetWidth}x${chatList.offsetHeight}px` : 'NOT FOUND');
+    console.log('  - chat-list-items:', !!chatListItems, chatListItems ? `${chatListItems.offsetWidth}x${chatListItems.offsetHeight}px` : 'NOT FOUND');
+    
+    // Log computed styles
+    if (chatContainer) console.log('[MOBILE-CHAT] container styles:', {border: getComputedStyle(chatContainer).border, height: getComputedStyle(chatContainer).height});
+    if (chatList) console.log('[MOBILE-CHAT] chat-list styles:', {border: getComputedStyle(chatList).border, overflow: getComputedStyle(chatList).overflow});
+    
     let currentFilter = 'friends';
 
     function setFilter(filterType) {
@@ -410,6 +593,86 @@
       return stored ? JSON.parse(stored) : {};
     }
 
+    function updateUnreadBadges() {
+      const chatUnreadCounts = JSON.parse(localStorage.getItem('chatUnreadCounts') || '{}');
+      const badges = document.querySelectorAll('.unread-badge, .name-unread-badge');
+      badges.forEach(badge => {
+        const chatId = badge.getAttribute('data-badge-for');
+        const count = chatUnreadCounts[chatId] || 0;
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : count;
+          badge.style.display = badge.classList.contains('name-unread-badge') ? 'inline-flex' : 'flex';
+        } else {
+          badge.style.display = 'none';
+        }
+      });
+      
+      // Update filter button badges
+      updateFilterBadges();
+    }
+
+    function updateFilterBadges() {
+      const chatUnreadCounts = JSON.parse(localStorage.getItem('chatUnreadCounts') || '{}');
+      
+      // Count tribe unread messages
+      let tribeCount = 0;
+      Object.keys(chatUnreadCounts).forEach(key => {
+        if (key.startsWith('tribe_')) {
+          tribeCount += chatUnreadCounts[key] || 0;
+        }
+      });
+      
+      // Count trip unread messages
+      let tripCount = 0;
+      Object.keys(chatUnreadCounts).forEach(key => {
+        if (key.startsWith('trip_')) {
+          tripCount += chatUnreadCounts[key] || 0;
+        }
+      });
+      
+      // Count friend unread messages
+      let friendCount = 0;
+      Object.keys(chatUnreadCounts).forEach(key => {
+        // Friends don't have a prefix
+        if (!key.startsWith('tribe_') && !key.startsWith('trip_') && /^\d+$/.test(key)) {
+          friendCount += chatUnreadCounts[key] || 0;
+        }
+      });
+      
+      // Update badges - use class-based approach for better visibility
+      const friendBadge = document.getElementById('friends-badge');
+      if (friendBadge) {
+        if (friendCount > 0) {
+          friendBadge.textContent = friendCount > 99 ? '99+' : friendCount;
+          friendBadge.classList.add('show');
+        } else {
+          friendBadge.classList.remove('show');
+        }
+      }
+      
+      const tribeBadge = document.getElementById('tribe-badge');
+      if (tribeBadge) {
+        if (tribeCount > 0) {
+          tribeBadge.textContent = tribeCount > 99 ? '99+' : tribeCount;
+          tribeBadge.classList.add('show');
+        } else {
+          tribeBadge.classList.remove('show');
+        }
+      }
+      
+      const tripBadge = document.getElementById('trip-badge');
+      if (tripBadge) {
+        if (tripCount > 0) {
+          tripBadge.textContent = tripCount > 99 ? '99+' : tripCount;
+          tripBadge.classList.add('show');
+        } else {
+          tripBadge.classList.remove('show');
+        }
+      }
+      
+      console.log('🔔 Filter badges updated:', {friendCount, tribeCount, tripCount});
+    }
+
     function getLastTimestamp(chatId, lastMessages) {
       const entry = lastMessages[chatId];
       if (!entry || !entry.timestamp) return 0;
@@ -430,7 +693,12 @@
         return getLastTimestamp(bId, lastMessages) - getLastTimestamp(aId, lastMessages);
       });
 
+      // Reorder items in DOM
       items.forEach(item => section.appendChild(item));
+      
+      // Force repaint
+      section.offsetHeight;
+      console.log('📋 Sorted section:', sectionId);
     }
 
     function updateChatPreviews() {
@@ -439,16 +707,50 @@
       previews.forEach(preview => {
         const chatId = preview.getAttribute('data-preview-for') || '';
         const entry = lastMessages[chatId];
-        preview.textContent = entry && entry.content ? entry.content : '';
+        if (entry && entry.content) {
+          preview.textContent = entry.content;
+          preview.style.display = 'block';
+        } else {
+          preview.textContent = '';
+          preview.style.display = 'none';
+        }
+      });
+    }
+
+    // Initialize chat previews from localStorage on page load and when returning to page
+    function initializeChatPreviews() {
+      const lastMessages = getLastMessages();
+      console.log('📋 Initializing chat previews from localStorage:', Object.keys(lastMessages).length, 'messages');
+      Object.keys(lastMessages).forEach(chatId => {
+        const entry = lastMessages[chatId];
+        if (entry && entry.content && entry.content.trim()) {
+          const preview = document.querySelector(`.chat-item-preview[data-preview-for="${chatId}"]`);
+          if (preview) {
+            preview.textContent = entry.content;
+            preview.style.display = 'block';
+            console.log('✅ Set preview for', chatId, ':', entry.content.substring(0, 50));
+          } else {
+            console.warn('⚠️ No preview element found for', chatId);
+          }
+        }
       });
     }
 
     window.sortChatList = function() {
+      console.log('🔄 Sorting all chat sections');
       sortSection('friends-section');
       sortSection('tribe-section');
       sortSection('trip-section');
       updateChatPreviews();
+      updateUnreadBadges();
+      console.log('✅ All sections sorted');
     };
+
+    // Expose updateFilterBadges globally for header.ejs to call
+    window.updateFilterBadges = updateFilterBadges;
+    
+    // Expose updateChatPreviews globally for header.ejs to call when messages arrive
+    window.updateChatPreviews = updateChatPreviews;
 
     async function loadLastMessages() {
       try {
@@ -466,8 +768,27 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      console.log('📄 DOMContentLoaded: Initializing chat page');
+      // Wait a bit to ensure all elements are rendered
+      await new Promise(resolve => setTimeout(resolve, 100));
       await loadLastMessages();
+      initializeChatPreviews();  // Initialize previews from localStorage
+      updateUnreadBadges();  // Initialize badges
       window.sortChatList();
+      console.log('✅ Chat page initialization complete');
+    });
+
+    // Reload and refresh previews when user returns to the tab
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        console.log('👁️ User returned to chat tab - refreshing data');
+        loadLastMessages().then(() => {
+          initializeChatPreviews();
+          updateUnreadBadges();
+          window.sortChatList();
+          console.log('✅ Chat data refreshed on tab return');
+        });
+      }
     });
   </script>
 </body>

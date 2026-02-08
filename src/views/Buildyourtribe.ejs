@@ -2,7 +2,7 @@
 <html>
 <head>
   <title>Build Your Tribe - Tribe Tracker</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
     * { box-sizing: border-box; }
@@ -15,273 +15,235 @@
       overflow: hidden;
     }
 
-    body {
-      height: 100%;
+    body { 
+      height: 100vh;
       width: 100%;
-      margin: 0;
-      padding: 0;
+      margin: 0; 
+      padding: 0; 
+      display: flex; 
+      flex-direction: column;
       overflow: hidden;
+      background-color: #f0f0f0; 
+      font-family: Arial, sans-serif;
+    }
+    
+    h1 { color: #333; text-align: center; margin: 0; }
+    
+    /* Main container positioned between header and footer */
+    main { 
+      flex: 1;
       display: flex;
       flex-direction: column;
-      background-color: #f0f0f0;
+      overflow: hidden;
+      min-height: 0;
+      padding: 0;
+      position: relative;
+      margin-top: 0;
+      padding-top: 0;
+    }
+    
+    .user-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      padding: 0 20px;
+      background: white;
+      border: none;
+      flex-shrink: 0;
+      z-index: 10;
+      margin: 0;
+      margin-top: 0;
+      text-align: center;
+      height: auto;
+      min-height: 40px;
+      padding: 8px 20px;
+    }
+
+    .user-header h1 {
+      margin: 0;
+      flex: 1;
+      font-size: 24px;
+      display: block;
+    }
+
+    .content-container {
+      border-radius: 0;
+      padding: 0;
+      border: none;
+      background: white;
+      margin-top: 0;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0;
+      position: relative;
+      padding-top: 0;
+      margin: 0;
+    }
+    
+    /* Mobile view - content container styling */
+    @media (max-width: 767px) {
+      .content-container {
+        border: none;
+      }
+    }
+    
+    form {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 15px;
+    }
+    
+    /* Mobile spacing adjustments */
+    @media (max-width: 767px) {
+      div[style*="padding: 0 20px"] {
+        padding: 0 10px !important;
+        margin-bottom: 8px !important;
+      }
+      .members-list {
+        max-height: 180px;
+        margin: 0 !important;
+      }
+      .member-item {
+        padding: 4px 8px !important;
+      }
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
       font-family: Arial, sans-serif;
     }
 
-    main {
-      position: absolute;
-      top: 70px;
-      left: 0;
-      right: 0;
-      bottom: 70px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      overflow-y: auto;
-      overflow-x: hidden;
-    }
-    h1 { color: #333; text-align: center; }
-    .content { max-width: 800px; width: 100%; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-    form { margin-bottom: 20px; }
-    label { display: block; margin-bottom: 10px; }
-    input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
-    select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 10px; }
-    li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
-    li:last-child { border-bottom: none; }
-    button { background: #FF9800; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; text-align: center; }
-    button:hover { background: #F57C00; }
-    a { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    
-    .user-header {
-      border: 3px solid red;
-      margin-bottom: 100px;
-      background: rgba(255, 0, 0, 0.1);
+    textarea {
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
     }
 
-    .content {
-      border: 3px solid green;
-      background: rgba(0, 255, 0, 0.05);
-    }
-    
-    /* Floating Action Button */
-    .fab-container {
-      position: fixed;
-      bottom: 80px;
-      right: 20px;
-      display: flex;
-      flex-direction: column-reverse;
-      align-items: center;
-      gap: 10px;
-      z-index: 1000;
-    }
-    
-    .fab-button-wrapper {
-      position: relative;
-      display: flex;
-      flex-direction: column-reverse;
-      align-items: center;
-      gap: 10px;
-    }
-    
-    .fab-menu {
-      display: none;
-      flex-direction: column;
-      gap: 6px;
+    select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
       margin-bottom: 10px;
-      background: white;
-      border-radius: 6px;
-      padding: 8px 6px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      min-width: 200px;
-      z-index: 9999;
-    }
-    
-    .fab-menu.open {
-      display: flex;
-    }
-    
-    .fab-menu-item {
-      background: #FF9800;
-      border: none;
-      color: white;
-      padding: 16px 20px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 16px;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      transition: all 0.3s ease;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    
-    .fab-menu-item:hover {
-      background: #FF9800;
-      color: white;
-      transform: translateX(-5px);
-    }
-    
-    /* Plus Button */
-    .fab-button {
-      width: 50px;
-      height: 50px;
-      min-width: 50px;
-      min-height: 50px;
-      max-width: 50px;
-      max-height: 50px;
-      background: white;
-      border: 2px solid #FF9800;
-      color: #FF9800;
-      border-radius: 50%;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 0;
-      margin: 0;
-      transition: background-color 0.3s ease, color 0.3s ease;
-      font-size: 32px;
-      font-weight: 300;
-      line-height: 1;
-      outline: none;
       box-sizing: border-box;
+    }
+
+    .submit-btn {
+      background: #FF9800;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .submit-btn:hover {
+      background: #E68900;
+    }
+
+    .members-list {
+      border: 2px solid #ccc;
+      border-radius: 4px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 0;
+    }
+
+    .member-item {
+      padding: 4px 8px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .member-item:last-child {
+      border-bottom: none;
+    }
+
+    .member-item input[type="checkbox"] {
+      margin-right: 0;
+      width: auto;
+      cursor: pointer;
       flex-shrink: 0;
     }
-    
-    .fab-button:active,
-    .fab-button:focus,
-    .fab-button:focus-visible {
-      width: 50px !important;
-      height: 50px !important;
-      min-width: 50px !important;
-      min-height: 50px !important;
-      max-width: 50px !important;
-      max-height: 50px !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      outline: none !important;
-      box-shadow: none !important;
-      border: 2px solid #FF9800 !important;
+
+    .member-item label {
+      display: inline-block;
+      margin: 0;
+      cursor: pointer;
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+      color: #333;
+      font-size: 14px;
+      overflow: visible;
     }
     
-    .fab-button:hover {
-      color: white;
-      background: #FF9800;
-      width: 50px;
-      height: 50px;
-    }
+    button:hover { background: #F57C00; }
     
-    .fab-button.open {
-      color: white;
-      background: #FF9800;
-    }
-
-    /* Mobile view adjustments */
-    @media (max-width: 767px) {
-      .fab-container {
-        position: fixed !important;
-        bottom: 90px !important;
-        right: 20px !important;
-        left: auto !important;
-        width: 50px !important;
-        height: auto !important;
-        min-width: 50px !important;
-        max-width: 50px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        gap: 10px !important;
-        z-index: 9999 !important;
-        pointer-events: none !important;
-        overflow: visible !important;
-      }
-
-      .fab-container > * {
-        pointer-events: auto !important;
-      }
-
-      .fab-menu {
-        gap: 4px !important;
-        padding: 6px 8px !important;
-        min-width: auto !important;
-      }
-
-      .fab-menu-item {
-        padding: 6px 8px !important;
-        font-size: 13px !important;
-        border-radius: 6px !important;
-        gap: 4px !important;
-      }
-
-      .fab-button {
-        width: 50px !important;
-        height: 50px !important;
-        min-width: 50px !important;
-        min-height: 50px !important;
-        max-width: 50px !important;
-        max-height: 50px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        position: relative !important;
-      }
-
-      .fab-button:active,
-      .fab-button:focus,
-      .fab-button:focus-visible {
-        width: 50px !important;
-        height: 50px !important;
-        min-width: 50px !important;
-        min-height: 50px !important;
-        max-width: 50px !important;
-        max-height: 50px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-    }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { font-weight: bold; display: block; margin-bottom: 8px; }
+    .submit-btn { width: 100%; text-align: center; }
   </style>
 </head>
 <body>
   <%- include('header.ejs') %>
   <main>
-    <h1>Build Your Tribe</h1>
-    <div class="content">
+    <div class="user-header">
+      <h1>Build Your Tribe</h1>
+    </div>
+    <div class="content-container">
     <% if (!tribe) { %>
-      <h2>Create Your Tribe</h2>
       <form id="createTribeForm" action="/create-tribe-with-members" method="POST">
-        <div style="margin-bottom: 20px;">
-          <label for="tribeName" style="display: block; margin-bottom: 5px; font-weight: bold;">Tribe Name: *</label>
-          <input type="text" id="tribeName" name="tribeName" placeholder="Enter tribe name" required style="margin-bottom: 10px;">
+        <div style="margin-bottom: 10px; padding: 0 20px;">
+          <label for="tribeName" style="display: block; margin-bottom: 8px; font-weight: bold;">Tribe Name: *</label>
+          <input type="text" id="tribeName" name="tribeName" placeholder="Enter tribe name" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: Arial, sans-serif;">
         </div>
 
-        <div style="margin-bottom: 20px;">
-          <label for="tribeDescription" style="display: block; margin-bottom: 5px; font-weight: bold;">Description:</label>
-          <textarea id="tribeDescription" name="tribeDescription" placeholder="Enter tribe description (optional)" rows="3" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; resize: vertical;"></textarea>
+        <div style="margin-bottom: 10px; padding: 0 20px;">
+          <label for="tribeDescription" style="display: block; margin-bottom: 8px; font-weight: bold;">Description: *</label>
+          <textarea id="tribeDescription" name="tribeDescription" placeholder="Enter tribe description" rows="1" required style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; resize: none; font-family: Arial, sans-serif; box-sizing: border-box;"></textarea>
         </div>
 
-        <div style="margin-bottom: 20px;">
+        <div style="margin-bottom: 10px; padding: 0 20px;">
           <label style="display: block; margin-bottom: 10px; font-weight: bold;">Select Members to Add:</label>
-          <div style="border: 1px solid #ccc; border-radius: 4px; padding: 10px; max-height: 300px; overflow-y: auto;">
+          <div class="members-list" style="margin: 0;">
             <% users.forEach(user => { %>
-              <div style="padding: 8px; border-bottom: 1px solid #eee;">
+              <div class="member-item">
                 <input type="checkbox" id="user_<%= user.id %>" name="members" value="<%= user.id %>">
                 <label for="user_<%= user.id %>" style="display: inline; margin: 0; cursor: pointer;">
-                  <%= user.name %> - <%= user.email %>
+                  <%= user.name %>
                 </label>
               </div>
             <% }); %>
           </div>
         </div>
 
-        <div style="text-align: center;">
-          <button type="submit" style="background: #FF9800; color: white; border: none; padding: 12px 30px; border-radius: 4px; cursor: pointer; font-size: 16px;">Create Tribe</button>
+        <div style="text-align: center; margin-top: 0; padding: 0 20px;">
+          <button type="submit" class="submit-btn">Create Tribe</button>
         </div>
       </form>
     <% } else { %>
@@ -302,52 +264,13 @@
       </form>
     <% } %>
     </div>
-    <div style="text-align: center; margin-top: 20px; margin-bottom: 40px;">
-      <a href="/menu" class="btn">Back to Menu</a>
-    </div>
     
     <% if (!tribe) { %>
-    <!-- Floating Action Button -->
-    <div class="fab-container">
-      <div class="fab-button-wrapper">
-        <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
-        <div class="fab-menu" id="fabMenu">
-          <button class="fab-menu-item" onclick="submitCreateTribeForm()">✅ Create Tribe</button>
-        </div>
-      </div>
-    </div>
     <% } %>
   </main>
   <%- include('footer.ejs') %>
   
   <% if (!tribe) { %>
-  <script>
-    // FAB Menu Toggle
-    function toggleFabMenu() {
-      const fabButton = document.getElementById('fabButton');
-      const fabMenu = document.getElementById('fabMenu');
-      fabButton.classList.toggle('open');
-      fabMenu.classList.toggle('open');
-    }
-    
-    // Submit Create Tribe Form
-    function submitCreateTribeForm() {
-      const form = document.getElementById('createTribeForm');
-      if (form) {
-        form.submit();
-      }
-    }
-    
-    // Close FAB menu when clicking outside
-    document.addEventListener('click', function(event) {
-      const fabContainer = document.querySelector('.fab-container');
-      const fabButton = document.getElementById('fabButton');
-      if (fabContainer && !fabContainer.contains(event.target)) {
-        fabButton.classList.remove('open');
-        document.getElementById('fabMenu').classList.remove('open');
-      }
-    });
-  </script>
   <% } %>
 </body>
 </html>

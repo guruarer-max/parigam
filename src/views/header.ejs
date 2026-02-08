@@ -115,8 +115,31 @@
     const storedCounts = localStorage.getItem('chatUnreadCounts');
     let chatUnreadCounts = storedCounts ? JSON.parse(storedCounts) : {};
     
+    function calculateTotalUnread(counts) {
+      return Object.values(counts).reduce((sum, count) => sum + (Number(count) || 0), 0);
+    }
+
+    function updateChatLastMessage(chatId, createdAt, content) {
+      if (!chatId) return;
+      const stored = localStorage.getItem('chatLastMessages');
+      const lastMessages = stored ? JSON.parse(stored) : {};
+      const timestamp = createdAt ? new Date(createdAt).toISOString() : new Date().toISOString();
+
+      if (!lastMessages[chatId] || timestamp > lastMessages[chatId].timestamp) {
+        lastMessages[chatId] = {
+          timestamp,
+          content: typeof content === 'string' ? content : (lastMessages[chatId]?.content || '')
+        };
+        localStorage.setItem('chatLastMessages', JSON.stringify(lastMessages));
+
+        if (typeof window.sortChatList === 'function') {
+          window.sortChatList();
+        }
+      }
+    }
+
     // Calculate initial total unread
-    let totalUnread = Object.keys(chatUnreadCounts).filter(chatId => chatUnreadCounts[chatId] > 0).length;
+    let totalUnread = calculateTotalUnread(chatUnreadCounts);
     updateBadge(totalUnread);
     
     function updateBadge(count) {
@@ -146,7 +169,7 @@
       // Recalculate total unread - count number of chats with unread messages
       const storedCounts = localStorage.getItem('chatUnreadCounts');
       const counts = storedCounts ? JSON.parse(storedCounts) : {};
-      const newTotal = Object.keys(counts).filter(chatId => counts[chatId] > 0).length;
+      const newTotal = calculateTotalUnread(counts);
       
       if (newTotal !== totalUnread) {
         totalUnread = newTotal;
@@ -197,6 +220,9 @@
 
     socket.on('connect', () => {
       joinAllRooms();
+      if (currentUserId) {
+        socket.emit('get_unread_messages', { userId: currentUserId });
+      }
     });
     
     // Rejoin rooms on reconnection
@@ -210,13 +236,17 @@
     }
     
     socket.on('receive_message', (message) => {
+      const isSender = message.senderId === currentUserId;
+      const chatId = message.tribeId
+        ? `tribe_${message.tribeId}`
+        : String(isSender ? message.receiverId : message.senderId);
+
+      updateChatLastMessage(chatId, message.createdAt, message.content);
+
       // Don't count our own messages
-      if (message.senderId === currentUserId) {
+      if (isSender) {
         return;
       }
-      
-      // Calculate chat ID
-      const chatId = message.tribeId ? `tribe-${message.tribeId}` : `user-${message.senderId === currentUserId ? message.receiverId : message.senderId}`;
       
       // Don't update header badge if this chat is currently open
       if (window.currentOpenChatId === chatId) {
@@ -229,8 +259,8 @@
       // Save to localStorage
       localStorage.setItem('chatUnreadCounts', JSON.stringify(chatUnreadCounts));
       
-      // Calculate total unread - count number of chats with unread messages
-      totalUnread = Object.keys(chatUnreadCounts).filter(chatId => chatUnreadCounts[chatId] > 0).length;
+      // Calculate total unread messages
+      totalUnread = calculateTotalUnread(chatUnreadCounts);
       updateBadge(totalUnread);
       
       // Show browser notification
@@ -254,7 +284,7 @@
       // This ensures the chat moves to top even if user is on another page
       try {
         const pendingUpdates = JSON.parse(localStorage.getItem('pendingChatUpdates') || '[]');
-        const chatId = message.tribeId ? `tribe-${message.tribeId}` : `user-${message.senderId}`;
+        const chatId = message.tribeId ? `tribe_${message.tribeId}` : String(message.senderId);
         
         // Add this chat to pending updates if not already there
         if (!pendingUpdates.includes(chatId)) {
@@ -265,20 +295,32 @@
         // Ignore errors
       }
     });
-    
-    // Clear count when visiting chat page
-    if (currentPath === '/chat' || currentPath.startsWith('/chat/')) {
-      // Don't clear immediately, let the chat page handle it
-      window.addEventListener('focus', () => {
-        // Reset after a delay to allow chat page to load
-        setTimeout(() => {
-          if (window.location.pathname.startsWith('/chat')) {
-            totalUnread = 0;
-            updateBadge(0);
-          }
-        }, 1000);
+
+    socket.on('receive-group-message', (data) => {
+      const chatId = `${data.groupType}_${data.groupId}`;
+      updateChatLastMessage(chatId, data.createdAt, data.content);
+
+      if (data.senderId === currentUserId || window.currentOpenChatId === chatId) {
+        return;
+      }
+
+      chatUnreadCounts[chatId] = (chatUnreadCounts[chatId] || 0) + 1;
+      localStorage.setItem('chatUnreadCounts', JSON.stringify(chatUnreadCounts));
+      totalUnread = calculateTotalUnread(chatUnreadCounts);
+      updateBadge(totalUnread);
+    });
+
+    socket.on('unread_messages_count', (data) => {
+      if (!data || !data.unreadCounts) return;
+      const updatedCounts = {};
+      Object.keys(data.unreadCounts).forEach((key) => {
+        updatedCounts[String(key)] = data.unreadCounts[key];
       });
-    }
+      chatUnreadCounts = updatedCounts;
+      localStorage.setItem('chatUnreadCounts', JSON.stringify(chatUnreadCounts));
+      totalUnread = calculateTotalUnread(chatUnreadCounts);
+      updateBadge(totalUnread);
+    });
     
     // Expose function to clear badge from other pages
     window.clearChatNotifications = function(chatId = null, count = 0) {
@@ -292,8 +334,8 @@
         // Save to localStorage
         localStorage.setItem('chatUnreadCounts', JSON.stringify(chatUnreadCounts));
         
-        // Recalculate total - count number of chats with unread messages
-        totalUnread = Object.keys(chatUnreadCounts).filter(chatId => chatUnreadCounts[chatId] > 0).length;
+        // Recalculate total unread messages
+        totalUnread = calculateTotalUnread(chatUnreadCounts);
         updateBadge(totalUnread);
         
         console.log('🔴 After clearing - Chat counts:', chatUnreadCounts, 'Total:', totalUnread);

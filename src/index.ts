@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import "reflect-metadata";
-import { DataSource, Repository, In, IsNull } from "typeorm";
+import { DataSource, Repository, In, IsNull, Not } from "typeorm";
 import { User } from "./entities/User";
 import { Tribe } from "./entities/Tribe";
 import { TribeMember } from "./entities/TribeMember";
@@ -870,6 +870,74 @@ async function main() {
     } catch (error) {
       console.error('Error fetching messages:', error);
       res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  app.get('/api/chat-last-messages', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ success: false });
+      }
+
+      const userId = req.session.userId;
+      const lastMessages: { [key: string]: { timestamp: string; content: string } } = {};
+
+      const directMessages = await messageRepo.find({
+        where: [
+          { senderId: userId, receiverId: Not(IsNull()), tribeId: IsNull(), tripId: IsNull() },
+          { receiverId: userId, tribeId: IsNull(), tripId: IsNull() }
+        ]
+      });
+
+      directMessages.forEach(msg => {
+        const otherId = msg.senderId === userId ? msg.receiverId : msg.senderId;
+        if (!otherId) return;
+        const chatId = String(otherId);
+        const timestamp = msg.createdAt ? msg.createdAt.toISOString() : '';
+        if (!lastMessages[chatId] || (timestamp && timestamp > lastMessages[chatId].timestamp)) {
+          lastMessages[chatId] = { timestamp, content: msg.content || '' };
+        }
+      });
+
+      const userTribes = await tribeMemberRepo.find({
+        where: { userId: userId },
+        relations: ['tribe']
+      });
+      const tribeIds = userTribes.map(member => member.tribeId);
+
+      if (tribeIds.length > 0) {
+        const tribeMessages = await messageRepo.find({
+          where: { tribeId: In(tribeIds) }
+        });
+        tribeMessages.forEach(msg => {
+          if (!msg.tribeId) return;
+          const chatId = `tribe_${msg.tribeId}`;
+          const timestamp = msg.createdAt ? msg.createdAt.toISOString() : '';
+          if (!lastMessages[chatId] || (timestamp && timestamp > lastMessages[chatId].timestamp)) {
+            lastMessages[chatId] = { timestamp, content: msg.content || '' };
+          }
+        });
+      }
+
+      const tripMessages = await messageRepo
+        .createQueryBuilder('msg')
+        .where('msg.tripId IN (SELECT t.id FROM Trip t WHERE t."creatorId" = :userId)', { userId })
+        .orWhere('msg.tripId IN (SELECT t.id FROM Trip t JOIN TribeMember tm ON tm.tribeId = t.tribeId WHERE tm.userId = :userId)', { userId })
+        .getMany();
+
+      tripMessages.forEach(msg => {
+        if (!msg.tripId) return;
+        const chatId = `trip_${msg.tripId}`;
+        const timestamp = msg.createdAt ? msg.createdAt.toISOString() : '';
+        if (!lastMessages[chatId] || (timestamp && timestamp > lastMessages[chatId].timestamp)) {
+          lastMessages[chatId] = { timestamp, content: msg.content || '' };
+        }
+      });
+
+      res.json({ success: true, lastMessages });
+    } catch (error) {
+      console.error('Error fetching chat last messages:', error);
+      res.status(500).json({ success: false });
     }
   });
 
@@ -1784,32 +1852,49 @@ async function main() {
       }
     });
     
-    // Separate deleted and non-deleted trips
-    const activeTrips: Trip[] = [];
-    const deletedTrips: Trip[] = [];
+    // Sort trips into three categories
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const currentTrips: Trip[] = [];      // No endDate or endDate in future
+    const finishedTrips: Trip[] = [];     // endDate in the past
+    const deletedTrips: Trip[] = [];      // Marked as deleted
     
     finalTrips.forEach(trip => {
-      if (trip.endDate) {
-        // Trip is marked as deleted
+      if (trip.isDeleted) {
         deletedTrips.push(trip);
+      } else if (trip.endDate) {
+        const endDate = new Date(trip.endDate);
+        endDate.setHours(0, 0, 0, 0);
+        if (endDate < today) {
+          finishedTrips.push(trip);
+        } else {
+          currentTrips.push(trip);
+        }
       } else {
-        // Trip is active
-        activeTrips.push(trip);
+        currentTrips.push(trip);
       }
     });
     
-    // Sort active trips by start date (most recent first)
-    activeTrips.sort((a, b) => {
-      return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
+    // Sort current trips by start date (closest to today at top, farthest at bottom)
+    currentTrips.sort((a, b) => {
+      const aStart = a.startDate ? new Date(a.startDate).getTime() : 0;
+      const bStart = b.startDate ? new Date(b.startDate).getTime() : 0;
+      return aStart - bStart;  // Ascending: closest to today first
     });
     
-    // Sort deleted trips by creation date in reverse (newest deleted first)
+    // Sort finished trips by end date (most recently finished at top)
+    finishedTrips.sort((a, b) => {
+      return new Date(b.endDate).getTime() - new Date(a.endDate).getTime();
+    });
+    
+    // Sort deleted trips by creation date
     deletedTrips.sort((a, b) => {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
     
-    // Combine in order: active trips (most recent first), then deleted trips (newest deleted first)
-    const sortedTrips = [...activeTrips, ...deletedTrips];
+    // Combine in order: current trips, finished trips, then deleted trips
+    const sortedTrips = [...currentTrips, ...finishedTrips, ...deletedTrips];
     
     res.render('trips', { 
       trips: sortedTrips,
@@ -3804,7 +3889,8 @@ async function main() {
             senderId: data.senderId,
             receiverId: data.receiverId,
             content: data.content,
-            createdAt: serverNow
+            createdAt: serverNow,
+            readBy: [String(data.senderId)]
           })
           .returning('*')
           .execute();
@@ -3851,7 +3937,8 @@ async function main() {
         const messageData: any = {
           senderId: data.senderId,
           content: data.content,
-          createdAt: serverNow
+          createdAt: serverNow,
+          readBy: [String(data.senderId)]
         };
 
         if (data.groupType === 'tribe') {
@@ -3895,66 +3982,111 @@ async function main() {
       }
     });
 
+    async function buildUnreadCounts(userId: number) {
+      const unreadCounts: { [key: string]: number } = {};
+      const userIdStr = String(userId);
+
+      const receivedMessages = await messageRepo.find({
+        where: { receiverId: userId, tribeId: IsNull(), tripId: IsNull() }
+      });
+
+      receivedMessages.forEach(msg => {
+        const readBy = (msg.readBy || []).map(String);
+        if (readBy.includes(userIdStr)) {
+          return;
+        }
+        const key = String(msg.senderId);
+        unreadCounts[key] = (unreadCounts[key] || 0) + 1;
+      });
+
+      const userTribes = await tribeMemberRepo.find({
+        where: { userId: userId },
+        relations: ['tribe']
+      });
+      const tribeIds = userTribes.map(member => member.tribeId);
+
+      if (tribeIds.length > 0) {
+        const tribeMessages = await messageRepo.find({
+          where: { tribeId: In(tribeIds) }
+        });
+        tribeMessages.forEach(msg => {
+          const readBy = (msg.readBy || []).map(String);
+          if (readBy.includes(userIdStr)) {
+            return;
+          }
+          const key = `tribe_${msg.tribeId}`;
+          unreadCounts[key] = (unreadCounts[key] || 0) + 1;
+        });
+      }
+
+      const tripMessages = await messageRepo
+        .createQueryBuilder('msg')
+        .where('msg.tripId IN (SELECT t.id FROM Trip t WHERE t."creatorId" = :userId)', { userId })
+        .orWhere('msg.tripId IN (SELECT t.id FROM Trip t JOIN TribeMember tm ON tm.tribeId = t.tribeId WHERE tm.userId = :userId)', { userId })
+        .getMany();
+
+      tripMessages.forEach(msg => {
+        if (!msg.tripId) return;
+        const readBy = (msg.readBy || []).map(String);
+        if (readBy.includes(userIdStr)) {
+          return;
+        }
+        const key = `trip_${msg.tripId}`;
+        unreadCounts[key] = (unreadCounts[key] || 0) + 1;
+      });
+
+      return unreadCounts;
+    }
+
+    socket.on('mark_chat_read', async (data: { userId: number; chatType: 'direct' | 'tribe' | 'trip'; chatId: number }) => {
+      try {
+        const userId = data.userId;
+        const userIdStr = String(userId);
+
+        let messages: Message[] = [];
+        if (data.chatType === 'direct') {
+          messages = await messageRepo.find({
+            where: {
+              receiverId: userId,
+              senderId: data.chatId,
+              tribeId: IsNull(),
+              tripId: IsNull()
+            }
+          });
+        } else if (data.chatType === 'tribe') {
+          messages = await messageRepo.find({
+            where: { tribeId: data.chatId }
+          });
+        } else if (data.chatType === 'trip') {
+          messages = await messageRepo.find({
+            where: { tripId: data.chatId }
+          });
+        }
+
+        const updated = messages.filter(msg => !(msg.readBy || []).map(String).includes(userIdStr));
+        if (updated.length > 0) {
+          updated.forEach(msg => {
+            const readBy = (msg.readBy || []).map(String);
+            if (!readBy.includes(userIdStr)) {
+              readBy.push(userIdStr);
+              msg.readBy = readBy;
+            }
+          });
+          await messageRepo.save(updated);
+        }
+
+        const unreadCounts = await buildUnreadCounts(userId);
+        io.to(`user_${userId}`).emit('unread_messages_count', { unreadCounts });
+      } catch (error) {
+        console.error('Error marking chat as read:', error);
+      }
+    });
+
     // Handle request for unread messages
     socket.on('get_unread_messages', async (data: { userId: number }) => {
       try {
-        const userId = data.userId;
-        
-        // Get all direct messages for this user
-        const receivedMessages = await messageRepo.find({
-          where: { receiverId: userId, tribeId: IsNull(), tripId: IsNull() }
-        });
-
-        // Count unread messages per sender
-        const unreadCounts: { [key: string | number]: number } = {};
-        receivedMessages.forEach(msg => {
-          // Consider all messages as unread (you can add a isRead field if needed)
-          if (!unreadCounts[msg.senderId]) {
-            unreadCounts[msg.senderId] = 0;
-          }
-          unreadCounts[msg.senderId]++;
-        });
-
-        // Get user's tribes and count unread messages for each
-        const userTribes = await tribeMemberRepo.find({
-          where: { userId: userId },
-          relations: ['tribe']
-        });
-
-        for (const member of userTribes) {
-          const tribeMessages = await messageRepo.find({
-            where: { tribeId: member.tribeId }
-          });
-          if (tribeMessages.length > 0) {
-            const key = `tribe_${member.tribeId}`;
-            unreadCounts[key] = tribeMessages.length;
-          }
-        }
-
-        // Get user's trips and count unread messages for each
-        const userTrips = await messageRepo
-          .createQueryBuilder('msg')
-          .where('msg.tripId IN (SELECT t.id FROM Trip t WHERE t."creatorId" = :userId)', { userId })
-          .orWhere('msg.tripId IN (SELECT t.id FROM Trip t JOIN TribeMember tm ON tm.tribeId = t.tribeId WHERE tm.userId = :userId)', { userId })
-          .getMany();
-
-        const tripMap: { [key: number]: number } = {};
-        userTrips.forEach(msg => {
-          if (msg.tripId) {
-            if (!tripMap[msg.tripId]) {
-              tripMap[msg.tripId] = 0;
-            }
-            tripMap[msg.tripId]++;
-          }
-        });
-
-        Object.keys(tripMap).forEach(tripId => {
-          const key = `trip_${tripId}`;
-          unreadCounts[key] = tripMap[parseInt(tripId)];
-        });
-
-        // Emit unread counts back to the user
-        io.to(`user_${userId}`).emit('unread_messages_count', { unreadCounts });
+        const unreadCounts = await buildUnreadCounts(data.userId);
+        io.to(`user_${data.userId}`).emit('unread_messages_count', { unreadCounts });
       } catch (error) {
         console.error('Error getting unread messages:', error);
       }

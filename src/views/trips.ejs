@@ -49,23 +49,25 @@
       flex-direction: column;
       overflow: hidden;
       min-height: 0;
-      padding: 20px;
+      padding: 0;
       position: relative;
     }
     
     .user-header {
-      position: absolute;
-      top: 0;
-      left: 0;
+      position: relative;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 15px;
-      padding: 0;
-      background: transparent;
-      border-bottom: none;
-      margin-bottom: 0;
+      padding: 0 20px;
+      background: white;
+      border: none;
       flex-shrink: 0;
       z-index: 10;
+      margin: 0;
+      text-align: center;
+      height: auto;
+      min-height: 50px;
     }
     
     .user-header img,
@@ -103,20 +105,17 @@
     }
 
     .trips-container {
-      border-radius: 8px;
-      padding-top: 15px;
-      padding-left: 20px;
-      padding-right: 20px;
-      padding-bottom: 20px;
+      border-radius: 0;
+      padding: 0 20px 12px 20px;
+      border: none;
+      background: white;
+      margin-top: -55px;
       flex: 1;
       overflow-y: auto;
       overflow-x: hidden;
       min-height: 0;
-      margin: 28.5px;
-      margin-top: 120px;
       position: relative;
-      border: 3px solid green;
-      background: rgba(0, 255, 0, 0.05);
+      z-index: 5;
     }
     
     .trip-item { 
@@ -133,6 +132,7 @@
     }
     .trip-item:last-child { margin-bottom: 20px; }
     .trip-item.deleted { background-color: #f5f5f5; opacity: 0.7; }
+    .trip-item.finished { background-color: #fff9e6; opacity: 0.9; }
     .trip-info { 
       display: flex;
       flex-direction: column;
@@ -168,6 +168,7 @@
       line-height: 1.2;
     }
     .deleted-badge { background: #E74C3C; color: white; padding: 3px 10px; border-radius: 4px; font-size: 11px; margin-left: 10px; font-weight: normal; }
+    .finished-badge { background: #F39C12; color: white; padding: 3px 10px; border-radius: 4px; font-size: 11px; margin-left: 10px; font-weight: normal; }
     .trip-actions { display: flex; gap: 8px; }
     .empty-state { text-align: center; padding: 40px 20px; color: #666; }
     .empty-state p { font-size: 16px; margin-bottom: 20px; }
@@ -178,125 +179,6 @@
       border-top: 1px solid #eee;
       flex-shrink: 0;
       display: none;
-    }
-    
-    /* Floating Action Button */
-    .fab-container {
-      position: fixed;
-      bottom: 90px;
-      right: 20px;
-      left: auto;
-      display: flex;
-      flex-direction: column-reverse;
-      align-items: center;
-      gap: 10px;
-      z-index: 1000;
-      pointer-events: none;
-    }
-    
-    .fab-container > * {
-      pointer-events: auto;
-    }
-    
-    .fab-button-wrapper {
-      position: relative;
-      display: flex;
-      flex-direction: column-reverse;
-      align-items: center;
-      gap: 10px;
-    }
-    
-    .fab-menu {
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 10px;
-      background: white;
-      border-radius: 6px;
-      padding: 8px 6px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      min-width: 200px;
-      z-index: 9999;
-    }
-    
-    .fab-menu.open {
-      display: flex;
-    }
-    
-    .fab-menu-item {
-      background: #FF9800;
-      border: none;
-      color: white;
-      padding: 16px 20px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 16px;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      transition: all 0.3s ease;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    
-    .fab-menu-item:hover {
-      background: #FF9800;
-      color: white;
-      transform: translateX(-5px);
-    }
-    
-    /* Plus Button */
-    .fab-button {
-      width: 50px;
-      height: 50px;
-      background: white;
-      border: 2px solid #FF9800;
-      color: #FF9800;
-      border-radius: 50%;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 0;
-      margin: 0;
-      transition: background-color 0.3s ease, color 0.3s ease;
-      font-size: 32px;
-      font-weight: 300;
-      line-height: 1;
-      outline: none;
-      border: 2px solid #FF9800;
-      box-sizing: border-box;
-    }
-    
-    .fab-button:active,
-    .fab-button:focus,
-    .fab-button:focus-visible {
-      width: 50px !important;
-      height: 50px !important;
-      min-width: 50px !important;
-      min-height: 50px !important;
-      max-width: 50px !important;
-      max-height: 50px !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      outline: none !important;
-      box-shadow: none !important;
-      border: 2px solid #FF9800 !important;
-    }
-    
-    .fab-button:hover {
-      color: white;
-      background: #FF9800;
-      width: 50px;
-      height: 50px;
-    }
-    
-    .fab-button.open {
-      color: white;
-      background: #FF9800;
     }
 
     /* Web view adjustments */
@@ -350,16 +232,16 @@
       }
 
       .fab-menu {
-        gap: 4px !important;
-        padding: 6px 8px !important;
+        gap: 6px !important;
+        padding: 8px 6px !important;
         min-width: auto !important;
       }
 
       .fab-menu-item {
-        padding: 6px 8px !important;
-        font-size: 13px !important;
+        padding: 18px 24px !important;
+        font-size: 17px !important;
         border-radius: 6px !important;
-        gap: 4px !important;
+        gap: 6px !important;
       }
 
       .fab-button {
@@ -388,7 +270,7 @@
       }
 
       .trips-container {
-        margin: 24.37px !important;
+        margin: 0 !important;
         padding-top: 10px !important;
       }
 
@@ -417,12 +299,6 @@
       <span class="trip-name"><%= user.name %>'s Trips</span>
     </div>
     <div class="trips-container">
-      <div class="fab-container">
-        <div class="fab-menu" id="fabMenu">
-          <a href="/create-trip" class="fab-item">New Trip</a>
-        </div>
-        <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
-      </div>
       <% if (trips.length === 0) { %>
         <div class="empty-state">
           <p>You haven't created any trips yet.</p>
@@ -430,9 +306,9 @@
         </div>
       <% } else { %>
         <% trips.forEach(trip => { %>
-          <div class="trip-item <%= trip.endDate ? 'deleted' : '' %>">
+          <div class="trip-item <%= trip.isDeleted ? 'deleted' : (trip.endDate ? 'finished' : '') %>">
             <div class="trip-info">
-              <h3><a href="/trip/<%= trip.id %>"><%= trip.name %></a></h3><% if(trip.endDate){%><span class="deleted-badge">DELETED</span><%}%>
+              <h3><a href="/trip/<%= trip.id %>"><%= trip.name %></a></h3><% if(trip.isDeleted){%><span class="deleted-badge">DELETED</span><%} else if(trip.endDate) {%><span class="finished-badge">FINISHED</span><%}%>
               <p><%= trip.location || 'Not specified' %></p>
               <p><% if (trip.startDate) { %><%= new Date(trip.startDate).toLocaleDateString() %><% } %><% if (trip.endDate && !trip.endDate.includes('1970')) { %> - <%= new Date(trip.endDate).toLocaleDateString() %><% } %></p>
               <p>People: <%= trip.members ? trip.members.length : 0 %></p>

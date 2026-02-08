@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="overflow: hidden !important; height: 100% !important;">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -72,7 +72,7 @@
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       display: flex;
       align-items: center;
-      gap: 10px; /* Adjusted gap */
+      gap: 2px;
       flex-shrink: 0;
       justify-content: flex-start;
       height: 50px; /* Force a smaller fixed height */
@@ -94,6 +94,23 @@
 
     .back-btn svg {
       stroke-width: 3.5px; /* High visibility thickness */
+    }
+
+    .back-btn:hover {
+      text-decoration: underline;
+    }
+
+    .chat-header-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      flex-shrink: 0;
     }
 
     .chat-header-info {
@@ -263,11 +280,33 @@
       }
 
       .messages {
-        padding: 15px;
+        padding: 8px;
+      }
+
+      .message {
+        margin-bottom: 0;
+        gap: 1px;
       }
 
       .message-bubble {
-        max-width: 85%;
+        max-width: 90%;
+        padding: 4px 8px;
+        line-height: 1.2;
+        font-size: 13px;
+      }
+
+      .message-sender {
+        font-size: 10px;
+        margin-bottom: 2px;
+      }
+
+      .message-content {
+        margin-bottom: 2px;
+      }
+
+      .message-time {
+        font-size: 9px;
+        margin-top: 0;
       }
 
       .input-area {
@@ -277,17 +316,20 @@
     }
   </style>
 </head>
-<body>
+<body class="chat-page">
   <%- include('header') %>
 
   <div class="chat-container">
     <div class="chat-header">
-       <a class="back-btn" onclick="window.history.back()" title="Back to chat list">
+      <a class="back-btn" onclick="window.history.back()" title="Back to chat list">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
       </a>
+      <div class="chat-header-avatar">
+        <%= group.name.charAt(0).toUpperCase() %>
+      </div>
       <div class="chat-header-info">
         <div class="chat-header-name"><%= group.name %></div>
         <div class="chat-header-subtitle"><%= groupType === 'tribe' ? '🏘️ Tribe Chat' : '✈️ Trip Chat' %></div>
@@ -329,12 +371,28 @@
 
   <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
   <script>
-    const currentUserId = '<%= user.id %>';
+    const currentUserId = <%= user.id %>;
     const groupType = '<%= groupType %>';
-    const groupId = '<%= groupId %>';
-    const socket = io();
+    const groupId = <%= groupId %>;
+    const socket = window.socket || io();
+    if (!window.socket) {
+      window.socket = socket;
+    }
 
     socket.emit('join-group', groupType, groupId);
+
+    const chatId = `${groupType}_${groupId}`;
+    window.currentOpenChatId = chatId;
+    if (typeof window.clearChatNotifications === 'function') {
+      window.clearChatNotifications(chatId);
+    }
+    if (socket && socket.connected) {
+      socket.emit('mark_chat_read', { userId: currentUserId, chatType: groupType, chatId: groupId });
+    } else if (socket) {
+      socket.once('connect', () => {
+        socket.emit('mark_chat_read', { userId: currentUserId, chatType: groupType, chatId: groupId });
+      });
+    }
 
     const messagesContainer = document.getElementById('messagesContainer');
     const messageInput = document.getElementById('messageInput');

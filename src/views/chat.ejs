@@ -73,7 +73,7 @@
       display: flex;
       gap: 8px;
       justify-content: flex-start;
-      padding: 10px 15px;
+      padding: 6px 15px;
       box-sizing: border-box;
       border-bottom: 1px solid #eee;
       background: white;
@@ -188,8 +188,8 @@
 
     .notification-dot {
       position: absolute;
-      top: 0;
-      right: 0;
+      top: -6px;
+      right: -6px;
       width: 10px;
       height: 10px;
       background-color: red;
@@ -207,6 +207,15 @@
       color: #333;
       margin-bottom: 0;
       font-size: 13px;
+    }
+
+    .chat-item-preview {
+      font-size: 12px;
+      color: #666;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .chat-item-email {
@@ -270,13 +279,14 @@
         <div id="friends-section" style="display: block;">
           <% if (friends && friends.length > 0) { %>
             <% friends.forEach(u => { %>
-              <div class="chat-item" onclick="startChat(<%= u.id %>)" data-user-id="<%= u.id %>">
+              <div class="chat-item" onclick="startChat(<%= u.id %>)" data-user-id="<%= u.id %>" data-chat-id="<%= u.id %>">
                 <div class="chat-item-avatar">
                   <%= u.name.charAt(0).toUpperCase() %>
                   <div class="notification-dot"></div>
                 </div>
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= u.name %></div>
+                  <div class="chat-item-preview" data-preview-for="<%= u.id %>"></div>
                   <div class="chat-item-email"><%= u.email %></div>
                 </div>
               </div>
@@ -293,13 +303,14 @@
         <div id="tribe-section" style="display: none;">
           <% if (tribes && tribes.length > 0) { %>
             <% tribes.forEach(g => { %>
-              <div class="chat-item" onclick="startGroupChat('tribe', <%= g.id %>)" data-group-type="tribe" data-group-id="<%= g.id %>">
+              <div class="chat-item" onclick="startGroupChat('tribe', <%= g.id %>)" data-group-type="tribe" data-group-id="<%= g.id %>" data-chat-id="tribe_<%= g.id %>">
                 <div class="chat-item-avatar group-avatar">
                   <%= g.name.charAt(0).toUpperCase() %>
                   <div class="notification-dot"></div>
                 </div>
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= g.name %></div>
+                  <div class="chat-item-preview" data-preview-for="tribe_<%= g.id %>"></div>
                   <div class="chat-item-email">🏘️ Tribe</div>
                 </div>
               </div>
@@ -316,13 +327,14 @@
         <div id="trip-section" style="display: none;">
           <% if (trips && trips.length > 0) { %>
             <% trips.forEach(g => { %>
-              <div class="chat-item" onclick="startGroupChat('trip', <%= g.id %>)" data-group-type="trip" data-group-id="<%= g.id %>">
+              <div class="chat-item" onclick="startGroupChat('trip', <%= g.id %>)" data-group-type="trip" data-group-id="<%= g.id %>" data-chat-id="trip_<%= g.id %>">
                 <div class="chat-item-avatar group-avatar">
                   <%= g.name.charAt(0).toUpperCase() %>
                   <div class="notification-dot"></div>
                 </div>
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= g.name %></div>
+                  <div class="chat-item-preview" data-preview-for="trip_<%= g.id %>"></div>
                   <div class="chat-item-email">✈️ Trip</div>
                 </div>
               </div>
@@ -392,6 +404,71 @@
 
     // Search functionality
     document.getElementById('searchInput').addEventListener('input', applySearch);
+
+    function getLastMessages() {
+      const stored = localStorage.getItem('chatLastMessages');
+      return stored ? JSON.parse(stored) : {};
+    }
+
+    function getLastTimestamp(chatId, lastMessages) {
+      const entry = lastMessages[chatId];
+      if (!entry || !entry.timestamp) return 0;
+      const time = new Date(entry.timestamp).getTime();
+      return Number.isNaN(time) ? 0 : time;
+    }
+
+    function sortSection(sectionId) {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      const items = Array.from(section.querySelectorAll('.chat-item'));
+      if (items.length === 0) return;
+
+      const lastMessages = getLastMessages();
+      items.sort((a, b) => {
+        const aId = a.getAttribute('data-chat-id') || '';
+        const bId = b.getAttribute('data-chat-id') || '';
+        return getLastTimestamp(bId, lastMessages) - getLastTimestamp(aId, lastMessages);
+      });
+
+      items.forEach(item => section.appendChild(item));
+    }
+
+    function updateChatPreviews() {
+      const lastMessages = getLastMessages();
+      const previews = document.querySelectorAll('.chat-item-preview');
+      previews.forEach(preview => {
+        const chatId = preview.getAttribute('data-preview-for') || '';
+        const entry = lastMessages[chatId];
+        preview.textContent = entry && entry.content ? entry.content : '';
+      });
+    }
+
+    window.sortChatList = function() {
+      sortSection('friends-section');
+      sortSection('tribe-section');
+      sortSection('trip-section');
+      updateChatPreviews();
+    };
+
+    async function loadLastMessages() {
+      try {
+        const response = await fetch('/api/chat-last-messages');
+        if (!response.ok) {
+          return;
+        }
+        const data = await response.json();
+        if (data && data.lastMessages) {
+          localStorage.setItem('chatLastMessages', JSON.stringify(data.lastMessages));
+        }
+      } catch (error) {
+        // Ignore errors
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadLastMessages();
+      window.sortChatList();
+    });
   </script>
 </body>
 </html>

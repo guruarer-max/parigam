@@ -36,25 +36,28 @@
       flex-direction: column;
       overflow: hidden;
       min-height: 0;
-      padding: 20px;
+      padding: 0;
       position: relative;
     }
     
     /* User info section */
     .user-header {
-      position: absolute;
-      top: 0;
-      left: 0;
+      position: relative;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 15px;
-      padding: 0;
-      background: rgba(255, 0, 0, 0.1);
-      border-bottom: none;
+      padding: 0 20px;
+      background: white;
+      border: none;
       flex-shrink: 0;
       z-index: 10;
-      border: 3px solid red;
       width: 100%;
+      margin: 0;
+      margin-top: -3px;
+      text-align: center;
+      height: auto;
+      min-height: 50px;
     }
     
     .user-header img,
@@ -92,7 +95,7 @@
     }
 
     .tribes-container {
-      border-radius: 8px;
+      border-radius: 0;
       padding-top: 0;
       padding-left: 20px;
       padding-right: 20px;
@@ -102,11 +105,10 @@
       overflow-y: auto;
       overflow-x: hidden;
       min-height: 0;
-      margin: 0;
-      margin-top: 100px;
+      margin-top: 0;
       position: relative;
-      border: 3px solid green;
-      background: rgba(0, 255, 0, 0.05);
+      border: none;
+      background: white;
     }
     
     .tribe-item { 
@@ -226,16 +228,22 @@
       bottom: 90px;
       right: 20px;
       left: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
+      width: 50px;
+      height: 50px;
       z-index: 1000;
       pointer-events: none;
+      padding: 0;
+      overflow: visible;
     }
     
     .fab-container > * {
       pointer-events: auto;
+    }
+    
+    .fab-button {
+      position: absolute;
+      bottom: 0;
+      right: 0;
     }
     
     .fab-button-wrapper {
@@ -248,10 +256,11 @@
     
     .fab-menu {
       display: none;
+      position: fixed;
+      bottom: 160px;
+      right: 20px;
       flex-direction: column-reverse;
       gap: 6px;
-      margin-bottom: 10px;
-      order: -1;
       background: white;
       border-radius: 6px;
       padding: 8px 6px;
@@ -266,12 +275,13 @@
     .fab-menu-item {
       background: #FF9800;
       border: none;
+      outline: none;
       color: white;
-      padding: 16px 20px;
+      padding: 10px 16px;
       border-radius: 6px;
       text-decoration: none;
       font-weight: 600;
-      font-size: 16px;
+      font-size: 15px;
       white-space: nowrap;
       box-shadow: 0 2px 8px rgba(0,0,0,0.2);
       transition: all 0.3s ease;
@@ -289,15 +299,15 @@
 
     @media (max-width: 767px) {
       .fab-menu {
-        gap: 4px;
-        padding: 6px 8px;
+        gap: 6px;
+        padding: 8px 6px;
       }
 
       .fab-menu-item {
-        padding: 6px 8px;
-        font-size: 13px;
+        padding: 10px 16px !important;
+        font-size: 15px !important;
         border-radius: 6px;
-        gap: 4px;
+        gap: 6px;
       }
     }
     .fab-button {
@@ -372,6 +382,7 @@
         padding: 0 !important;
         flex-direction: row !important;
         gap: 15px !important;
+        margin-top: -3px !important;
       }
 
       .user-header h1 {
@@ -388,16 +399,12 @@
         right: 20px !important;
         left: auto !important;
         width: 50px !important;
-        height: auto !important;
+        height: 50px !important;
         min-width: 50px !important;
         max-width: 50px !important;
         padding: 0 !important;
         margin: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        gap: 10px !important;
-        z-index: 9999 !important;
+        z-index: 1000 !important;
         pointer-events: none !important;
         overflow: visible !important;
       }
@@ -432,8 +439,8 @@
       }
 
       .tribes-container {
-        margin: 24.37px !important;
-        padding-top: 10px !important;
+        margin: 0 !important;
+        padding: 0 20px 12px 20px !important;
       }
 
       .tribe-info h3 {
@@ -460,13 +467,13 @@
       <h1><%= user.name %>'s Tribes</h1>
       <span class="tribe-name"><%= user.name %>'s Tribes</span>
     </div>
-    <div class="tribes-container">
-      <div class="fab-container">
-        <div class="fab-menu" id="fabMenu">
-          <a href="/page1" class="fab-menu-item">Create Tribe</a>
-        </div>
-        <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
+    <div class="fab-container">
+      <div class="fab-menu" id="fabMenu">
+        <a href="/page1" class="fab-menu-item">Create Tribe</a>
       </div>
+      <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
+    </div>
+    <div class="tribes-container">
       <% if (tribes.length === 0) { %>
         <div class="empty-state">
           <p>You haven't created any tribes yet.</p>
@@ -518,45 +525,161 @@
       }
     });
 
+
+
     // Debug positioning on page load
     window.addEventListener('load', function() {
-      const mainContainer = document.querySelector('main');
-      const header = document.querySelector('.main-header');
-      const footer = document.querySelector('.main-footer');
+      console.log('═══════════════════════════════════════════════════');
+      console.log('TRIBES PAGE - COMPREHENSIVE DEBUG INFO');
+      console.log('═══════════════════════════════════════════════════');
       
-      if (mainContainer) {
-        const rect = mainContainer.getBoundingClientRect();
-        console.log('=== TRIBES PAGE LAYOUT DEBUG ===');
-        console.log('Main Container Position:', {
-          top: rect.top,
-          bottom: rect.bottom,
-          left: rect.left,
-          right: rect.right,
-          height: rect.height,
-          width: rect.width
-        });
+      // Document size
+      console.log('\n📋 DOCUMENT & VIEWPORT:');
+      console.log('  Document Height:', document.documentElement.scrollHeight);
+      console.log('  Document Width:', document.documentElement.scrollWidth);
+      console.log('  Window Height:', window.innerHeight);
+      console.log('  Window Width:', window.innerWidth);
+      console.log('  Scroll Y:', window.scrollY);
+      console.log('  Scroll X:', window.scrollX);
+      
+      // HTML element
+      const html = document.documentElement;
+      if (html) {
+        const htmlRect = html.getBoundingClientRect();
+        const htmlComputed = window.getComputedStyle(html);
+        console.log('\n🔵 HTML ELEMENT (Dashed Blue Border):');
+        console.log('  Border:', htmlComputed.border);
+        console.log('  Height:', htmlRect.height);
+        console.log('  Width:', htmlRect.width);
+        console.log('  Overflow:', htmlComputed.overflow);
       }
       
+      // Body element
+      const body = document.body;
+      if (body) {
+        const bodyRect = body.getBoundingClientRect();
+        const bodyComputed = window.getComputedStyle(body);
+        console.log('\n🟣 BODY ELEMENT (Dashed Purple Border):');
+        console.log('  Border:', bodyComputed.border);
+        console.log('  Height:', bodyRect.height);
+        console.log('  Width:', bodyRect.width);
+        console.log('  Top:', bodyRect.top);
+        console.log('  Flex Direction:', bodyComputed.flexDirection);
+        console.log('  Overflow:', bodyComputed.overflow);
+      }
+      
+      // Main element
+      const main = document.querySelector('main');
+      if (main) {
+        const mainRect = main.getBoundingClientRect();
+        const mainComputed = window.getComputedStyle(main);
+        console.log('\n🟠 MAIN ELEMENT (Dashed Orange Border):');
+        console.log('  Border:', mainComputed.border);
+        console.log('  Height:', mainRect.height);
+        console.log('  Width:', mainRect.width);
+        console.log('  Top:', mainRect.top);
+        console.log('  Left:', mainRect.left);
+        console.log('  Padding:', mainComputed.padding);
+        console.log('  Flex:', mainComputed.flex);
+        console.log('  Overflow:', mainComputed.overflow);
+      }
+      
+      // User header
+      const header = document.querySelector('.user-header');
       if (header) {
         const headerRect = header.getBoundingClientRect();
-        console.log('Header Position:', {
-          top: headerRect.top,
-          bottom: headerRect.bottom,
-          height: headerRect.height
-        });
+        const headerComputed = window.getComputedStyle(header);
+        console.log('\n🔴 USER-HEADER (Solid Red Border):');
+        console.log('  Border:', headerComputed.border);
+        console.log('  Background:', headerComputed.backgroundColor);
+        console.log('  Height:', headerRect.height);
+        console.log('  Width:', headerRect.width);
+        console.log('  Top:', headerRect.top);
+        console.log('  Bottom:', headerRect.bottom);
+        console.log('  Position:', headerComputed.position);
+        console.log('  Margin:', headerComputed.margin);
+        console.log('  Padding:', headerComputed.padding);
+        console.log('  Text Align:', headerComputed.textAlign);
+        console.log('  Justify Content:', headerComputed.justifyContent);
       }
       
+      // Tribes container
+      const container = document.querySelector('.tribes-container');
+      if (container) {
+        const containerRect = container.getBoundingClientRect();
+        const containerComputed = window.getComputedStyle(container);
+        console.log('\n🟢 TRIBES-CONTAINER (Solid Green Border):');
+        console.log('  Border:', containerComputed.border);
+        console.log('  Background:', containerComputed.backgroundColor);
+        console.log('  Height:', containerRect.height);
+        console.log('  Width:', containerRect.width);
+        console.log('  Top:', containerRect.top);
+        console.log('  Bottom:', containerRect.bottom);
+        console.log('  Left:', containerRect.left);
+        if (header) {
+          console.log('  Gap from Red Header (pixels):', containerRect.top - header.getBoundingClientRect().bottom);
+        }
+        console.log('  Margin:', containerComputed.margin);
+        console.log('  Padding:', containerComputed.padding);
+        console.log('  Overflow:', containerComputed.overflow);
+        console.log('  Flex:', containerComputed.flex);
+      }
+      
+      // Footer
+      const footer = document.querySelector('footer');
       if (footer) {
         const footerRect = footer.getBoundingClientRect();
-        console.log('Footer Position:', {
-          top: footerRect.top,
-          bottom: footerRect.bottom,
-          height: footerRect.height
-        });
+        const footerComputed = window.getComputedStyle(footer);
+        console.log('\n⚫ FOOTER:');
+        console.log('  Border:', footerComputed.border);
+        console.log('  Height:', footerRect.height);
+        console.log('  Top:', footerRect.top);
+        console.log('  Bottom:', footerRect.bottom);
       }
       
-      console.log('Viewport Height:', window.innerHeight);
-      console.log('=== END DEBUG ===');
+      // First tribe item
+      const firstItem = document.querySelector('.tribe-item');
+      if (firstItem) {
+        const itemRect = firstItem.getBoundingClientRect();
+        const itemComputed = window.getComputedStyle(firstItem);
+        console.log('\n🟧 FIRST TRIBE-ITEM (Orange Border):');
+        console.log('  Border:', itemComputed.border);
+        console.log('  Top:', itemRect.top);
+        console.log('  Height:', itemRect.height);
+        console.log('  Margin:', itemComputed.margin);
+      }
+      
+      // FAB
+      const fab = document.querySelector('.fab-button');
+      if (fab) {
+        const fabRect = fab.getBoundingClientRect();
+        const fabComputed = window.getComputedStyle(fab);
+        console.log('\n🟡 FAB BUTTON (+):');
+        console.log('  Border:', fabComputed.border);
+        console.log('  Size:', fabRect.width + 'px × ' + fabRect.height + 'px');
+        console.log('  Position:', fabComputed.position);
+        console.log('  Bottom:', fabComputed.bottom);
+        console.log('  Right:', fabComputed.right);
+        console.log('  Z-Index:', fabComputed.zIndex);
+      }
+      
+      // FAB menu items
+      const fabMenuItems = document.querySelectorAll('.fab-menu-item');
+      if (fabMenuItems.length > 0) {
+        const firstMenuItem = fabMenuItems[0];
+        const menuRect = firstMenuItem.getBoundingClientRect();
+        const menuComputed = window.getComputedStyle(firstMenuItem);
+        console.log('\n🟨 FAB MENU-ITEM:');
+        console.log('  Count:', fabMenuItems.length);
+        console.log('  Border:', menuComputed.border);
+        console.log('  Padding:', menuComputed.padding);
+        console.log('  Font Size:', menuComputed.fontSize);
+        console.log('  Size:', menuRect.width + 'px × ' + menuRect.height + 'px');
+      }
+      
+      console.log('\n═══════════════════════════════════════════════════');
+      console.log('END DEBUG');
+      console.log('═══════════════════════════════════════════════════');
     });
   </script>
 </body>

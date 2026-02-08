@@ -11,7 +11,10 @@
       const currentUserId = '<%= user.id %>';
       
       if (currentUserId) {
-        const socket = io();
+        const socket = window.socket || io();
+        if (!window.socket) {
+          window.socket = socket;
+        }
 
         socket.on('connect', () => {
           socket.emit('join_user_room', currentUserId);
@@ -34,16 +37,25 @@
         });
 
         function updateNotificationUI(unreadCounts) {
-          const totalUnread = Object.values(unreadCounts).reduce((sum, count) => sum + count, 0);
+          const normalizedCounts = {};
+          Object.keys(unreadCounts || {}).forEach((key) => {
+            normalizedCounts[String(key)] = unreadCounts[key];
+          });
+          const totalUnread = Object.values(normalizedCounts).reduce((sum, count) => sum + (Number(count) || 0), 0);
+
+          localStorage.setItem('chatUnreadCounts', JSON.stringify(normalizedCounts));
+          if (typeof window.updateHeaderBadge === 'function') {
+            window.updateHeaderBadge();
+          }
 
           // Update header chat icon
           const chatBadge = document.getElementById('chatNotificationBadge');
           if (chatBadge) {
             if (totalUnread > 0) {
-              chatBadge.textContent = totalUnread;
-              chatBadge.style.display = 'block';
+              chatBadge.textContent = totalUnread > 99 ? '99+' : totalUnread;
+              chatBadge.classList.add('show');
             } else {
-              chatBadge.style.display = 'none';
+              chatBadge.classList.remove('show');
             }
           }
 
@@ -51,10 +63,10 @@
           const mobileChatBadge = document.getElementById('mobileChatNotificationBadge');
           if (mobileChatBadge) {
             if (totalUnread > 0) {
-              mobileChatBadge.textContent = totalUnread;
-              mobileChatBadge.style.display = 'block';
+              mobileChatBadge.textContent = totalUnread > 99 ? '99+' : totalUnread;
+              mobileChatBadge.classList.add('show', 'has-notifications');
             } else {
-              mobileChatBadge.style.display = 'none';
+              mobileChatBadge.classList.remove('show', 'has-notifications');
             }
           }
 
@@ -63,7 +75,7 @@
           chatItems.forEach(item => {
             const userId = item.getAttribute('data-user-id');
             const dot = item.querySelector('.notification-dot');
-            if (dot && unreadCounts[userId] > 0) {
+            if (dot && normalizedCounts[userId] > 0) {
               dot.style.display = 'block';
             } else if (dot) {
               dot.style.display = 'none';
@@ -77,12 +89,21 @@
             const groupId = item.getAttribute('data-group-id');
             const dot = item.querySelector('.notification-dot');
             const key = `${groupType}_${groupId}`;
-            if (dot && unreadCounts[key] > 0) {
+            if (dot && normalizedCounts[key] > 0) {
               dot.style.display = 'block';
             } else if (dot) {
               dot.style.display = 'none';
             }
           });
+        }
+
+        const storedCounts = localStorage.getItem('chatUnreadCounts');
+        if (storedCounts) {
+          try {
+            updateNotificationUI(JSON.parse(storedCounts));
+          } catch (e) {
+            // Ignore parse errors
+          }
         }
       }
       <% } %>

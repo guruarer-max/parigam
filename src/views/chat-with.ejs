@@ -17,6 +17,7 @@
       left: 0;
       right: 0;
       bottom: 0;
+      box-sizing: border-box;
       overscroll-behavior: none;
       -webkit-overflow-scrolling: none;
       touch-action: none;
@@ -29,7 +30,7 @@
     .chat-container {
       display: flex;
       flex-direction: column;
-      height: calc(100% - 70px); /* Use percentage, will be adjusted by JS */
+      height: calc(100% - 70px); /* Account for header that uses the padding-top space */
       overflow: hidden;
       padding: 0;
       box-sizing: border-box;
@@ -46,6 +47,17 @@
       height: 70px !important;
       max-height: 70px !important;
       overflow: hidden !important;
+    }
+
+    header.main-header {
+      display: flex !important;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 2000 !important;
+      visibility: visible !important;
+      opacity: 1 !important;
     }
 
     .main-header {
@@ -214,23 +226,24 @@
 
     .input-area {
       background: white;
-      padding: 0;
+      padding: 6px 10px;
       margin: 0;
       border-top: 1px solid #ddd;
       display: flex;
       gap: 8px;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       flex-shrink: 0;
       position: relative;
       z-index: 100;
-      min-height: 50px;
+      min-height: 48px;
       box-sizing: border-box;
+      width: 100%;
     }
 
     .message-input {
-      width: 75%;
-      max-width: 500px;
+      flex: 1;
+      max-width: 100%;
       padding: 8px 12px;
       border: 1px solid #ddd;
       border-radius: 20px;
@@ -243,6 +256,7 @@
       margin: 0;
       line-height: 20px;
       box-sizing: border-box;
+      width: 100%;
     }
 
     .message-input:focus {
@@ -272,12 +286,33 @@
         padding-bottom: 0;
       }
 
+      .chat-container {
+        height: calc(100% - 70px); /* Mobile - account for header, footer is hidden */
+      }
+
       .messages {
-        padding: 15px;
+        padding: 8px;
+      }
+
+      .message {
+        margin-bottom: 0;
+        gap: 1px;
       }
 
       .message-bubble {
-        max-width: 85%;
+        max-width: 90%;
+        padding: 4px 8px;
+        line-height: 1.2;
+        font-size: 13px;
+      }
+
+      .message-content {
+        margin-bottom: 2px;
+      }
+
+      .message-time {
+        font-size: 9px;
+        margin-top: 0;
       }
 
       .input-area {
@@ -291,9 +326,11 @@
         font-size: 16px;
       }
     }
+
+    
   </style>
 </head>
-<body>
+<body class="chat-page">
   <%- include('header') %>
 
   <div class="chat-container">
@@ -467,16 +504,22 @@
       const messagesEl = document.getElementById('messagesContainer');
       const inputArea = document.querySelector('.input-area');
       const headerHeight = 70; // Fixed header height
+      const isDesktop = window.matchMedia('(min-width: 769px)').matches;
       
       function updateLayout() {
+        if (isDesktop) {
+          chatContainer.style.height = '';
+          return;
+        }
+
         // Get the visual viewport height (shrinks when keyboard opens)
-        const viewportHeight = window.visualViewport 
-          ? window.visualViewport.height 
+        const viewportHeight = window.visualViewport
+          ? window.visualViewport.height
           : window.innerHeight;
-        
+
         // Set the chat container height to fill available space
         chatContainer.style.height = (viewportHeight - headerHeight) + 'px';
-        
+
         // Scroll messages to bottom to keep latest visible
         messagesEl.scrollTop = messagesEl.scrollHeight;
       }
@@ -521,10 +564,20 @@
     (function() {
       const selectedUserId = <%= selectedUser.id %>;
       const currentUserId = <%= user.id %>;
+      const chatId = String(selectedUserId);
+
+      window.currentOpenChatId = chatId;
+      if (typeof window.clearChatNotifications === 'function') {
+        window.clearChatNotifications(chatId);
+      }
       
       // Request updated unread counts when opening this chat
       if (window.socket && window.socket.connected) {
-        window.socket.emit('get_unread_messages', { userId: currentUserId });
+        window.socket.emit('mark_chat_read', { userId: currentUserId, chatType: 'direct', chatId: selectedUserId });
+      } else if (window.socket) {
+        window.socket.once('connect', () => {
+          window.socket.emit('mark_chat_read', { userId: currentUserId, chatType: 'direct', chatId: selectedUserId });
+        });
       }
     })();
   </script>

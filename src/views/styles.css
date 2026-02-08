@@ -451,7 +451,7 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
     min-height: 100vh !important;
     height: 100vh !important;
     padding-top: 70px !important;
-    padding-bottom: 60px !important;
+    padding-bottom: 0 !important;
     overflow: hidden !important;
   }
 

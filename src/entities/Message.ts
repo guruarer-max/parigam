@@ -32,6 +32,9 @@ export class Message {
   @Column({ type: 'timestamp with time zone', nullable: false, default: () => 'NOW()' })
   createdAt: Date;
 
+  @Column({ type: 'simple-array', default: '' })
+  readBy: string[];
+
   @ManyToOne(() => User)
   @JoinColumn({ name: 'senderId' })
   sender: User;

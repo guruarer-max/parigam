@@ -96,6 +96,7 @@
       flex-shrink: 0;
       justify-content: flex-start;
       height: 50px;
+      margin: 0;
     }
 
     .back-btn {
@@ -320,7 +321,7 @@
     }
 
     .attach-btn {
-      color: #FF9800;
+      color: #FF9800 !important;
       cursor: pointer;
       padding: 8px;
       margin: 0;
@@ -328,14 +329,15 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      border: none;
-      background: transparent;
-      outline: none;
+      border: none !important;
+      background: transparent !important;
+      outline: none !important;
       transition: all 0.2s;
+      box-shadow: none !important;
     }
 
     .attach-btn:hover {
-      color: #F57C00;
+      color: #F57C00 !important;
       transform: scale(1.1);
     }
 
@@ -348,14 +350,13 @@
       height: 24px;
       display: block;
       flex-shrink: 0;
+      fill: currentColor !important;
+      color: inherit !important;
     }
 
-    .attach-btn:hover {
-      opacity: 0.8;
-    }
-
-    .attach-btn:active {
-      transform: scale(0.95);
+    .attach-btn svg path {
+      fill: currentColor !important;
+      color: inherit !important;
     }
 
     @media (min-width: 768px) {
@@ -583,10 +584,17 @@
       }
 
       .chat-header {
-        margin-top: 0;
+        background: white;
+        padding: 5px 8px;
+        border-bottom: 1px solid #ddd;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         display: flex;
         align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
         justify-content: flex-start;
+        height: 50px;
+        margin: 0;
       }
 
       .chat-container {
@@ -628,14 +636,24 @@
         padding: 8px;
         margin: 0;
         border: none !important;
-        box-shadow: none;
-        outline: none;
+        box-shadow: none !important;
+        outline: none !important;
+        cursor: pointer;
+      }
+
+      .attach-btn:hover {
+        color: #F57C00 !important;
+        transform: scale(1.1);
+      }
+
+      .attach-btn:active {
+        transform: scale(0.95);
       }
 
       .attach-btn:focus,
       .attach-btn:focus-visible {
-        outline: none;
-        box-shadow: none;
+        outline: none !important;
+        box-shadow: none !important;
       }
 
       .attach-btn svg {
@@ -644,10 +662,12 @@
         display: block;
         flex-shrink: 0;
         fill: currentColor !important;
+        color: inherit !important;
       }
 
       .attach-btn svg path {
         fill: currentColor !important;
+        color: inherit !important;
       }
 
       .send-link {

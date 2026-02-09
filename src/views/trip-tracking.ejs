@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
-  <title>Track Trip Participants - Tribe Tracker</title>
+  <title>Track Trip Participants - Parigam</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
@@ -34,7 +34,7 @@
               <div class="participant-name"><%= participant.name %></div>
               <div class="participant-location">
                 <% if(participant.latitude && participant.longitude) { %>
-                  📍 Lat: <%= participant.latitude %>, Lng: <%= participant.longitude %>
+                  ðŸ“ Lat: <%= participant.latitude %>, Lng: <%= participant.longitude %>
                 <% } else { %>
                   <span style="color: #999;">Location not set</span>
                 <% } %>
@@ -96,3 +96,4 @@
   <%- include('footer.ejs') %>
 </body>
 </html>
+

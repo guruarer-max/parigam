@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
-  <title>Set Your Location - Tribe Tracker</title>
+  <title>Set Your Location - Parigam</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
@@ -70,7 +70,7 @@
 
     <form id="locationForm" method="POST" action="/set-location">
       <div class="form-group">
-        <button type="button" id="gpsBtn" style="background: #2196F3; margin-top: 0;">📍 Get My GPS Location</button>
+        <button type="button" id="gpsBtn" style="background: #2196F3; margin-top: 0;">ðŸ“ Get My GPS Location</button>
       </div>
 
       <div class="form-group" id="coordinatesGroup" style="display: none;">
@@ -87,11 +87,11 @@
         <input type="hidden" id="entityId" name="entityId" value="<%= entity.id %>">
       </div>
 
-      <div id="successMessage" class="message success">✓ Location saved successfully!</div>
+      <div id="successMessage" class="message success">âœ“ Location saved successfully!</div>
       <div id="errorMessage" class="message error"></div>
 
-      <button type="submit" id="submitBtn" style="display: none;">💾 Save Location</button>
-      <button type="button" id="gpsRetryBtn" style="display: none; background: #FF9800;">🔄 Get Location Again</button>
+      <button type="submit" id="submitBtn" style="display: none;">ðŸ’¾ Save Location</button>
+      <button type="button" id="gpsRetryBtn" style="display: none; background: #FF9800;">ðŸ”„ Get Location Again</button>
     </form>
   </div>
   <a href="/menu" class="back-button">Back to Menu</a>
@@ -109,13 +109,13 @@
       errorMsg.style.display = 'none';
       successMsg.style.display = 'none';
       btn.disabled = true;
-      btn.textContent = '⏳ Getting location...';
+      btn.textContent = 'â³ Getting location...';
 
       if (!navigator.geolocation) {
         errorMsg.textContent = 'Geolocation is not supported by your browser.';
         errorMsg.style.display = 'block';
         btn.disabled = false;
-        btn.textContent = '📍 Get My GPS Location';
+        btn.textContent = 'ðŸ“ Get My GPS Location';
         return;
       }
 
@@ -137,7 +137,7 @@
           document.getElementById('latDisplay').parentElement.innerHTML = 
             `<p style="margin: 5px 0; color: #666;"><strong>Latitude:</strong> ${lat.toFixed(6)}</p>
              <p style="margin: 5px 0; color: #666;"><strong>Longitude:</strong> ${lng.toFixed(6)}</p>
-             <p style="margin: 5px 0; color: #999; font-size: 12px;">Accuracy: ±${Math.round(accuracy)}m</p>`;
+             <p style="margin: 5px 0; color: #999; font-size: 12px;">Accuracy: Â±${Math.round(accuracy)}m</p>`;
 
           // Reverse geocode to get address
           reverseGeocode(lat, lng);
@@ -147,7 +147,7 @@
           document.getElementById('gpsRetryBtn').style.display = 'block';
           btn.style.display = 'none';
 
-          successMsg.textContent = '✓ GPS location detected!';
+          successMsg.textContent = 'âœ“ GPS location detected!';
           successMsg.style.display = 'block';
         },
         function(error) {
@@ -170,7 +170,7 @@
           errorMsg.textContent = errorText;
           errorMsg.style.display = 'block';
           btn.disabled = false;
-          btn.textContent = '📍 Get My GPS Location';
+          btn.textContent = 'ðŸ“ Get My GPS Location';
         },
         {
           enableHighAccuracy: true,
@@ -228,7 +228,7 @@
       const submitBtn = document.getElementById('submitBtn');
       const originalText = submitBtn.textContent;
       submitBtn.disabled = true;
-      submitBtn.textContent = '⏳ Saving location...';
+      submitBtn.textContent = 'â³ Saving location...';
 
       // Send location to server
       fetch('/set-location', {
@@ -273,3 +273,4 @@
   <%- include('footer.ejs') %>
 </body>
 </html>
+

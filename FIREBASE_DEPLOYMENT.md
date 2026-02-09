@@ -1,6 +1,6 @@
-# Firebase + Google Cloud Run Deployment Guide
+﻿# Firebase + Google Cloud Run Deployment Guide
 
-Quick reference for deploying Tribe Tracker with Firebase authentication to Google Cloud Run.
+Quick reference for deploying Parigam with Firebase authentication to Google Cloud Run.
 
 ## Prerequisites
 
@@ -247,3 +247,4 @@ For more details, see:
 - [Cloud Run Documentation](https://cloud.google.com/run/docs)
 - [Firebase Setup Guide](./FIREBASE_SETUP.md)
 - [Implementation Summary](./FIREBASE_IMPLEMENTATION.md)
+

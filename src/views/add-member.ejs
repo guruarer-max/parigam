@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
-  <title>Add Member - Tribe Tracker</title>
+  <title>Add Member - Parigam</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
@@ -88,7 +88,7 @@
           const data = await response.json();
           
           if (data.success) {
-            showMessage('✓ ' + userName + ' added to tribe!', 'success');
+            showMessage('âœ“ ' + userName + ' added to tribe!', 'success');
             this.disabled = true;
             this.textContent = 'Added';
             setTimeout(() => {
@@ -105,3 +105,4 @@
   </script>
 </body>
 </html>
+

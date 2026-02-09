@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chat with <%= selectedUser.name %> - Tribe Tracker</title>
+  <title>Chat with <%= selectedUser.name %> - Parigam</title>
   <link rel="stylesheet" href="/views/styles.css">
   <style>
     body {
@@ -205,7 +205,7 @@
 
   <div class="chat-container">
     <div class="chat-header">
-      <button class="chat-header-back" onclick="window.history.back();">←</button>
+      <button class="chat-header-back" onclick="window.history.back();">â†</button>
       <div class="chat-header-info">
         <h2><%= selectedUser.name %></h2>
         <p><%= selectedUser.email %></p>
@@ -229,7 +229,7 @@
 
     <div class="input-container">
       <textarea class="message-input" id="messageInput" placeholder="Type a message..." rows="1"></textarea>
-      <button class="send-button" onclick="sendMessage()">➤</button>
+      <button class="send-button" onclick="sendMessage()">âž¤</button>
     </div>
   </div>
 
@@ -314,3 +314,4 @@
   </script>
 </body>
 </html>
+

@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
-  <title>Expense List - Tribe Tracker</title>
+  <title>Expense List - Parigam</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
@@ -60,12 +60,12 @@
               <tr>
                 <td><%= formatDate(expense.date) %></td>
                 <td><%= expense.description %></td>
-                <td class="amount">₹<%= expense.amount.toFixed(2) %></td>
+                <td class="amount">â‚¹<%= expense.amount.toFixed(2) %></td>
                 <td><%= expense.payer.name %></td>
                 <% tribeMembers.forEach(member => { %>
                   <td class="member-share">
                     <% if (expense.participants.includes(member.id)) { %>
-                      ₹<%= (expense.amount / expense.participants.length).toFixed(2) %>
+                      â‚¹<%= (expense.amount / expense.participants.length).toFixed(2) %>
                     <% } else { %>
                       -
                     <% } %>

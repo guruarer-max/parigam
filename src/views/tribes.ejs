@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
-  <title>Tribes - Tribe Tracker</title>
+  <title>Tribes - Parigam</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
@@ -529,12 +529,12 @@
 
     // Debug positioning on page load
     window.addEventListener('load', function() {
-      console.log('═══════════════════════════════════════════════════');
+      console.log('â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
       console.log('TRIBES PAGE - COMPREHENSIVE DEBUG INFO');
-      console.log('═══════════════════════════════════════════════════');
+      console.log('â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
       
       // Document size
-      console.log('\n📋 DOCUMENT & VIEWPORT:');
+      console.log('\nðŸ“‹ DOCUMENT & VIEWPORT:');
       console.log('  Document Height:', document.documentElement.scrollHeight);
       console.log('  Document Width:', document.documentElement.scrollWidth);
       console.log('  Window Height:', window.innerHeight);
@@ -547,7 +547,7 @@
       if (html) {
         const htmlRect = html.getBoundingClientRect();
         const htmlComputed = window.getComputedStyle(html);
-        console.log('\n🔵 HTML ELEMENT (Dashed Blue Border):');
+        console.log('\nðŸ”µ HTML ELEMENT (Dashed Blue Border):');
         console.log('  Border:', htmlComputed.border);
         console.log('  Height:', htmlRect.height);
         console.log('  Width:', htmlRect.width);
@@ -559,7 +559,7 @@
       if (body) {
         const bodyRect = body.getBoundingClientRect();
         const bodyComputed = window.getComputedStyle(body);
-        console.log('\n🟣 BODY ELEMENT (Dashed Purple Border):');
+        console.log('\nðŸŸ£ BODY ELEMENT (Dashed Purple Border):');
         console.log('  Border:', bodyComputed.border);
         console.log('  Height:', bodyRect.height);
         console.log('  Width:', bodyRect.width);
@@ -573,7 +573,7 @@
       if (main) {
         const mainRect = main.getBoundingClientRect();
         const mainComputed = window.getComputedStyle(main);
-        console.log('\n🟠 MAIN ELEMENT (Dashed Orange Border):');
+        console.log('\nðŸŸ  MAIN ELEMENT (Dashed Orange Border):');
         console.log('  Border:', mainComputed.border);
         console.log('  Height:', mainRect.height);
         console.log('  Width:', mainRect.width);
@@ -589,7 +589,7 @@
       if (header) {
         const headerRect = header.getBoundingClientRect();
         const headerComputed = window.getComputedStyle(header);
-        console.log('\n🔴 USER-HEADER (Solid Red Border):');
+        console.log('\nðŸ”´ USER-HEADER (Solid Red Border):');
         console.log('  Border:', headerComputed.border);
         console.log('  Background:', headerComputed.backgroundColor);
         console.log('  Height:', headerRect.height);
@@ -608,7 +608,7 @@
       if (container) {
         const containerRect = container.getBoundingClientRect();
         const containerComputed = window.getComputedStyle(container);
-        console.log('\n🟢 TRIBES-CONTAINER (Solid Green Border):');
+        console.log('\nðŸŸ¢ TRIBES-CONTAINER (Solid Green Border):');
         console.log('  Border:', containerComputed.border);
         console.log('  Background:', containerComputed.backgroundColor);
         console.log('  Height:', containerRect.height);
@@ -630,7 +630,7 @@
       if (footer) {
         const footerRect = footer.getBoundingClientRect();
         const footerComputed = window.getComputedStyle(footer);
-        console.log('\n⚫ FOOTER:');
+        console.log('\nâš« FOOTER:');
         console.log('  Border:', footerComputed.border);
         console.log('  Height:', footerRect.height);
         console.log('  Top:', footerRect.top);
@@ -642,7 +642,7 @@
       if (firstItem) {
         const itemRect = firstItem.getBoundingClientRect();
         const itemComputed = window.getComputedStyle(firstItem);
-        console.log('\n🟧 FIRST TRIBE-ITEM (Orange Border):');
+        console.log('\nðŸŸ§ FIRST TRIBE-ITEM (Orange Border):');
         console.log('  Border:', itemComputed.border);
         console.log('  Top:', itemRect.top);
         console.log('  Height:', itemRect.height);
@@ -654,9 +654,9 @@
       if (fab) {
         const fabRect = fab.getBoundingClientRect();
         const fabComputed = window.getComputedStyle(fab);
-        console.log('\n🟡 FAB BUTTON (+):');
+        console.log('\nðŸŸ¡ FAB BUTTON (+):');
         console.log('  Border:', fabComputed.border);
-        console.log('  Size:', fabRect.width + 'px × ' + fabRect.height + 'px');
+        console.log('  Size:', fabRect.width + 'px Ã— ' + fabRect.height + 'px');
         console.log('  Position:', fabComputed.position);
         console.log('  Bottom:', fabComputed.bottom);
         console.log('  Right:', fabComputed.right);
@@ -669,18 +669,19 @@
         const firstMenuItem = fabMenuItems[0];
         const menuRect = firstMenuItem.getBoundingClientRect();
         const menuComputed = window.getComputedStyle(firstMenuItem);
-        console.log('\n🟨 FAB MENU-ITEM:');
+        console.log('\nðŸŸ¨ FAB MENU-ITEM:');
         console.log('  Count:', fabMenuItems.length);
         console.log('  Border:', menuComputed.border);
         console.log('  Padding:', menuComputed.padding);
         console.log('  Font Size:', menuComputed.fontSize);
-        console.log('  Size:', menuRect.width + 'px × ' + menuRect.height + 'px');
+        console.log('  Size:', menuRect.width + 'px Ã— ' + menuRect.height + 'px');
       }
       
-      console.log('\n═══════════════════════════════════════════════════');
+      console.log('\nâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
       console.log('END DEBUG');
-      console.log('═══════════════════════════════════════════════════');
+      console.log('â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
     });
   </script>
 </body>
 </html>
+

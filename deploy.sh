@@ -1,5 +1,5 @@
-#!/bin/bash
-# Cloud Run Deployment Script for Tribe Tracker with Firebase
+﻿#!/bin/bash
+# Cloud Run Deployment Script for Parigam with Firebase
 
 set -e
 
@@ -8,15 +8,15 @@ REGION="asia-south2"
 SERVICE_NAME="tribe-tracker"
 IMAGE_NAME="gcr.io/$PROJECT_ID/$SERVICE_NAME:latest"
 
-echo "🚀 Deploying Tribe Tracker with Firebase Authentication"
-echo "📍 Project: $PROJECT_ID"
-echo "🌍 Region: $REGION"
+echo "ðŸš€ Deploying Parigam with Firebase Authentication"
+echo "ðŸ“ Project: $PROJECT_ID"
+echo "ðŸŒ Region: $REGION"
 echo ""
 
 # Step 1: Create Cloud Secret for Firebase Service Account
-echo "1️⃣  Creating Cloud Secret for Firebase service account..."
+echo "1ï¸âƒ£  Creating Cloud Secret for Firebase service account..."
 if gcloud secrets describe firebase-service-account --project=$PROJECT_ID >/dev/null 2>&1; then
-    echo "   ✅ Secret already exists. Updating..."
+    echo "   âœ… Secret already exists. Updating..."
     gcloud secrets versions add firebase-service-account \
         --data-file=./firebase-service-account.json \
         --project=$PROJECT_ID
@@ -27,23 +27,23 @@ else
         --replication-policy="automatic" \
         --project=$PROJECT_ID
 fi
-echo "   ✅ Secret ready"
+echo "   âœ… Secret ready"
 echo ""
 
 # Step 2: Build Docker Image
-echo "2️⃣  Building Docker image..."
+echo "2ï¸âƒ£  Building Docker image..."
 docker build -t $IMAGE_NAME .
-echo "   ✅ Image built"
+echo "   âœ… Image built"
 echo ""
 
 # Step 3: Push to Google Container Registry
-echo "3️⃣  Pushing image to Google Container Registry..."
+echo "3ï¸âƒ£  Pushing image to Google Container Registry..."
 docker push $IMAGE_NAME
-echo "   ✅ Image pushed"
+echo "   âœ… Image pushed"
 echo ""
 
 # Step 4: Deploy to Cloud Run
-echo "4️⃣  Deploying to Cloud Run..."
+echo "4ï¸âƒ£  Deploying to Cloud Run..."
 gcloud run deploy $SERVICE_NAME \
     --image=$IMAGE_NAME \
     --platform=managed \
@@ -74,35 +74,36 @@ gcloud run deploy $SERVICE_NAME \
     --secrets=firebase-service-account=/run/secrets/firebase-service-account.json \
     --project=$PROJECT_ID
 
-echo "   ✅ Deployment complete!"
+echo "   âœ… Deployment complete!"
 echo ""
 
 # Step 5: Get service URL
-echo "5️⃣  Getting service URL..."
+echo "5ï¸âƒ£  Getting service URL..."
 SERVICE_URL=$(gcloud run services describe $SERVICE_NAME \
     --region=$REGION \
     --format='value(status.url)' \
     --project=$PROJECT_ID)
 
-echo "   ✅ Service URL: $SERVICE_URL"
+echo "   âœ… Service URL: $SERVICE_URL"
 echo ""
 
 # Step 6: Add to Firebase Authorized Domains
-echo "6️⃣  Add this domain to Firebase Console:"
-echo "   🔗 Firebase Console > Settings > Authorized Domains"
-echo "   📝 Add: $(echo $SERVICE_URL | sed 's/https:\/\///g')"
+echo "6ï¸âƒ£  Add this domain to Firebase Console:"
+echo "   ðŸ”— Firebase Console > Settings > Authorized Domains"
+echo "   ðŸ“ Add: $(echo $SERVICE_URL | sed 's/https:\/\///g')"
 echo ""
 
-echo "✨ Deployment successful!"
+echo "âœ¨ Deployment successful!"
 echo ""
-echo "📱 Test the deployment:"
+echo "ðŸ“± Test the deployment:"
 echo "   Browser: $SERVICE_URL"
 echo "   Health: $SERVICE_URL/health"
 echo ""
 
 # Check service status
-echo "7️⃣  Checking service status..."
+echo "7ï¸âƒ£  Checking service status..."
 gcloud run services describe $SERVICE_NAME \
     --region=$REGION \
     --format='table(status.conditions[].message)' \
     --project=$PROJECT_ID
+

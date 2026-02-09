@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
-  <title>Edit Tribe - Tribe Tracker</title>
+  <title>Edit Tribe - Parigam</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
@@ -442,7 +442,7 @@
                 <% if(currentUserId === media.uploadedBy) { %>
                 <form action="/delete-tribe-media/<%= tribe.id %>" method="POST" style="display: inline;" onclick="event.stopPropagation();">
                   <input type="hidden" name="mediaKey" value="<%= media.fileKey %>">
-                  <button type="submit" class="delete-media-btn" title="Delete media">×</button>
+                  <button type="submit" class="delete-media-btn" title="Delete media">Ã—</button>
                 </form>
                 <% } %>
               </div>
@@ -458,10 +458,10 @@
         <div class="fab-button-wrapper">
           <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
           <div class="fab-menu" id="fabMenu">
-            <a href="/add-member/<%= tribe.id %>" class="fab-menu-item">👥 Add Member</a>
-            <a href="/upload-media/<%= tribe.id %>" class="fab-menu-item">📸 Upload Media</a>
-            <a href="/tribe-expenses/<%= tribe.id %>" class="fab-menu-item">💰 Enter Expense</a>
-            <a href="/tribe-tracking/<%= tribe.id %>" class="fab-menu-item">📍 Track</a>
+            <a href="/add-member/<%= tribe.id %>" class="fab-menu-item">ðŸ‘¥ Add Member</a>
+            <a href="/upload-media/<%= tribe.id %>" class="fab-menu-item">ðŸ“¸ Upload Media</a>
+            <a href="/tribe-expenses/<%= tribe.id %>" class="fab-menu-item">ðŸ’° Enter Expense</a>
+            <a href="/tribe-tracking/<%= tribe.id %>" class="fab-menu-item">ðŸ“ Track</a>
           </div>
         </div>
       </div>

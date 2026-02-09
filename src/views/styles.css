@@ -244,6 +244,28 @@ body.chat-page {
   padding-bottom: var(--footer-height) !important;
 }
 
+@media screen and (min-width: 769px) {
+  body.chat-page {
+    padding-top: var(--header-height) !important;
+    padding-bottom: var(--footer-height) !important;
+  }
+
+  body.chat-page {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+  }
+
+  body.chat-page .chat-container {
+    height: calc(100vh - var(--header-height) - var(--footer-height)) !important;
+    max-height: calc(100vh - var(--header-height) - var(--footer-height)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
 main {
   flex: 1 !important;
   width: 100% !important;
@@ -455,7 +477,7 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
     min-height: 100vh !important;
     height: 100vh !important;
     padding-top: 70px !important;
-    padding-bottom: 0 !important;
+    padding-bottom: var(--footer-height) !important;
     overflow: hidden !important;
   }
 

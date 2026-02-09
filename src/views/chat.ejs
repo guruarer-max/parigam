@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" style="overflow: hidden !important; height: 100% !important;">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chat - Tribe Tracker</title>
+  <title>Chat - Parigam</title>
   <link rel="stylesheet" href="/views/styles.css">
   <style>
     * { box-sizing: border-box; }
@@ -482,7 +482,7 @@
             <% }); %>
           <% } else { %>
             <div class="empty-state">
-              <div class="empty-state-icon">👥</div>
+              <div class="empty-state-icon">ðŸ‘¥</div>
               <p>No friends yet</p>
             </div>
           <% } %>
@@ -501,13 +501,13 @@
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= g.name %><span class="name-unread-badge" data-badge-for="tribe_<%= g.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="tribe_<%= g.id %>"></div>
-                  <div class="chat-item-email">🏘️ Tribe</div>
+                  <div class="chat-item-email">ðŸ˜ï¸ Tribe</div>
                 </div>
               </div>
             <% }); %>
           <% } else { %>
             <div class="empty-state">
-              <div class="empty-state-icon">🏘️</div>
+              <div class="empty-state-icon">ðŸ˜ï¸</div>
               <p>No tribes yet</p>
             </div>
           <% } %>
@@ -526,13 +526,13 @@
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= g.name %><span class="name-unread-badge" data-badge-for="trip_<%= g.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="trip_<%= g.id %>"></div>
-                  <div class="chat-item-email">✈️ Trip</div>
+                  <div class="chat-item-email">âœˆï¸ Trip</div>
                 </div>
               </div>
             <% }); %>
           <% } else { %>
             <div class="empty-state">
-              <div class="empty-state-icon">✈️</div>
+              <div class="empty-state-icon">âœˆï¸</div>
               <p>No trips yet</p>
             </div>
           <% } %>
@@ -699,7 +699,7 @@
         }
       }
       
-      console.log('🔔 Filter badges updated:', {friendCount, tribeCount, tripCount});
+      console.log('ðŸ”” Filter badges updated:', {friendCount, tribeCount, tripCount});
     }
 
     function getLastTimestamp(chatId, lastMessages) {
@@ -727,7 +727,7 @@
       
       // Force repaint
       section.offsetHeight;
-      console.log('📋 Sorted section:', sectionId);
+      console.log('ðŸ“‹ Sorted section:', sectionId);
     }
 
     function updateChatPreviews() {
@@ -749,7 +749,7 @@
     // Initialize chat previews from localStorage on page load and when returning to page
     function initializeChatPreviews() {
       const lastMessages = getLastMessages();
-      console.log('📋 Initializing chat previews from localStorage:', Object.keys(lastMessages).length, 'messages');
+      console.log('ðŸ“‹ Initializing chat previews from localStorage:', Object.keys(lastMessages).length, 'messages');
       Object.keys(lastMessages).forEach(chatId => {
         const entry = lastMessages[chatId];
         if (entry && entry.content && entry.content.trim()) {
@@ -757,22 +757,22 @@
           if (preview) {
             preview.textContent = entry.content;
             preview.style.display = 'block';
-            console.log('✅ Set preview for', chatId, ':', entry.content.substring(0, 50));
+            console.log('âœ… Set preview for', chatId, ':', entry.content.substring(0, 50));
           } else {
-            console.warn('⚠️ No preview element found for', chatId);
+            console.warn('âš ï¸ No preview element found for', chatId);
           }
         }
       });
     }
 
     window.sortChatList = function() {
-      console.log('🔄 Sorting all chat sections');
+      console.log('ðŸ”„ Sorting all chat sections');
       sortSection('friends-section');
       sortSection('tribe-section');
       sortSection('trip-section');
       updateChatPreviews();
       updateUnreadBadges();
-      console.log('✅ All sections sorted');
+      console.log('âœ… All sections sorted');
     };
 
     // Expose updateFilterBadges globally for header.ejs to call
@@ -797,28 +797,29 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
-      console.log('📄 DOMContentLoaded: Initializing chat page');
+      console.log('ðŸ“„ DOMContentLoaded: Initializing chat page');
       // Wait a bit to ensure all elements are rendered
       await new Promise(resolve => setTimeout(resolve, 100));
       await loadLastMessages();
       initializeChatPreviews();  // Initialize previews from localStorage
       updateUnreadBadges();  // Initialize badges
       window.sortChatList();
-      console.log('✅ Chat page initialization complete');
+      console.log('âœ… Chat page initialization complete');
     });
 
     // Reload and refresh previews when user returns to the tab
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
-        console.log('👁️ User returned to chat tab - refreshing data');
+        console.log('ðŸ‘ï¸ User returned to chat tab - refreshing data');
         loadLastMessages().then(() => {
           initializeChatPreviews();
           updateUnreadBadges();
           window.sortChatList();
-          console.log('✅ Chat data refreshed on tab return');
+          console.log('âœ… Chat data refreshed on tab return');
         });
       }
     });
   </script>
 </body>
 </html>
+

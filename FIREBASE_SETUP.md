@@ -1,6 +1,6 @@
-# Firebase Authentication Setup Guide
+﻿# Firebase Authentication Setup Guide
 
-This guide walks through setting up Firebase for Google Sign-In authentication in the Tribe Tracker application.
+This guide walks through setting up Firebase for Google Sign-In authentication in the Parigam application.
 
 ## Overview
 
@@ -151,7 +151,7 @@ FIREBASE_SERVICE_ACCOUNT_PATH=./firebase-service-account.json
 1. Go to **Google Cloud Console** > **APIs & Services** > **OAuth consent screen**
 2. Select **External** user type
 3. Fill in app information:
-   - App name: `Tribe Tracker`
+   - App name: `Parigam`
    - User support email: your-email@example.com
    - Developer contact: your-email@example.com
 4. Add required scopes:
@@ -283,7 +283,7 @@ For issues:
 
 ## Next Steps
 
-1. ✅ Firebase Authentication is now integrated
+1. âœ… Firebase Authentication is now integrated
 2. Customize Google Sign-In button appearance (optional)
 3. Add Firebase Analytics (optional)
 4. Implement Firebase Realtime Database (optional)
@@ -294,3 +294,4 @@ For issues:
 **Created**: 2024
 **Firebase SDK Version**: 10.7.0
 **Firebase Admin SDK Version**: 12.0.0
+

@@ -1,4 +1,4 @@
-# Tribe Tracker
+﻿# Parigam
 
 A TypeScript web application for managing tribes, tracking expenses, and monitoring member locations using Google Maps. Built with Express.js, TypeORM, and SQLite.
 
@@ -70,11 +70,11 @@ npx ts-node test-login.ts
 ```
 
 This script will:
-1. ✅ Test database connection
-2. 📋 List all existing users
-3. ➕ Create a test user (if not exists)
-4. 🔐 Verify login credentials work
-5. 📝 Display test credentials for manual testing
+1. âœ… Test database connection
+2. ðŸ“‹ List all existing users
+3. âž• Create a test user (if not exists)
+4. ðŸ” Verify login credentials work
+5. ðŸ“ Display test credentials for manual testing
 
 Open browser to http://localhost:3000 to access the login page.
 

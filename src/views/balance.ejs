@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
-  <title>Balance - Tribe Tracker</title>
+  <title>Balance - Parigam</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
@@ -284,7 +284,7 @@
           const creditorName = this.getAttribute('data-creditor-name');
           const debtorName = this.getAttribute('data-debtor-name');
           
-          const message = `Settle ₹${parseFloat(amount).toFixed(2)} from ${debtorName} to ${creditorName}?`;
+          const message = `Settle â‚¹${parseFloat(amount).toFixed(2)} from ${debtorName} to ${creditorName}?`;
           
           if (confirm(message)) {
             fetch('/settle', {
@@ -322,7 +322,7 @@
   <%- include('header.ejs') %>
   <main>
     <div style="text-align: center; margin-bottom: 20px;">
-      <a href="/menu" style="display: inline-block; padding: 10px 20px; background-color: #FF9800; color: white; text-decoration: none; border-radius: 4px; font-size: 13px; transition: background-color 0.3s ease;" onmouseover="this.style.backgroundColor='#F57C00'" onmouseout="this.style.backgroundColor='#FF9800'">← Back to Menu</a>
+      <a href="/menu" style="display: inline-block; padding: 10px 20px; background-color: #FF9800; color: white; text-decoration: none; border-radius: 4px; font-size: 13px; transition: background-color 0.3s ease;" onmouseover="this.style.backgroundColor='#F57C00'" onmouseout="this.style.backgroundColor='#FF9800'">â† Back to Menu</a>
     </div>
     
     <h1>Your Expenses Balance</h1>
@@ -343,7 +343,7 @@
       <h3 style="margin-top: 0; color: #333;">Settlement Details</h3>
       <div class="settlement-info">
         <div class="settlement-section">
-          <h4>💚 Who Owes Me</h4>
+          <h4>ðŸ’š Who Owes Me</h4>
           <% if (whoOwesMe && Object.keys(whoOwesMe).length > 0) { %>
             <ul>
               <% Object.entries(whoOwesMe).forEach(([debtorId, data]) => { %>
@@ -351,7 +351,7 @@
                   <li class="settlement-item">
                     <div>
                       <span><%= data.name %></span>
-                      <span class="settlement-amount positive">₹<%= data.amount.toFixed(2) %></span>
+                      <span class="settlement-amount positive">â‚¹<%= data.amount.toFixed(2) %></span>
                     </div>
                     <button class="settle-button" 
                             data-creditor-id="<%= userId %>"
@@ -369,7 +369,7 @@
         </div>
         
         <div class="settlement-section">
-          <h4>❤️ I Need To Pay</h4>
+          <h4>â¤ï¸ I Need To Pay</h4>
           <% if (whoINeedToPay && Object.keys(whoINeedToPay).length > 0) { %>
             <ul>
               <% Object.entries(whoINeedToPay).forEach(([payerId, data]) => { %>
@@ -377,7 +377,7 @@
                   <li class="settlement-item">
                     <div>
                       <span><%= data.name %></span>
-                      <span class="settlement-amount negative">₹<%= data.amount.toFixed(2) %></span>
+                      <span class="settlement-amount negative">â‚¹<%= data.amount.toFixed(2) %></span>
                     </div>
                     <button class="settle-button" 
                             data-creditor-id="<%= payerId %>"
@@ -497,11 +497,11 @@
                 <td><%= expense.description %></td>
                 <td><%= expense.tribe ? expense.tribe.name : (expense.trip && expense.trip.tribe ? expense.trip.tribe.name : 'N/A') %></td>
                 <td><%= expense.trip ? expense.trip.name : 'N/A' %></td>
-                <td class="amount">₹<%= parseFloat(expense.amount).toFixed(2) %></td>
+                <td class="amount">â‚¹<%= parseFloat(expense.amount).toFixed(2) %></td>
                 <td><%= expense.payer ? expense.payer.name : 'N/A' %></td>
                 <td><%= numParticipants %> person(s)</td>
-                <td class="amount">₹<%= yourShare.toFixed(2) %></td>
-                <td class="<%= isSettled ? 'balance-settled' : (balance >= 0 ? 'balance-positive' : 'balance-negative') %>"><%= isSettled ? 'Settled' : ('₹' + Math.abs(balance).toFixed(2) + ' ' + (balance >= 0 ? '(Get Back)' : '(Owe)')) %></td>
+                <td class="amount">â‚¹<%= yourShare.toFixed(2) %></td>
+                <td class="<%= isSettled ? 'balance-settled' : (balance >= 0 ? 'balance-positive' : 'balance-negative') %>"><%= isSettled ? 'Settled' : ('â‚¹' + Math.abs(balance).toFixed(2) + ' ' + (balance >= 0 ? '(Get Back)' : '(Owe)')) %></td>
               </tr>
             <% }); %>
             </tbody>
@@ -521,3 +521,4 @@
   <%- include('footer.ejs') %>
 </body>
 </html>
+

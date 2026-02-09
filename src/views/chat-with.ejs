@@ -530,7 +530,7 @@
       }
 
       body {
-        padding-top: 70px !important;
+        padding-top: 0 !important;
       }
 
       .chat-header {
@@ -544,11 +544,12 @@
         flex-shrink: 0;
         justify-content: flex-start;
         height: 50px;
+        margin-top: 70px;
       }
 
       .chat-container {
-        height: calc(100vh - 70px);
-        max-height: calc(100vh - 70px);
+        height: 100vh;
+        max-height: 100vh;
         padding-bottom: 0;
         display: flex;
         flex-direction: column;

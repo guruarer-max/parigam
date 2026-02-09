@@ -27,17 +27,19 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
-      padding-top: 70px !important;
+      padding-top: var(--header-height) !important;
+      padding-bottom: var(--footer-height) !important;
       display: flex;
       flex-direction: column;
       background: #f0f0f0;
       font-family: Arial, sans-serif;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      position: relative;
       box-sizing: border-box;
+    }
+
+    body.chat-page {
+      padding-top: var(--header-height) !important;
+      padding-bottom: var(--footer-height) !important;
     }
 
     .chat-container {
@@ -289,6 +291,9 @@
       background: transparent;
       border: none;
       transition: all 0.2s;
+      height: 40px;
+      line-height: 40px;
+      align-self: center;
     }
 
     .send-link:hover {
@@ -316,6 +321,9 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      height: 40px;
+      line-height: 40px;
+      align-self: center;
       border: none !important;
       background: transparent !important;
       outline: none !important;
@@ -482,12 +490,12 @@
 
       .input-area {
         display: grid !important;
-        grid-template-columns: 2.5% 75% 1% 10% 1% 10% 0.5%;
+        grid-template-columns: 2.5% 75% 10% 10% 0.5%;
         padding: 8px 0 !important;
         gap: 0;
         min-height: 56px;
         max-height: 108px;
-        align-items: end;
+        align-items: center;
         position: static !important;
         bottom: auto !important;
         top: auto !important;
@@ -519,7 +527,7 @@
       }
 
       .attach-btn {
-        grid-column: 4;
+        grid-column: 3;
         color: #FF9800 !important;
         background: transparent !important;
         padding: 0 !important;
@@ -541,7 +549,7 @@
       }
 
       .send-link {
-        grid-column: 6;
+        grid-column: 4;
         color: #FF9800 !important;
         background: transparent !important;
         flex-shrink: 0 !important;
@@ -571,8 +579,17 @@
         max-height: 100dvh;
       }
 
+      body.chat-page {
+        padding-top: var(--header-height) !important;
+        padding-bottom: var(--footer-height) !important;
+      }
+
       body {
-        padding-top: 0 !important;
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
       }
 
       .chat-header {
@@ -586,12 +603,12 @@
         flex-shrink: 0;
         justify-content: flex-start;
         height: 50px;
-        margin-top: 70px !important;
+        margin: 0;
       }
 
       .chat-container {
-        height: calc(100vh - 70px);
-        max-height: calc(100vh - 70px);
+        height: calc(100vh - var(--header-height) - var(--footer-height));
+        max-height: calc(100vh - var(--header-height) - var(--footer-height));
         padding: 0;
         margin: 0;
         display: flex;
@@ -858,7 +875,7 @@
       </div>
       <div class="chat-header-info">
         <div class="chat-header-name"><%= group.name %></div>
-        <div class="chat-header-subtitle"><%= groupType === 'tribe' ? 'ðŸ˜ï¸ Tribe Chat' : 'âœˆï¸ Trip Chat' %></div>
+        <div class="chat-header-subtitle"><%= groupType === 'tribe' ? 'Tribe Chat' : 'Trip Chat' %></div>
       </div>
     </div>
 

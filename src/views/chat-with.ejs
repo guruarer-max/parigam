@@ -6,6 +6,11 @@
   <title>Chat with <%= selectedUser.name %> - Tribe Tracker</title>
   <link rel="stylesheet" href="/views/styles.css">
   <style>
+    :root {
+      --vh: 1vh;
+      --chat-input-height: 56px;
+    }
+
     html, body {
       margin: 0 !important;
       padding: 0 !important;
@@ -26,8 +31,6 @@
     body {
       padding-top: 70px !important;
     }
-
-
 
     .chat-container {
       display: flex;
@@ -174,12 +177,15 @@
       overflow-y: auto;
       overflow-x: hidden;
       padding: 10px;
+      padding-bottom: 56px;
       display: flex;
       flex-direction: column;
       gap: 0;
       -webkit-overflow-scrolling: touch;
       min-height: 0;
-      max-height: calc(100% - 56px);
+      height: 100%;
+      max-height: none;
+      box-sizing: border-box;
       overscroll-behavior-y: contain;
       overscroll-behavior-x: none;
       touch-action: pan-y;
@@ -245,7 +251,13 @@
       margin-top: 2px;
     }
 
-    .input-area {\n      background: white;\n      padding: 8px 10px;\n      margin: 0;\n      border-top: 1px solid #ddd;\n      border: 2px solid green;\n      display: flex;\n      gap: 8px;
+    .input-area {
+      background: white;
+      padding: 8px 10px;
+      margin: 0;
+      border-top: 1px solid #ddd;
+      display: flex;
+      gap: 8px;
       align-items: center;
       justify-content: flex-start;
       flex-shrink: 0;
@@ -253,10 +265,11 @@
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 100;
+      z-index: 1100;
       min-height: 56px;
       box-sizing: border-box;
       width: 100%;
+      height: 56px;
     }
 
     .message-input {
@@ -320,14 +333,51 @@
     }
 
     @media (max-width: 768px) {
+      :root {
+        --chat-input-height: 56px;
+      }
+
+      html, body {
+        height: calc(var(--vh) * 100);
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
       body {
-        padding-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      body.chat-page {
+        display: flex !important;
+        flex-direction: column !important;
+        height: calc(var(--vh) * 100) !important;
+        min-height: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        overflow: hidden !important;
+      }
+
+      header.main-header {
+        flex-shrink: 0;
+        height: 70px !important;
+        max-height: 70px !important;
+        z-index: 2000 !important;
       }
 
       .chat-header {
         padding: 5px 8px;
         gap: 8px;
         margin-top: 0;
+        height: 50px;
+        flex-shrink: 0;
       }
 
       .chat-header-avatar {
@@ -349,13 +399,22 @@
       }
 
       .chat-container {
-        height: calc(100% - 70px);
-        padding-bottom: 44px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
       }
 
       .messages {
+        flex: 1;
+        min-height: 0;
         padding: 8px;
-        max-height: calc(100% - 44px);
+        padding-bottom: 8px;
+        box-sizing: border-box;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-padding-top: 50px;
       }
 
       .message {
@@ -380,67 +439,83 @@
       }
 
       .input-area {
-        padding: 0 6px;
-        gap: 4px;
-        min-height: 44px;
-        align-items: center;
-        justify-content: flex-start;
-        flex-wrap: nowrap;
-        border: 2px solid cyan;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
+        display: grid !important;
+        grid-template-columns: 2.5% 75% 1% 10% 1% 10% 0.5%;
+        padding: 8px 0 !important;
+        gap: 0;
+        min-height: 56px;
+        max-height: 108px;
+        align-items: end;
+        position: static !important;
+        bottom: auto !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        width: 100% !important;
+        flex-shrink: 0;
+        z-index: 1100 !important;
+        background: white !important;
+        box-sizing: border-box !important;
       }
 
       .message-input {
-        flex: 1 1 auto;
+        grid-column: 2;
         min-width: 0;
-        min-height: 32px;
-        padding: 6px 10px;
+        height: 40px;
+        min-height: 40px;
+        max-height: 92px;
+        padding: 6px 12px !important;
         font-size: 13px;
         width: 100%;
-        max-width: calc(100% - 64px);
+        margin: 0;
+        border: 1px solid #ddd !important;
+        border-radius: 8px;
+        resize: none;
+        line-height: 1.5;
+        box-sizing: border-box;
+        overflow-y: auto;
       }
 
       .attach-btn {
+        grid-column: 4;
         color: #FF9800 !important;
         background: transparent !important;
-        padding: 4px !important;
+        padding: 0 !important;
         margin: 0 !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
         flex-shrink: 0 !important;
-        width: 28px !important;
-        height: 28px !important;
+        width: 100% !important;
+        height: 40px !important;
         border: none !important;
       }
 
       .attach-btn svg {
-        width: 20px !important;
-        height: 20px !important;
+        width: 24px !important;
+        height: 24px !important;
         display: block !important;
         flex-shrink: 0 !important;
       }
 
       .send-link {
+        grid-column: 6;
         color: #FF9800 !important;
         background: transparent !important;
         flex-shrink: 0 !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        padding: 4px !important;
+        padding: 0 !important;
         margin: 0 !important;
-        width: 28px !important;
-        height: 28px !important;
+        width: 100% !important;
+        height: 40px !important;
         border: none !important;
       }
 
       .send-link svg {
-        width: 20px !important;
-        height: 20px !important;
+        width: 24px !important;
+        height: 24px !important;
         display: block !important;
         flex-shrink: 0 !important;
       }
@@ -465,34 +540,39 @@
         flex-shrink: 0;
         justify-content: flex-start;
         height: 50px;
-        border: 2px solid red;
       }
 
       .chat-container {
         height: calc(100vh - 70px);
         max-height: calc(100vh - 70px);
-        border: 2px solid blue;
-        padding-bottom: 56px;
+        padding-bottom: 0;
+        display: flex;
+        flex-direction: column;
       }
 
       .messages {
-        border: 2px solid purple;
-        max-height: calc(100% - 56px);
+        height: 100%;
+        padding-bottom: 116px;
+        box-sizing: border-box;
+        overflow-y: auto;
       }
 
       .input-area {
         display: flex !important;
         align-items: center;
         justify-content: flex-start;
-        padding: 8px 10px;
+        padding: 8px 10px !important;
         gap: 8px;
         min-height: 56px;
+        height: 56px;
         flex-shrink: 0;
-        border: 2px solid orange;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
+        position: fixed !important;
+        bottom: 60px !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 1100 !important;
+        background: white !important;
+        box-sizing: border-box !important;
       }
 
       .message-input {
@@ -502,13 +582,29 @@
       }
 
       .attach-btn {
-        color: #FF9800;
-        background: transparent;
+        color: #FF9800 !important;
+        background: transparent !important;
         padding: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border: none;
+        border: none !important;
+        box-shadow: none;
+        outline: none;
+      }
+
+      .attach-btn:focus,
+      .attach-btn:focus-visible {
+        outline: none;
+        box-shadow: none;
+      }
+
+      .attach-btn svg {
+        fill: currentColor !important;
+      }
+
+      .attach-btn svg path {
+        fill: currentColor !important;
       }
 
       .send-link {
@@ -804,32 +900,21 @@
 
   <script src="https://cdn.socket.io/4.5.4/socket.io.js"></script>
   <script>
-    // ===== WEB VIEW DEBUG LOGGING =====
-    console.log('[WEB-CHAT] Individual chat page loaded');
-    
-    // Log container information
-    const chatHeader = document.querySelector('.chat-header');
-    const chatContainer = document.querySelector('.chat-container');
-    const messagesContainer = document.querySelector('.messages');
-    const inputArea = document.querySelector('.input-area');
-    
-    console.log('[WEB-CHAT] DOM Elements:');
-    console.log('  - chat-header:', !!chatHeader, chatHeader ? `${chatHeader.offsetWidth}x${chatHeader.offsetHeight}px` : 'NOT FOUND');
-    console.log('  - chat-container:', !!chatContainer, chatContainer ? `${chatContainer.offsetWidth}x${chatContainer.offsetHeight}px` : 'NOT FOUND');
-    console.log('  - messages:', !!messagesContainer, messagesContainer ? `${messagesContainer.offsetWidth}x${messagesContainer.offsetHeight}px` : 'NOT FOUND');
-    console.log('  - input-area:', !!inputArea, inputArea ? `${inputArea.offsetWidth}x${inputArea.offsetHeight}px` : 'NOT FOUND');
-    
-    // Log computed styles for containers
-    if (chatHeader) console.log('[WEB-CHAT] chat-header styles:', {border: getComputedStyle(chatHeader).border, position: getComputedStyle(chatHeader).position});
-    if (chatContainer) console.log('[WEB-CHAT] chat-container styles:', {border: getComputedStyle(chatContainer).border, height: getComputedStyle(chatContainer).height});
-    if (inputArea) console.log('[WEB-CHAT] input-area styles:', {border: getComputedStyle(inputArea).border, display: getComputedStyle(inputArea).display, alignItems: getComputedStyle(inputArea).alignItems});
-    
-    console.log('[DEBUG] Chat script loading...');
+    (function() {
+      function setVh() {
+        const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        document.documentElement.style.setProperty('--vh', `${height * 0.01}px`);
+      }
+
+      setVh();
+      window.addEventListener('resize', setVh);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', setVh);
+      }
+    })();
+
     const selectedUserId = <%= selectedUser.id %>;
     const currentUserId = <%= user.id %>;
-    
-    console.log('[DEBUG] Current user ID:', currentUserId);
-    console.log('[DEBUG] Selected user ID:', selectedUserId);
     
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
@@ -841,20 +926,15 @@
     const attachSendBtn = document.getElementById('attachSendBtn');
     let selectedFile = null;
 
-    console.log('[DEBUG] DOM elements loaded:');
-    console.log('[DEBUG] - messageInput:', !!messageInput);
-    console.log('[DEBUG] - sendBtn:', !!sendBtn);
-    console.log('[DEBUG] - attachBtn:', !!attachBtn);
-    console.log('[DEBUG] - attachSelectModal:', !!attachSelectModal);
-    console.log('[DEBUG] - attachFileInput:', !!attachFileInput);
-    console.log('[DEBUG] - attachFileName:', !!attachFileName);
-    console.log('[DEBUG] - attachCancelBtn:', !!attachCancelBtn);
-    console.log('[DEBUG] - attachSendBtn:', !!attachSendBtn);
+
 
     // Auto-resize textarea
     messageInput.addEventListener('input', function() {
       this.style.height = 'auto';
-      this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+      this.style.height = Math.min(this.scrollHeight, 92) + 'px';
+      if (typeof window.updateChatLayout === 'function') {
+        window.updateChatLayout();
+      }
     });
 
     // Send message on Enter (Shift+Enter for new line)
@@ -866,25 +946,20 @@
     });
 
     sendBtn.addEventListener('click', () => {
-      console.log('[DEBUG] Send button clicked');
       sendMessage();
     });
     attachBtn.addEventListener('click', () => {
-      console.log('[DEBUG] Attach button clicked');
       openAttachModal();
     });
     attachCancelBtn.addEventListener('click', () => {
-      console.log('[DEBUG] Cancel button clicked');
       closeAttachModal();
     });
     attachSendBtn.addEventListener('click', () => {
-      console.log('[DEBUG] Attach send button clicked');
       sendAttachment();
     });
     attachFileInput.addEventListener('change', handleAttachSelection);
 
     function openAttachModal() {
-      console.log('[DEBUG] Opening attach modal');
       attachSelectModal.classList.add('active');
       attachFileInput.value = '';
       attachFileName.textContent = 'No file selected';
@@ -892,25 +967,19 @@
     }
 
     function closeAttachModal() {
-      console.log('[DEBUG] Closing attach modal');
       attachSelectModal.classList.remove('active');
     }
 
     function handleAttachSelection(e) {
-      console.log('[DEBUG] File input changed');
       const file = e.target.files[0];
       if (!file) {
-        console.log('[DEBUG] No file selected');
         return;
       }
-
-      console.log('[DEBUG] File selected:', file.name, 'Type:', file.type, 'Size:', file.size);
 
       const videoTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime', 'video/x-msvideo'];
       const isVideo = videoTypes.some(vt => file.type.startsWith('video/')) ||
                       /\.(mp4|webm|ogg|mov|avi|mkv|flv|wmv)$/i.test(file.name);
       if (isVideo) {
-        console.warn('[DEBUG] Video file rejected');
         alert('Unsupported type of media');
         attachFileInput.value = '';
         selectedFile = null;
@@ -933,7 +1002,6 @@
       const isAllowed = allowedTypes.some(at => file.type === at) ||
                         /\.(jpg|jpeg|png|gif|webp|pdf|doc|docx|xls|xlsx|txt|zip|rar)$/i.test(file.name);
       if (!isAllowed) {
-        console.warn('[DEBUG] File type not allowed:', file.type);
         alert('File type not supported. Please upload an image or document.');
         attachFileInput.value = '';
         selectedFile = null;
@@ -943,22 +1011,16 @@
 
       selectedFile = file;
       attachFileName.textContent = file.name;
-      console.log('[DEBUG] File accepted and stored:', file.name);
     }
 
     function emitDirectMessage(payload) {
-      console.log('[DEBUG] emitDirectMessage called with payload:', payload);
       if (!window.socket || !window.socket.connected) {
-        console.log('[DEBUG] Socket not connected, creating new socket');
         window.socket = io();
         window.socket.on('connect', () => {
-          console.log('[DEBUG] Socket connected');
           window.socket.emit('join_user_room', currentUserId);
-          console.log('[DEBUG] Emitting send-message event');
           window.socket.emit('send-message', payload);
         });
       } else {
-        console.log('[DEBUG] Socket already connected, emitting send-message');
         window.socket.emit('send-message', payload);
       }
     }
@@ -974,7 +1036,7 @@
       });
 
       messageInput.value = '';
-      messageInput.style.height = 'auto';
+      messageInput.style.height = '40px';
       
       // Keep keyboard visible on mobile after sending
       setTimeout(() => {
@@ -983,25 +1045,15 @@
     }
 
     function sendAttachment() {
-      console.log('[DEBUG] sendAttachment called');
-      console.log('[DEBUG] selectedFile:', selectedFile);
-      
       if (!selectedFile) {
-        console.warn('[DEBUG] No file selected');
         alert('Please select a file first.');
         return;
       }
 
       const content = messageInput.value.trim();
-      console.log('[DEBUG] Message content:', content);
-      console.log('[DEBUG] File name:', selectedFile.name);
-      console.log('[DEBUG] File type:', selectedFile.type);
-      console.log('[DEBUG] File size:', selectedFile.size);
 
       const formData = new FormData();
       formData.append('file', selectedFile);
-      
-      console.log('[DEBUG] FormData created, starting upload to /api/upload-message-file');
 
       fetch('/api/upload-message-file', {
         method: 'POST',
@@ -1009,32 +1061,20 @@
         credentials: 'include'
       })
       .catch(fetchError => {
-        console.error('[DEBUG] FETCH NETWORK ERROR:', fetchError);
-        console.error('[DEBUG] Fetch error type:', fetchError.name);
-        console.error('[DEBUG] Fetch error message:', fetchError.message);
         alert('Network error uploading file. Please check your connection.');
         return Promise.reject(fetchError);
       })
       .then(res => {
-        console.log('[DEBUG] Upload response received, status:', res.status);
         if (!res.ok) {
-          console.error('[DEBUG] Upload failed with status:', res.status);
           throw new Error(`Upload failed with status ${res.status}`);
         }
         return res.json();
       })
       .then(data => {
-        console.log('[DEBUG] Parse JSON response:', data);
         if (!data || !data.success) {
-          console.error('[DEBUG] Upload failed - success flag false or no data');
           alert('File upload failed. Please try again.');
           return;
         }
-
-        console.log('[DEBUG] Upload successful, emitting message with file');
-        console.log('[DEBUG] File URL:', data.fileUrl);
-        console.log('[DEBUG] File name:', data.fileName);
-        console.log('[DEBUG] File type:', data.fileType);
 
         emitDirectMessage({
           senderId: currentUserId,
@@ -1046,11 +1086,10 @@
         });
 
         messageInput.value = '';
-        messageInput.style.height = 'auto';
+        messageInput.style.height = '40px';
         selectedFile = null;
         attachFileInput.value = '';
         attachFileName.textContent = 'No file selected';
-        console.log('[DEBUG] Closing attach modal');
         closeAttachModal();
         
         // Keep keyboard visible on mobile after sending attachment
@@ -1059,9 +1098,6 @@
         }, 50);
       })
       .catch(err => {
-        console.error('[DEBUG] Upload error caught:', err);
-        console.error('[DEBUG] Error message:', err.message);
-        console.error('[DEBUG] Error stack:', err.stack);
         alert('File upload error. Please try again.');
       });
     }
@@ -1071,18 +1107,16 @@
 
     // Handle connection errors
     window.socket.on('connect_error', (error) => {
-      console.error('Socket connection error:', error);
+      // Connection error
     });
 
     // Handle message errors
     window.socket.on('message-error', (data) => {
-      console.error('Message error:', data.error);
       alert('Failed to send message. Please try again.');
     });
 
     // Join user room
     window.socket.on('connect', () => {
-      console.log('Socket connected, joining room for user:', currentUserId);
       window.socket.emit('join_user_room', currentUserId);
     });
 
@@ -1259,24 +1293,15 @@
       const chatHeader = document.querySelector('.chat-header');
       const messagesEl = document.getElementById('messagesContainer');
       const inputArea = document.querySelector('.input-area');
+      const mainHeader = document.querySelector('header.main-header');
       const headerHeight = 70; // Fixed header height
       const isDesktop = window.matchMedia('(min-width: 769px)').matches;
-      
-      console.log('===== CHAT-WITH DEBUG =====');
-      console.log('Chat Container:', chatContainer);
-      console.log('Chat Header:', chatHeader);
-      console.log('Messages Container:', messagesEl);
-      console.log('Input Area:', inputArea);
-      console.log('Is Desktop:', isDesktop);
-      console.log('Header Height:', headerHeight);
-      console.log('Window innerHeight:', window.innerHeight);
-      console.log('Chat Header Position:', chatHeader ? window.getComputedStyle(chatHeader).position : 'N/A');
-      console.log('Chat Header Margin-Top:', chatHeader ? window.getComputedStyle(chatHeader).marginTop : 'N/A');
-      console.log('Chat Header Top:', chatHeader ? window.getComputedStyle(chatHeader).top : 'N/A');
       
       function updateLayout() {
         if (isDesktop) {
           chatContainer.style.height = '';
+          messagesEl.style.height = '';
+          messagesEl.style.maxHeight = '';
           return;
         }
 
@@ -1284,10 +1309,27 @@
         const viewportHeight = window.visualViewport
           ? window.visualViewport.height
           : window.innerHeight;
+        const viewportOffsetTop = window.visualViewport
+          ? window.visualViewport.offsetTop
+          : 0;
 
         // Set the chat container height to fill available space
-        console.log('updateLayout - viewportHeight:', viewportHeight, 'setting container height to:', (viewportHeight - headerHeight));
-        chatContainer.style.height = (viewportHeight - headerHeight) + 'px';
+        const availableHeight = viewportHeight + viewportOffsetTop;
+        const mainHeaderHeight = mainHeader ? mainHeader.offsetHeight : headerHeight;
+        chatContainer.style.height = availableHeight + 'px';
+        chatContainer.style.boxSizing = 'border-box';
+        chatContainer.style.paddingTop = mainHeaderHeight + 'px';
+
+        const chatHeaderHeight = chatHeader ? chatHeader.offsetHeight : 0;
+        if (inputArea && messageInput) {
+          const inputHeight = Math.min(messageInput.scrollHeight, 92);
+          const inputAreaHeight = inputHeight + 16; // 8px top + 8px bottom
+          inputArea.style.height = inputAreaHeight + 'px';
+        }
+        const inputAreaHeight = inputArea ? inputArea.offsetHeight : 0;
+        const messagesHeight = Math.max(0, availableHeight - mainHeaderHeight - chatHeaderHeight - inputAreaHeight);
+        messagesEl.style.height = messagesHeight + 'px';
+        messagesEl.style.maxHeight = messagesHeight + 'px';
 
         // Scroll messages to bottom to keep latest visible
         messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -1324,6 +1366,8 @@
           e.preventDefault();
         }
       }, { passive: false });
+
+      window.updateChatLayout = updateLayout;
 
       // Initial layout
       updateLayout();

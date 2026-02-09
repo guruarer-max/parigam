@@ -71,19 +71,19 @@
     .filter-buttons {
       width: 100%;
       display: flex;
-      gap: 0;
+      gap: 10px;
       justify-content: flex-start;
-      padding: 0 !important;
+      padding: 12px 15px;
       margin: 0 !important;
       box-sizing: border-box;
       border-bottom: 1px solid #eee;
       background: white;
       overflow: visible;
-      border: 2px solid yellow;
+      align-items: center;
     }
 
     .filter-btn {
-      padding: 0 !important;
+      padding: 8px 16px;
       margin: 0 !important;
       border: 1px solid #FF9800;
       background: white;
@@ -93,13 +93,13 @@
       font-size: 13px;
       font-weight: 500;
       transition: all 0.2s ease;
-      flex: 0 1 auto;
+      flex: 1 1 0;
       overflow: visible;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
-      height: 32px;
-      min-width: 32px;
+      height: auto;
+      min-width: 0;
       white-space: nowrap;
     }
 
@@ -367,18 +367,27 @@
 
     @media (max-width: 768px) {
       body {
-        padding-bottom: 70px !important;
-        border: 2px solid red;
+        padding-top: 60px !important;
+        padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+        height: calc((var(--vh, 1vh) * 100));
       }
 
       .container {
-        height: calc(100vh - 140px);
-        border: 2px solid blue;
+        height: calc((var(--vh, 1vh) * 100) - 60px - 60px - env(safe-area-inset-bottom, 0px));
+        min-height: 0;
+        overflow: hidden;
       }
 
       .chat-header {
         padding: 15px;
-        border: 2px solid green;
+      }
+
+      .chat-list-header {
+        padding-bottom: 1px;
+      }
+
+      .search-box {
+        padding: 8px 12px;
       }
 
       .chat-header h1 {
@@ -386,17 +395,26 @@
       }
 
       .filter-buttons {
-        border: 2px solid yellow !important;
-        padding: 0 !important;
+        padding: 1px 12px 0 !important;
         margin: 0 !important;
       }
 
+      .filter-btn {
+        flex: 1 1 0;
+      }
+
       .chat-list {
-        border: 2px solid orange;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        -webkit-overflow-scrolling: touch;
       }
 
       .chat-list-items {
-        border: 2px solid purple;
+        height: 100%;
+        overflow-y: auto;
+        padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+        box-sizing: border-box;
       }
 
       /* Hide notification dots on mobile chat items */
@@ -416,6 +434,17 @@
         height: 22px;
         top: 2px;
         right: 2px;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .filter-buttons {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+
+      .filter-btn {
+        flex: 0 0 calc(((100% - 12px) / 3) * 0.5);
       }
     }
   </style>

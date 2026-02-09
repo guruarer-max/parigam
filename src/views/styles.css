@@ -240,6 +240,10 @@ body {
   padding-bottom: 60px !important;
 }
 
+body.chat-page {
+  padding-bottom: var(--footer-height) !important;
+}
+
 main {
   flex: 1 !important;
   width: 100% !important;

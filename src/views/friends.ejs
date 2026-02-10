@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
   <title>Friends - Parigam</title>
@@ -7,24 +7,21 @@
   <style>
     * { box-sizing: border-box; }
     
-    html {
+    html, body {
       height: 100%;
       width: 100%;
       margin: 0;
       padding: 0;
       overflow: hidden;
+      border: 2px solid black;
     }
 
     body {
-      height: 100%;
-      width: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
       background-color: #f0f0f0;
       font-family: Arial, sans-serif;
+      border: 3px solid purple;
     }
 
     main {
@@ -32,27 +29,59 @@
       top: 70px;
       left: 0;
       right: 0;
-      bottom: 70px;
+      bottom: 60px;
       max-width: 100%;
       width: 100%;
-      padding: 12px;
+      padding: 0 !important;
       margin: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      border: 3px solid red;
     }
-    h1 { color: #333; text-align: center; margin: 12px 0 15px; font-size: 20px; }
-    h2 { color: #555; margin: 15px 0 12px; border-bottom: 2px solid #FF9800; padding-bottom: 8px; font-size: 16px; }
+
+    h1 { display: none; }
+    h2 { color: #555; margin: 0; border: none; padding: 0; font-size: 16px; }
     
     /* Tabs - Mobile Responsive */
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 0; border-bottom: 2px solid #eee; padding: 0; width: 100%; }
-    .tab-btn { background: none; border: none; padding: 8px 4px; cursor: pointer; font-size: 11px; color: #666; border-bottom: 3px solid transparent; white-space: normal; word-break: break-word; transition: color 0.2s; text-align: center; }
+    .tabs { display: flex; gap: 2px; margin: 0 !important; margin-bottom: 2px !important; padding: 0 0 5px 0 !important; width: 100vw !important; border-bottom: 2px solid #eee; position: relative; left: 50%; right: 50%; transform: translateX(-50%); background: #fff; border: 3px solid orange !important; }
+    .tab-btn { flex: 1 1 0; background: none; border: none; margin: 0 !important; padding: 4px 0 !important; cursor: pointer; font-size: 11px; color: #666; border-bottom: 3px solid transparent; white-space: normal; word-break: break-word; transition: color 0.2s; text-align: center; min-width: 0; height: 26.6px !important; border-radius: 0; position: relative; overflow: visible; }
+    .tab-btn:last-child { margin-right: 1px !important; }
+    .tab-btn .request-badge { position: absolute; top: 2px; right: 6px; z-index: 2; }
     .tab-btn.active { color: #FF9800; border-bottom-color: #FF9800; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
+    .tab-content { display: none; flex: 1 1 auto; overflow: hidden; border: 3px solid cyan; min-height: 0; }
+    .tab-content.active { display: flex; flex-direction: column; border: 3px solid cyan; min-height: 0; }
     
-    /* Card Grid - Mobile First */
-    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; width: 100%; }
-    .user-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 12px; text-align: center; transition: transform 0.2s, box-shadow 0.2s; width: 100%; }
+    /* Tab header styling */
+    .tab-header { padding: 0 12px; border-bottom: 3px solid blue; flex-shrink: 0; border: 3px solid blue !important; }
+    
+    /* Tab list container - scrollable */
+    .tab-list-container { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; border-left: 3px solid green; border-right: 3px solid green; border: 3px solid green !important; min-height: 0; max-height: calc(100vh - 270px); }
+    
+    /* Tab footer with action buttons */
+    .tab-footer { padding: 0 !important; margin: 0 !important; background: #fff; border-top: 3px solid violet; text-align: right; display: flex; gap: 0; justify-content: flex-end; flex-shrink: 0; align-items: center; border: 3px solid violet !important; }
+    
+    /* Table for mobile/tablet */
+    .tab-table-view { display: block; overflow-y: auto; border: 2px dashed brown; }
+    .tab-cards-view { display: none; border: 2px dashed brown; }
+    
+    .user-table { width: 100%; border-collapse: collapse; border: 1px solid yellow; }
+    .user-table thead { background: #f5f5f5; position: sticky; top: 0; z-index: 10; }
+    .user-table th { padding: 10px 8px; text-align: left; font-weight: bold; font-size: 12px; border-bottom: 1px solid #ddd; }
+    .user-table td { padding: 10px 8px; border-bottom: 1px solid #eee; font-size: 13px; vertical-align: middle; }
+    .user-table th { vertical-align: middle; }
+    .user-table tr { vertical-align: middle; }
+    .checkbox-cell, .avatar-cell { vertical-align: middle !important; }
+    .avatar-img, .user-name, .user-email { vertical-align: middle !important; }
+    .user-table tr:hover { background: #f9f9f9; }
+    .checkbox-cell { width: 32px; }
+    .avatar-cell { width: 40px; padding: 8px 4px !important; }
+    .avatar-img { width: 32px; height: 32px; border-radius: 50%; background: #FF9800; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; overflow: hidden; flex-shrink: 0; }
+    .avatar-img img { width: 100%; height: 100%; object-fit: cover; }
+    
+    /* Card grid */
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 12px; border: 2px dashed gold; }
+    .user-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 12px; text-align: center; transition: transform 0.2s, box-shadow 0.2s; width: 100%; border: 2px solid lime; }
     .user-card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
     .user-profile-section { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
     .user-profile-pic { width: 40px; height: 40px; background: #FF9800; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; flex-shrink: 0; overflow: hidden; border-radius: 8px; }
@@ -61,7 +90,8 @@
     .user-name { font-weight: bold; color: #333; font-size: 14px; margin: 0; word-break: break-word; }
     .user-email { color: #666; font-size: 11px; word-break: break-all; margin: 4px 0 0; }
     .action-buttons { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; width: 100%; }
-    .action-btn { background: #FF9800; color: white; border: none; padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; flex: 1; min-width: 60px; transition: background 0.2s; }
+    
+    .action-btn { background: #FF9800; color: white; border: none; padding: 0 !important; border-radius: 4px; cursor: pointer; font-size: 11px; width: 50%; transition: background 0.2s; height: auto; line-height: 28px; }
     .action-btn:active { background: #F57C00; }
     .action-btn:hover { background: #F57C00; }
     .action-btn.secondary { background: #2196F3; }
@@ -71,24 +101,24 @@
     .action-btn.danger:active { background: #d32f2f; }
     .action-btn.danger:hover { background: #d32f2f; }
     .action-btn:disabled { background: #ccc; cursor: not-allowed; }
+    
     .empty-state { text-align: center; color: #666; padding: 30px 10px; width: 100%; }
     .empty-state-icon { font-size: 40px; margin-bottom: 12px; }
     .empty-state p { margin: 8px 0; font-size: 12px; }
-    .request-badge { background: #f44336; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; }
-    .friend-status { color: #4CAF50; font-weight: bold; padding: 8px; background: #E8F5E9; border-radius: 4px; margin-bottom: 10px; font-size: 13px; }
-    .back-button { text-align: center; margin: 20px 0 15px; width: 100%; }
-    .back-button a { color: #2196F3; text-decoration: none; padding: 10px 15px; border: 2px solid #2196F3; border-radius: 4px; display: inline-block; font-size: 13px; transition: all 0.2s; }
-    .back-button a:active { background: #E3F2FD; }
-    .back-button a:hover { background: #E3F2FD; }
+    .request-badge { background: #f44336; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; margin-left: 4px; }
+
+    /* Mobile-only adjustments */
+    @media (max-width: 599px) {
+      .sent-delete-btn { width: 33vw !important; }
+    }
 
     /* Tablet View */
     @media (min-width: 600px) {
-      main { padding: 16px; }
-      h1 { margin: 16px 0 20px; font-size: 26px; }
-      h2 { margin: 20px 0 16px; font-size: 19px; }
-      .tabs { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-      .tab-btn { font-size: 12px; padding: 10px 6px; }
-      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+      main { padding: 0; }
+      h1 { margin: 16px 0 20px; font-size: 26px; padding: 0 16px; }
+      .tabs { margin: 0 16px; gap: 6px; }
+      .tab-header { padding: 16px; }
+      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; padding: 16px; }
       .user-name { font-size: 15px; }
       .user-email { font-size: 12px; }
       .action-btn { font-size: 12px; padding: 8px 10px; }
@@ -98,12 +128,14 @@
 
     /* Desktop View */
     @media (min-width: 900px) {
-      main { padding: 20px; max-width: 1000px; margin: 0 auto; }
-      h1 { margin: 20px 0 25px; font-size: 30px; }
-      h2 { margin: 25px 0 20px; font-size: 21px; }
-      .tabs { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      main { padding: 0; max-width: 1200px; margin: 0 auto; }
+      h1 { margin: 20px 0 25px; font-size: 30px; padding: 0 20px; }
+      .tabs { margin: 0 20px; gap: 8px; }
       .tab-btn { font-size: 14px; padding: 12px 10px; }
-      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+      .tab-header { padding: 20px; }
+      .tab-table-view { display: none !important; }
+      .tab-cards-view { display: block !important; }
+      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; padding: 20px; }
       .user-card:hover { transform: translateY(-5px); box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
       .user-name { font-size: 16px; }
       .user-email { font-size: 13px; }
@@ -115,216 +147,76 @@
 </head>
 <body>
   <script>
-    // Initialize default tab as friends-tab
+    // Move switchTab definition above all usage to avoid ReferenceError
+    function switchTab(tabName) {
+      sessionStorage.setItem('selectedTab', tabName);
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      const tabElement = document.getElementById(tabName);
+      if (tabElement) {
+        tabElement.classList.add('active');
+      }
+      // Find and activate the corresponding button
+      const buttons = Array.from(document.querySelectorAll('.tab-btn'));
+      const buttonMap = {
+        'friends-tab': 0,
+        'received-requests-tab': 1,
+        'sent-requests-tab': 2,
+        'discover-tab': 3
+      };
+      const buttonIndex = buttonMap[tabName];
+      if (buttonIndex !== undefined && buttons[buttonIndex]) {
+        buttons[buttonIndex].classList.add('active');
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
-      let selectedTab = sessionStorage.getItem('selectedTab');
+      const urlParams = new URLSearchParams(window.location.search);
+      const tabParam = urlParams.get('tab');
+      let selectedTab = tabParam && document.getElementById(tabParam)
+        ? tabParam
+        : sessionStorage.getItem('selectedTab');
+
       if (!selectedTab) {
         selectedTab = 'friends-tab';
-        sessionStorage.setItem('selectedTab', selectedTab);
       }
-      // Set the default tab as active
+
+      sessionStorage.setItem('selectedTab', selectedTab);
       setTimeout(function() {
         switchTab(selectedTab);
       }, 100);
     });
-  </script>
-  <%- include('header.ejs') %>
-  <main>
-    <h1>Friends</h1>
-    
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('friends-tab')">
-        Friends
-      </button>
-      <button class="tab-btn" onclick="switchTab('received-requests-tab')">
-        Received <span id="received-request-count" class="request-badge" style="display: none;"></span>
-      </button>
-      <button class="tab-btn" onclick="switchTab('sent-requests-tab')">
-        Sent <span id="sent-request-count" class="request-badge" style="display: none;"></span>
-      </button>
-      <button class="tab-btn" onclick="switchTab('discover-tab')">
-        Discover
-      </button>
-    </div>
 
-    <!-- Friends Tab -->
-    <div id="friends-tab" class="tab-content active">
-      <h2>Your Friends</h2>
-      <% if (friends && friends.length > 0) { %>
-        <div class="cards-grid">
-          <% friends.forEach(friend => { %>
-            <div class="user-card">
-              <div class="user-profile-section">
-                <div class="user-profile-pic">
-                  <% if (friend.profilePhotoUrl) { %>
-                    <img src="<%= friend.profilePhotoUrl %>" alt="<%= friend.name %>" onerror="this.src='/api/profile-photo/<%= friend.id %>'; this.onerror=null;">
-                  <% } else { %>
-                    <%= friend.name.charAt(0).toUpperCase() %>
-                  <% } %>
-                </div>
-                <div class="user-info">
-                  <div class="user-name"><%= friend.name %></div>
-                  <div class="user-email"><%= friend.email %></div>
-                </div>
-              </div>
-              <div class="action-buttons">
-                <button class="action-btn danger" onclick="removeFriend(<%= friend.id %>)">Remove</button>
-              </div>
-            </div>
-          <% }); %>
-        </div>
-      <% } else { %>
-        <div class="empty-state">
-          <div class="empty-state-icon">ðŸ‘¥</div>
-          <p>No friends yet. Start by sending friend requests!</p>
-        </div>
-      <% } %>
-    </div>
-
-    <!-- Received Friend Requests Tab -->
-    <div id="received-requests-tab" class="tab-content">
-      <h2>Friend Requests Received</h2>
-      <% if (pendingRequests && pendingRequests.length > 0) { %>
-        <div class="cards-grid">
-          <% pendingRequests.forEach(request => { %>
-            <div class="user-card">
-              <div class="user-profile-section">
-                <div class="user-profile-pic">
-                  <% if (request.sender.profilePhotoUrl) { %>
-                    <img src="<%= request.sender.profilePhotoUrl %>" alt="<%= request.sender.name %>" onerror="this.src='/api/profile-photo/<%= request.sender.id %>'; this.onerror=null;">
-                  <% } else { %>
-                    <%= request.sender.name.charAt(0).toUpperCase() %>
-                  <% } %>
-                </div>
-                <div class="user-info">
-                  <div class="user-name"><%= request.sender.name %></div>
-                  <div class="user-email"><%= request.sender.email %></div>
-                </div>
-              </div>
-              <div class="action-buttons">
-                <button class="action-btn secondary" onclick="acceptRequest(<%= request.id %>)">Accept</button>
-                <button class="action-btn danger" onclick="rejectRequest(<%= request.id %>)">Reject</button>
-              </div>
-            </div>
-          <% }); %>
-        </div>
-      <% } else { %>
-        <div class="empty-state">
-          <div class="empty-state-icon">ðŸ“¬</div>
-          <p>No pending friend requests</p>
-        </div>
-      <% } %>
-    </div>
-
-    <!-- Sent Friend Requests Tab -->
-    <div id="sent-requests-tab" class="tab-content">
-      <h2>Friend Requests Sent</h2>
-      <% if (sentRequests && sentRequests.length > 0) { %>
-        <div class="cards-grid">
-          <% sentRequests.forEach(request => { %>
-            <div class="user-card">
-              <div class="user-profile-section">
-                <div class="user-profile-pic">
-                  <% if (request.receiverProfilePhoto) { %>
-                    <img src="<%= request.receiverProfilePhoto %>" alt="<%= request.receiverName %>" onerror="this.src='/api/profile-photo/<%= request.receiverId %>'; this.onerror=null;">
-                  <% } else { %>
-                    <%= request.receiverName.charAt(0).toUpperCase() %>
-                  <% } %>
-                </div>
-                <div class="user-info">
-                  <div class="user-name"><%= request.receiverName %></div>
-                  <div class="user-email"><%= request.receiverEmail %></div>
-                </div>
-              </div>
-              <div class="action-buttons">
-                <button class="action-btn danger" onclick="deleteSentRequest(<%= request.id %>)">Delete Request</button>
-              </div>
-            </div>
-          <% }); %>
-        </div>
-      <% } else { %>
-        <div class="empty-state">
-          <div class="empty-state-icon">âœ‰ï¸</div>
-          <p>No pending requests sent</p>
-        </div>
-      <% } %>
-    </div>
-
-    <!-- Discover Tab -->
-    <div id="discover-tab" class="tab-content">
-      <h2>Discover Users</h2>
-      <% if (allUsers && allUsers.length > 0) { %>
-        <div class="cards-grid">
-          <% allUsers.forEach(user => { %>
-            <div class="user-card">
-              <div class="user-profile-section">
-                <div class="user-profile-pic">
-                  <% if (user.profilePhotoUrl) { %>
-                    <img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" onerror="this.src='/api/profile-photo/<%= user.id %>'; this.onerror=null;">
-                  <% } else { %>
-                    <%= user.name.charAt(0).toUpperCase() %>
-                  <% } %>
-                </div>
-                <div class="user-info">
-                  <div class="user-name"><%= user.name %></div>
-                  <div class="user-email"><%= user.email %></div>
-                </div>
-              </div>
-              <div class="action-buttons">
-                <button class="action-btn" onclick="sendRequest(<%= user.id %>, this)">Send Request</button>
-              </div>
-            </div>
-          <% }); %>
-        </div>
-      <% } else { %>
-        <div class="empty-state">
-          <div class="empty-state-icon">ðŸ”</div>
-          <p>No other users to discover</p>
-        </div>
-      <% } %>
-    </div>
-
-    <div style="text-align: center; margin-top: 40px; margin-bottom: 40px;">
-      <a href="/menu" class="btn" style="color: #2196F3; text-decoration: none; padding: 10px 20px; border: 2px solid #2196F3; border-radius: 4px; display: inline-block;">Back to Menu</a>
-    </div>
-  </main>
-  <%- include('footer.ejs') %>
-
-  <script>
-    function switchTab(tabName) {
-      // Save selected tab to sessionStorage
-      sessionStorage.setItem('selectedTab', tabName);
-      
-      // Hide all tabs
-      document.querySelectorAll('.tab-content').forEach(tab => {
-        tab.classList.remove('active');
-      });
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('active');
-      });
-
-      // Show selected tab
-      document.getElementById(tabName).classList.add('active');
-      if (event && event.target) {
-        event.target.classList.add('active');
-      }
-    }
-
+    // Define all async functions before they're used in HTML
     async function sendRequest(receiverId, buttonElement) {
       try {
+        console.log('SEND REQUEST: receiverId:', receiverId, 'type:', typeof receiverId);
+        if (!receiverId) { 
+          alert('No user selected'); 
+          console.error('SEND REQUEST: receiverId is empty');
+          return; 
+        }
+        const idNum = parseInt(receiverId, 10);
+        console.log('SEND REQUEST: Parsed ID:', idNum);
         const response = await fetch('/send-friend-request', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ receiverId })
+          body: JSON.stringify({ receiverId: idNum })
         });
+        console.log('SEND REQUEST: Response status:', response.status, 'ok:', response.ok);
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
         const data = await response.json();
-        if (data.success || response.ok) {
+        console.log('SEND REQUEST: Response JSON:', data);
+        if (data.success) {
           alert('Friend request sent!');
-          // Reload and navigate back to discover tab
           sessionStorage.setItem('selectedTab', 'discover-tab');
-          location.reload();
+          const targetUrl = `${window.location.pathname}?tab=discover-tab`;
+          window.location.assign(targetUrl);
         } else {
           alert(data.error || 'Error sending request');
+          console.error('DEBUG: Server returned error:', data.error);
         }
       } catch(error) {
         console.error('Error:', error);
@@ -339,11 +231,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ requestId })
         });
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
         const data = await response.json();
         if (data.success) {
           alert('Friend request accepted!');
-          // Reload and navigate back to received-requests tab
-          sessionStorage.setItem('selectedTab', 'received-requests-tab');
           location.reload();
         } else {
           alert(data.error || 'Error accepting request');
@@ -361,11 +254,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ requestId })
         });
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
         const data = await response.json();
         if (data.success) {
           alert('Request rejected');
-          // Reload and navigate back to received-requests tab
-          sessionStorage.setItem('selectedTab', 'received-requests-tab');
           location.reload();
         } else {
           alert(data.error || 'Error rejecting request');
@@ -384,12 +278,15 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ requestId })
         });
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
         const data = await response.json();
         if (data.success) {
           alert('Request deleted');
-          // Reload and navigate back to sent-requests tab
           sessionStorage.setItem('selectedTab', 'sent-requests-tab');
-          location.reload();
+          const targetUrl = `${window.location.pathname}?tab=sent-requests-tab`;
+          window.location.assign(targetUrl);
         } else {
           alert(data.error || 'Error deleting request');
         }
@@ -407,6 +304,9 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ friendId })
         });
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
         const data = await response.json();
         if (data.success) {
           alert('Friend removed');
@@ -420,8 +320,422 @@
       }
     }
 
-    // Update request count badges
+    async function batchRemoveFriends() {
+      const selectedIds = Array.from(document.querySelectorAll('input[name="friendIds"]:checked')).map(cb => cb.value);
+      if (selectedIds.length === 0) { alert('No friends selected'); return; }
+      if (!confirm(`Remove ${selectedIds.length} friend(s)?`)) return;
+      try {
+        const response = await fetch('/batch-remove-friends', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ friendIds: selectedIds })
+        });
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
+        const data = await response.json();
+        if (data.success) {
+          alert('Friends removed successfully');
+          location.reload();
+        } else {
+          alert(data.error || 'Error removing friends');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    async function batchAcceptRequests() {
+      const selectedIds = Array.from(document.querySelectorAll('input[name="requestIds"]:checked')).map(cb => cb.value);
+      if (selectedIds.length === 0) { alert('No requests selected'); return; }
+      try {
+        const response = await fetch('/batch-accept-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestIds: selectedIds })
+        });
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
+        const data = await response.json();
+        if (data.success) {
+          alert('Requests accepted successfully');
+          location.reload();
+        } else {
+          alert(data.error || 'Error accepting requests');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    async function batchRejectRequests() {
+      const selectedIds = Array.from(document.querySelectorAll('input[name="requestIds"]:checked')).map(cb => cb.value);
+      if (selectedIds.length === 0) { alert('No requests selected'); return; }
+      if (!confirm(`Reject ${selectedIds.length} request(s)?`)) return;
+      try {
+        const response = await fetch('/batch-reject-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestIds: selectedIds })
+        });
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
+        const data = await response.json();
+        if (data.success) {
+          alert('Requests rejected successfully');
+          location.reload();
+        } else {
+          alert(data.error || 'Error rejecting requests');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    async function batchDeleteSentRequests() {
+      const selectedIds = Array.from(document.querySelectorAll('input[name="sentRequestIds"]:checked')).map(cb => cb.value);
+      if (selectedIds.length === 0) { alert('No requests selected'); return; }
+      if (!confirm(`Delete ${selectedIds.length} request(s)?`)) return;
+      try {
+        const response = await fetch('/batch-delete-sent-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestIds: selectedIds })
+        });
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
+        const data = await response.json();
+        if (data.success) {
+          alert('Requests deleted successfully');
+          sessionStorage.setItem('selectedTab', 'sent-requests-tab');
+          const targetUrl = `${window.location.pathname}?tab=sent-requests-tab`;
+          window.location.assign(targetUrl);
+        } else {
+          alert(data.error || 'Error deleting requests');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+
+    async function batchSendRequests() {
+      const selectedIds = Array.from(document.querySelectorAll('input[name="discoverUserIds"]:checked')).map(cb => cb.value);
+      if (selectedIds.length === 0) { alert('No users selected'); return; }
+      try {
+        const response = await fetch('/batch-send-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userIds: selectedIds })
+        });
+        if (!response.ok) { alert('Server error: ' + response.status); return; }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) { alert('Invalid server response'); return; }
+        const data = await response.json();
+        if (data.success) {
+          alert('Requests sent successfully');
+          sessionStorage.setItem('selectedTab', 'discover-tab');
+          const targetUrl = `${window.location.pathname}?tab=discover-tab`;
+          window.location.assign(targetUrl);
+        } else {
+          alert(data.error || 'Error sending requests');
+        }
+      } catch(error) {
+        console.error('Error:', error);
+        alert('Error: ' + error.message);
+      }
+    }
+  </script>
+  <%- include('header.ejs') %>
+  <main style="position: absolute; top: 72px; left: 0; right: 0;">
+    <!-- Friends header removed -->
+    
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('friends-tab')">Friends</button>
+      <button class="tab-btn" onclick="switchTab('received-requests-tab')">Received <span id="received-request-count" class="request-badge" style="display: none;"></span></button>
+      <button class="tab-btn" onclick="switchTab('sent-requests-tab')">Sent <span id="sent-request-count" class="request-badge" style="display: none;"></span></button>
+      <button class="tab-btn" onclick="switchTab('discover-tab')">Search</button>
+    </div>
+
+    <!-- Friends Tab -->
+    <div id="friends-tab" class="tab-content active">
+      <div class="tab-header"><h2>Your Friends</h2></div>
+      <% if (friends && friends.length > 0) { %>
+        <div class="tab-list-container">
+          <div class="tab-table-view">
+            <table class="user-table">
+              <thead><tr><th class="checkbox-cell"></th><th class="avatar-cell"></th><th>Name</th><th>Email</th></tr></thead>
+              <tbody>
+                <% friends.sort((a, b) => a.name.localeCompare(b.name)).forEach(friend => { %>
+                  <tr data-friend-id="<%= friend.id %>">
+                    <td class="checkbox-cell"><input type="checkbox" name="friendIds" value="<%= friend.id %>"></td>
+                    <td class="avatar-cell"><div class="avatar-img"><% if (friend.profilePhotoUrl) { %><img src="<%= friend.profilePhotoUrl %>" alt="<%= friend.name %>" onerror="this.src='/api/profile-photo/<%= friend.id %>'; this.onerror=null;"><% } else { %><%= friend.name.charAt(0).toUpperCase() %><% } %></div></td>
+                    <td><strong><%= friend.name %></strong></td>
+                    <td style="color: #666; font-size: 12px;"><%= friend.email %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <div class="tab-cards-view">
+            <div class="cards-grid">
+              <% friends.sort((a, b) => a.name.localeCompare(b.name)).forEach(friend => { %>
+                <div class="user-card" data-friend-id="<%= friend.id %>">
+                  <div class="user-profile-section">
+                    <div class="user-profile-pic"><% if (friend.profilePhotoUrl) { %><img src="<%= friend.profilePhotoUrl %>" alt="<%= friend.name %>" onerror="this.src='/api/profile-photo/<%= friend.id %>'; this.onerror=null;"><% } else { %><%= friend.name.charAt(0).toUpperCase() %><% } %></div>
+                    <div class="user-info">
+                      <div class="user-name"><%= friend.name %></div>
+                      <div class="user-email"><%= friend.email %></div>
+                    </div>
+                  </div>
+                  <div class="action-buttons">
+                    <button class="action-btn danger" onclick="removeFriend(<%= friend.id %>)">Remove</button>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+        <div class="tab-footer" style="padding:0 !important; margin:0 !important; justify-content:center;">
+          <button class="action-btn" style="padding:0 !important; margin:0 !important; width:27.5vw !important; min-width:0; display:block; line-height:1;" onclick="batchRemoveFriends()">Delete</button>
+        </div>
+        <script>
+          // Debug: Check computed style for padding above tabs and tab width (runs after DOMContentLoaded and after window load)
+          function debugTabLayout() {
+            var tabs = document.querySelector('.tabs');
+            if (!tabs) { console.debug('DEBUG: .tabs not found'); return; }
+            var tabsRect = tabs.getBoundingClientRect();
+            var bodyRect = document.body.getBoundingClientRect();
+            var paddingAbove = tabsRect.top - bodyRect.top;
+            console.debug('DEBUG: Padding above .tabs:', paddingAbove, 'px');
+            console.debug('DEBUG: .tabs width:', tabsRect.width, 'window width:', window.innerWidth);
+            if (tabsRect.width < window.innerWidth) {
+              console.debug('DEBUG: .tabs is not full width!');
+            }
+          }
+          document.addEventListener('DOMContentLoaded', debugTabLayout);
+          window.addEventListener('load', debugTabLayout);
+          window.addEventListener('resize', debugTabLayout);
+        </script>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">👥</div>
+          <p>No friends yet. Start by sending friend requests!</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Received Friend Requests Tab -->
+    <div id="received-requests-tab" class="tab-content">
+      <div class="tab-header"><h2>Friend Requests Received</h2></div>
+      <% if (pendingRequests && pendingRequests.length > 0) { %>
+        <div class="tab-list-container">
+          <div class="tab-table-view">
+            <table class="user-table">
+              <thead><tr><th class="checkbox-cell"></th><th class="avatar-cell"></th><th>Name</th><th>Email</th></tr></thead>
+              <tbody>
+                <% pendingRequests.sort((a, b) => a.sender.name.localeCompare(b.sender.name)).forEach(request => { %>
+                  <tr data-request-id="<%= request.id %>">
+                    <td class="checkbox-cell"><input type="checkbox" name="requestIds" value="<%= request.id %>"></td>
+                    <td class="avatar-cell"><div class="avatar-img"><% if (request.sender.profilePhotoUrl) { %><img src="<%= request.sender.profilePhotoUrl %>" alt="<%= request.sender.name %>" onerror="this.src='/api/profile-photo/<%= request.sender.id %>'; this.onerror=null;"><% } else { %><%= request.sender.name.charAt(0).toUpperCase() %><% } %></div></td>
+                    <td><strong><%= request.sender.name %></strong></td>
+                    <td style="color: #666; font-size: 12px;"><%= request.sender.email %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <div class="tab-cards-view">
+            <div class="cards-grid">
+              <% pendingRequests.sort((a, b) => a.sender.name.localeCompare(b.sender.name)).forEach(request => { %>
+                <div class="user-card" data-request-id="<%= request.id %>">
+                  <div class="user-profile-section">
+                    <div class="user-profile-pic"><% if (request.sender.profilePhotoUrl) { %><img src="<%= request.sender.profilePhotoUrl %>" alt="<%= request.sender.name %>" onerror="this.src='/api/profile-photo/<%= request.sender.id %>'; this.onerror=null;"><% } else { %><%= request.sender.name.charAt(0).toUpperCase() %><% } %></div>
+                    <div class="user-info">
+                      <div class="user-name"><%= request.sender.name %></div>
+                      <div class="user-email"><%= request.sender.email %></div>
+                    </div>
+                  </div>
+                  <div class="action-buttons">
+                    <button class="action-btn secondary" onclick="acceptRequest(<%= request.id %>)">Accept</button>
+                    <button class="action-btn danger" onclick="rejectRequest(<%= request.id %>)">Reject</button>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+        <div class="tab-footer" style="justify-content: flex-end; gap: 8px;">
+          <button class="action-btn secondary" onclick="batchAcceptRequests()">Approve Selected</button>
+          <button class="action-btn danger" onclick="batchRejectRequests()">Reject Selected</button>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">📬</div>
+          <p>No pending friend requests</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Sent Friend Requests Tab -->
+    <div id="sent-requests-tab" class="tab-content">
+      <div class="tab-header"><h2>Friend Requests Sent</h2></div>
+      <% if (sentRequests && sentRequests.length > 0) { %>
+        <div class="tab-list-container">
+          <div class="tab-table-view">
+            <table class="user-table">
+              <thead><tr><th class="checkbox-cell"></th><th class="avatar-cell"></th><th>Name</th><th>Email</th></tr></thead>
+              <tbody>
+                <% sentRequests.sort((a, b) => a.receiverName.localeCompare(b.receiverName)).forEach(request => { %>
+                  <tr data-request-id="<%= request.id %>">
+                    <td class="checkbox-cell"><input type="checkbox" name="sentRequestIds" value="<%= request.id %>"></td>
+                    <td class="avatar-cell"><div class="avatar-img"><% if (request.receiverProfilePhoto) { %><img src="<%= request.receiverProfilePhoto %>" alt="<%= request.receiverName %>" onerror="this.src='/api/profile-photo/<%= request.receiverId %>'; this.onerror=null;"><% } else { %><%= request.receiverName.charAt(0).toUpperCase() %><% } %></div></td>
+                    <td><strong><%= request.receiverName %></strong></td>
+                    <td style="color: #666; font-size: 12px;"><%= request.receiverEmail %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <div class="tab-cards-view">
+            <div class="cards-grid">
+              <% sentRequests.sort((a, b) => a.receiverName.localeCompare(b.receiverName)).forEach(request => { %>
+                <div class="user-card" data-request-id="<%= request.id %>">
+                  <div class="user-profile-section">
+                    <div class="user-profile-pic"><% if (request.receiverProfilePhoto) { %><img src="<%= request.receiverProfilePhoto %>" alt="<%= request.receiverName %>" onerror="this.src='/api/profile-photo/<%= request.receiverId %>'; this.onerror=null;"><% } else { %><%= request.receiverName.charAt(0).toUpperCase() %><% } %></div>
+                    <div class="user-info">
+                      <div class="user-name"><%= request.receiverName %></div>
+                      <div class="user-email"><%= request.receiverEmail %></div>
+                    </div>
+                  </div>
+                  <div class="action-buttons">
+                    <button class="action-btn danger" onclick="deleteSentRequest(<%= request.id %>)">Delete Request</button>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+        <div class="tab-footer sent-tab-footer" style="justify-content:center;">
+          <button class="action-btn danger sent-delete-btn" style="padding:0 !important; margin:0 !important; width:33vw !important; min-width:0; display:block; line-height:1;" onclick="batchDeleteSentRequests()">Delete Request</button>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">✉️</div>
+          <p>No pending requests sent</p>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Discover Tab -->
+    <div id="discover-tab" class="tab-content">
+      <div class="tab-header"><h2>Search users</h2></div>
+      <% if (allUsers && allUsers.length > 0) { %>
+        <div class="tab-list-container">
+          <div class="tab-table-view">
+            <table class="user-table">
+              <thead><tr><th class="checkbox-cell"></th><th class="avatar-cell"></th><th>Name</th><th>Email</th></tr></thead>
+              <tbody>
+                <% allUsers.sort((a, b) => a.name.localeCompare(b.name)).forEach(user => { %>
+                  <tr data-user-id="<%= user.id %>">
+                    <td class="checkbox-cell"><input type="checkbox" name="discoverUserIds" value="<%= user.id %>"></td>
+                    <td class="avatar-cell"><div class="avatar-img"><% if (user.profilePhotoUrl) { %><img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" onerror="this.src='/api/profile-photo/<%= user.id %>'; this.onerror=null;"><% } else { %><%= user.name.charAt(0).toUpperCase() %><% } %></div></td>
+                    <td><strong><%= user.name %></strong></td>
+                    <td style="color: #666; font-size: 12px;"><%= user.email %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <div class="tab-cards-view">
+            <div class="cards-grid">
+              <% allUsers.sort((a, b) => a.name.localeCompare(b.name)).forEach(user => { %>
+                <div class="user-card" data-user-id="<%= user.id %>">
+                  <div class="user-profile-section">
+                    <div class="user-profile-pic"><% if (user.profilePhotoUrl) { %><img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" onerror="this.src='/api/profile-photo/<%= user.id %>'; this.onerror=null;"><% } else { %><%= user.name.charAt(0).toUpperCase() %><% } %></div>
+                    <div class="user-info">
+                      <div class="user-name"><%= user.name %></div>
+                      <div class="user-email"><%= user.email %></div>
+                    </div>
+                  </div>
+                  <div class="action-buttons">
+                    <button class="action-btn" onclick="sendRequest(<%= user.id %>, this)">Send Request</button>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+        <div class="tab-footer" style="padding:0 !important; margin:0 !important; justify-content:center;">
+          <button class="action-btn" style="padding:0 !important; margin:0 !important; width:30vw !important; min-width:0; display:block; line-height:1;" onclick="batchSendRequests()">Send Request</button>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">🔍</div>
+          <p>No other users to discover</p>
+        </div>
+      <% } %>
+    </div>
+  </main>
+  <%- include('footer.ejs') %>
+
+  <script>
     (function() {
+      // Debug: Log detailed layout information
+      function debugLayout() {
+        console.debug('=== TAB LAYOUT DEBUG ===');
+        const body = document.body;
+        const html = document.documentElement;
+        const main = document.querySelector('main');
+        const tabs = document.querySelector('.tabs');
+        const tabContent = document.querySelector('.tab-content.active');
+        const tabHeader = document.querySelector('.tab-header');
+        const tabListContainer = document.querySelector('.tab-list-container');
+        const tabFooter = document.querySelector('.tab-footer');
+        const sentDeleteButton = document.querySelector('.sent-delete-btn');
+        
+        console.debug('Window dimensions:', window.innerWidth, 'x', window.innerHeight);
+        console.debug('Html/Body dimensions:', html.clientWidth, 'x', html.clientHeight);
+        if (body) {
+          console.debug('Body rect:', body.getBoundingClientRect());
+        }
+        if (main) {
+          const mainRect = main.getBoundingClientRect();
+          console.debug('Main element:', { top: mainRect.top, left: mainRect.left, width: mainRect.width, height: mainRect.height, bottom: mainRect.bottom, right: mainRect.right });
+        }
+        if (tabs) {
+          const tabsRect = tabs.getBoundingClientRect();
+          console.debug('Tabs element:', { top: tabsRect.top, left: tabsRect.left, width: tabsRect.width, height: tabsRect.height });
+        }
+        if (tabHeader) {
+          const headerRect = tabHeader.getBoundingClientRect();
+          console.debug('Tab header:', { top: headerRect.top, left: headerRect.left, width: headerRect.width, height: headerRect.height, padding: getComputedStyle(tabHeader).padding });
+        }
+        if (tabListContainer) {
+          const containerRect = tabListContainer.getBoundingClientRect();
+          console.debug('Tab list container:', { top: containerRect.top, left: containerRect.left, width: containerRect.width, height: containerRect.height });
+        }
+        if (tabFooter) {
+          const footerRect = tabFooter.getBoundingClientRect();
+          console.debug('Tab footer:', { top: footerRect.top, left: footerRect.left, width: footerRect.width, height: footerRect.height });
+        }
+        if (sentDeleteButton && window.innerWidth <= 600) {
+          const sentDeleteRect = sentDeleteButton.getBoundingClientRect();
+          console.debug('Sent delete button size:', { width: sentDeleteRect.width, height: sentDeleteRect.height });
+        }
+        console.debug('=== END DEBUG ===');
+      }
+      
+      window.addEventListener('load', debugLayout);
+      document.addEventListener('DOMContentLoaded', debugLayout);
+      window.addEventListener('resize', debugLayout);
+      
       const receivedCount = <%= pendingRequests ? pendingRequests.length : 0 %>;
       const sentCount = <%= sentRequests ? sentRequests.length : 0 %>;
       
@@ -437,7 +751,6 @@
         sentBadge.style.display = 'flex';
       }
 
-      // Restore previously selected tab
       const selectedTab = sessionStorage.getItem('selectedTab');
       if (selectedTab && document.getElementById(selectedTab)) {
         switchTab(selectedTab);
@@ -447,4 +760,3 @@
   </script>
 </body>
 </html>
-

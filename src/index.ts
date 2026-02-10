@@ -498,6 +498,73 @@ async function main() {
     }
   });
 
+  // Serve user profile photos
+  app.get('/api/profile-photo/:userId', async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId, 10);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+      }
+
+      // Fetch user from database
+      const user = await userRepo.findOne({ where: { id: userId } });
+      if (!user || !user.profilePhotoUrl) {
+        // Return a placeholder/default avatar
+        res.setHeader('Content-Type', 'image/svg+xml');
+        return res.send(`
+          <svg width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="50" fill="#FF9800"/>
+            <text x="50" y="60" font-size="40" font-weight="bold" fill="white" text-anchor="middle">${user?.name?.charAt(0).toUpperCase() || '?'}</text>
+          </svg>
+        `);
+      }
+
+      // Extract filename from URL (handle both direct filenames and full URLs)
+      let filename = user.profilePhotoUrl.split('/').pop();
+      if (!filename) {
+        res.setHeader('Content-Type', 'image/svg+xml');
+        return res.send(`
+          <svg width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="50" fill="#FF9800"/>
+            <text x="50" y="60" font-size="40" font-weight="bold" fill="white" text-anchor="middle">${user.name?.charAt(0).toUpperCase() || '?'}</text>
+          </svg>
+        `);
+      }
+
+      // Try to get decompressed file from uploads directory
+      try {
+        const fileBuffer = await getDecompressedFile(filename);
+        if (!fileBuffer || fileBuffer.length === 0) {
+          throw new Error('Empty file buffer');
+        }
+
+        // Determine content type based on filename
+        const ext = path.extname(filename.replace('.gz', '')).toLowerCase();
+        let contentType = 'application/octet-stream';
+        if (ext === '.jpg' || ext === '.jpeg') contentType = 'image/jpeg';
+        else if (ext === '.png') contentType = 'image/png';
+        else if (ext === '.gif') contentType = 'image/gif';
+
+        res.setHeader('Content-Type', contentType);
+        return res.send(fileBuffer);
+      } catch (fileError) {
+        console.debug('Could not load file, returning default avatar:', filename, fileError instanceof Error ? fileError.message : String(fileError));
+        
+        // Return default avatar if file can't be loaded
+        res.setHeader('Content-Type', 'image/svg+xml');
+        return res.send(`
+          <svg width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="50" fill="#FF9800"/>
+            <text x="50" y="60" font-size="40" font-weight="bold" fill="white" text-anchor="middle">${user.name?.charAt(0).toUpperCase() || '?'}</text>
+          </svg>
+        `);
+      }
+    } catch (error) {
+      console.error('Error serving profile photo:', error);
+      res.status(500).json({ error: 'Server error' });
+    }
+  });
+
   // Alias: /friends renders the friends page
   app.get('/friends', async (req, res) => {
     if (!req.session.loggedIn) {
@@ -636,29 +703,78 @@ async function main() {
       const senderId = req.session.userId;
       const { receiverId } = req.body;
       
-      // Check if request already exists
-      const existingRequest = await friendRequestRepo.findOne({
+      console.debug('=== SEND FRIEND REQUEST ===');
+      console.debug('senderId:', senderId, 'type:', typeof senderId);
+      console.debug('receiverId:', receiverId, 'type:', typeof receiverId);
+      console.debug('Body:', JSON.stringify(req.body));
+      
+      // Validate receiverId - parse as number if string
+      let receiverIdNum = receiverId;
+      if (typeof receiverId === 'string') {
+        receiverIdNum = parseInt(receiverId, 10);
+        console.debug('Parsed receiverId from string to number:', receiverIdNum);
+      }
+      
+      if (!receiverIdNum || receiverIdNum === senderId) {
+        console.error('Invalid receiver - receiverId:', receiverIdNum, 'senderId:', senderId);
+        return res.status(400).json({ success: false, error: 'Invalid receiver' });
+      }
+      
+      // Verify both users exist
+      const sender = await userRepo.findOne({ where: { id: senderId } });
+      const receiver = await userRepo.findOne({ where: { id: receiverIdNum } });
+      console.debug('Sender exists:', !!sender, 'name:', sender?.name);
+      console.debug('Receiver exists:', !!receiver, 'name:', receiver?.name);
+      
+      if (!receiver) {
+        console.error('Receiver not found');
+        return res.status(400).json({ success: false, error: 'Receiver not found' });
+      }
+      
+      // Check if already friends
+      const isFriend = await friendRepo.findOne({
         where: [
-          { senderId, receiverId, status: 'pending' },
-          { senderId: receiverId, receiverId: senderId, status: 'pending' }
+          { userId1: senderId, userId2: receiverIdNum },
+          { userId1: receiverIdNum, userId2: senderId }
         ]
       });
       
-      if (existingRequest) {
-        return res.status(400).json({ success: false, error: 'Request already exists' });
+      if (isFriend) {
+        console.error('Already friends');
+        return res.status(400).json({ success: false, error: 'Already friends' });
       }
       
-      // Create new friend request
-      const friendRequest = new FriendRequest();
-      friendRequest.senderId = senderId;
-      friendRequest.receiverId = receiverId;
-      friendRequest.status = 'pending';
-      
-      await friendRequestRepo.save(friendRequest);
-      res.json({ success: true, message: 'Friend request sent' });
+      // Check for any existing request between the two users (either direction)
+      let existingRequest = await friendRequestRepo.findOne({
+        where: [
+          { senderId, receiverId: receiverIdNum },
+          { senderId: receiverIdNum, receiverId: senderId }
+        ]
+      });
+
+      if (existingRequest) {
+        // Update the existing entry
+        existingRequest.senderId = senderId;
+        existingRequest.receiverId = receiverIdNum;
+        existingRequest.status = 'pending';
+        existingRequest.updatedAt = new Date();
+        const savedRequest = await friendRequestRepo.save(existingRequest);
+        console.debug('Updated FriendRequest:', savedRequest);
+        res.json({ success: true, message: 'Friend request sent (updated)', requestId: savedRequest.id, receiverId: receiverIdNum });
+      } else {
+        // Create new entry
+        const friendRequest = new FriendRequest();
+        friendRequest.senderId = senderId;
+        friendRequest.receiverId = receiverIdNum;
+        friendRequest.status = 'pending';
+        friendRequest.updatedAt = new Date();
+        const savedRequest = await friendRequestRepo.save(friendRequest);
+        console.debug('Created FriendRequest:', savedRequest);
+        res.json({ success: true, message: 'Friend request sent', requestId: savedRequest.id, receiverId: receiverIdNum });
+      }
     } catch (error) {
-      console.error('Error sending friend request:', error);
-      res.status(500).json({ success: false, error: 'Server error' });
+      console.error('ERROR in send-friend-request:', error);
+      res.status(500).json({ success: false, error: 'Server error: ' + (error as Error).message });
     }
   });
 
@@ -771,6 +887,165 @@ async function main() {
     }
   });
 
+  // Batch remove friends
+  app.post('/batch-remove-friends', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+
+      const userId = req.session.userId;
+      const { friendIds } = req.body;
+
+      if (!Array.isArray(friendIds) || friendIds.length === 0) {
+        return res.status(400).json({ success: false, error: 'Invalid friendIds' });
+      }
+
+      for (const friendId of friendIds) {
+        await friendRepo.delete([
+          { userId1: userId, userId2: friendId },
+          { userId1: friendId, userId2: userId }
+        ]);
+      }
+
+      res.json({ success: true, message: 'Friends removed successfully' });
+    } catch (error) {
+      console.error('Error batch removing friends:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  // Batch accept requests
+  app.post('/batch-accept-requests', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+
+      const userId = req.session.userId;
+      const { requestIds } = req.body;
+
+      if (!Array.isArray(requestIds) || requestIds.length === 0) {
+        return res.status(400).json({ success: false, error: 'Invalid requestIds' });
+      }
+
+      for (const requestId of requestIds) {
+        const friendRequest = await friendRequestRepo.findOne({ where: { id: requestId } });
+
+        if (friendRequest && friendRequest.receiverId === userId) {
+          const newFriend = new Friend();
+          newFriend.userId1 = friendRequest.senderId;
+          newFriend.userId2 = friendRequest.receiverId;
+          await friendRepo.save(newFriend);
+
+          await friendRequestRepo.delete(requestId);
+        }
+      }
+
+      res.json({ success: true, message: 'Requests accepted successfully' });
+    } catch (error) {
+      console.error('Error batch accepting requests:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  // Batch reject requests
+  app.post('/batch-reject-requests', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+
+      const userId = req.session.userId;
+      const { requestIds } = req.body;
+
+      if (!Array.isArray(requestIds) || requestIds.length === 0) {
+        return res.status(400).json({ success: false, error: 'Invalid requestIds' });
+      }
+
+      for (const requestId of requestIds) {
+        const friendRequest = await friendRequestRepo.findOne({ where: { id: requestId } });
+
+        if (friendRequest && friendRequest.receiverId === userId) {
+          await friendRequestRepo.delete(requestId);
+        }
+      }
+
+      res.json({ success: true, message: 'Requests rejected successfully' });
+    } catch (error) {
+      console.error('Error batch rejecting requests:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  // Batch delete sent requests
+  app.post('/batch-delete-sent-requests', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+
+      const userId = req.session.userId;
+      const { requestIds } = req.body;
+
+      if (!Array.isArray(requestIds) || requestIds.length === 0) {
+        return res.status(400).json({ success: false, error: 'Invalid requestIds' });
+      }
+
+      for (const requestId of requestIds) {
+        const friendRequest = await friendRequestRepo.findOne({ where: { id: requestId } });
+
+        if (friendRequest && friendRequest.senderId === userId) {
+          await friendRequestRepo.delete(requestId);
+        }
+      }
+
+      res.json({ success: true, message: 'Requests deleted successfully' });
+    } catch (error) {
+      console.error('Error batch deleting sent requests:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
+  // Batch send requests
+  app.post('/batch-send-requests', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ success: false, error: 'Not authenticated' });
+      }
+
+      const userId = req.session.userId;
+      const { userIds } = req.body;
+
+      if (!Array.isArray(userIds) || userIds.length === 0) {
+        return res.status(400).json({ success: false, error: 'Invalid userIds' });
+      }
+
+      for (const receiverId of userIds) {
+        if (receiverId === userId) continue;
+
+        const existingRequest = await friendRequestRepo.findOne({
+          where: [
+            { senderId: userId, receiverId },
+            { senderId: receiverId, receiverId: userId }
+          ]
+        });
+
+        if (!existingRequest) {
+          const newRequest = new FriendRequest();
+          newRequest.senderId = userId;
+          newRequest.receiverId = receiverId;
+          await friendRequestRepo.save(newRequest);
+        }
+      }
+
+      res.json({ success: true, message: 'Requests sent successfully' });
+    } catch (error) {
+      console.error('Error batch sending requests:', error);
+      res.status(500).json({ success: false, error: 'Server error' });
+    }
+  });
+
   // Chat routes
   app.get('/chat', async (req, res) => {
     if (!req.session.loggedIn || !req.session.userId) {
@@ -785,17 +1060,19 @@ async function main() {
         return res.status(404).render('error', { message: 'User not found' });
       }
       
-      // Get friends (established friendships) using query builder for reliability
-      const friendRecords = await friendRepo
-        .createQueryBuilder('f')
-        .where('f.userId1 = :userId OR f.userId2 = :userId', { userId })
-        .getMany();
-      
-      // Extract friend IDs from the records
-      const friendIds = friendRecords.map(f => f.userId1 === userId ? f.userId2 : f.userId1);
-      
+      // Get friends from friend_request table where status = 'friends'
+      const friendRequests = await friendRequestRepo.find({
+        where: [
+          { senderId: userId, status: 'friends' },
+          { receiverId: userId, status: 'friends' }
+        ]
+      });
+
+      // Extract friend IDs from the requests
+      const friendIds = friendRequests.map(r => r.senderId === userId ? r.receiverId : r.senderId);
+
       // Fetch the actual user objects
-      const friends = friendIds.length > 0 
+      const friends = friendIds.length > 0
         ? await userRepo.find({ where: { id: In(friendIds) } })
         : [];
 

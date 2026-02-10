@@ -789,16 +789,36 @@
       const receivedCount = <%= pendingRequests ? pendingRequests.length : 0 %>;
       const sentCount = <%= sentRequests ? sentRequests.length : 0 %>;
       
+      // Update received requests tab badge
       const receivedBadge = document.getElementById('received-request-count');
       if (receivedCount > 0) {
         receivedBadge.textContent = receivedCount > 99 ? '99+' : receivedCount;
         receivedBadge.style.display = 'flex';
       }
 
+      // Update sent requests tab badge
       const sentBadge = document.getElementById('sent-request-count');
       if (sentCount > 0) {
         sentBadge.textContent = sentCount > 99 ? '99+' : sentCount;
         sentBadge.style.display = 'flex';
+      }
+
+      // Update friend notification badges in header and mobile nav
+      const headerFriendBadge = document.getElementById('friendNotificationBadge');
+      const mobileFriendBadge = document.getElementById('mobileFriendNotificationBadge');
+      
+      if (receivedCount > 0) {
+        if (headerFriendBadge) {
+          headerFriendBadge.textContent = receivedCount > 99 ? '99+' : receivedCount;
+          headerFriendBadge.style.display = 'flex';
+        }
+        if (mobileFriendBadge) {
+          mobileFriendBadge.textContent = receivedCount > 99 ? '99+' : receivedCount;
+          mobileFriendBadge.style.display = 'flex';
+        }
+      } else {
+        if (headerFriendBadge) headerFriendBadge.style.display = 'none';
+        if (mobileFriendBadge) mobileFriendBadge.style.display = 'none';
       }
 
       const selectedTab = sessionStorage.getItem('selectedTab');

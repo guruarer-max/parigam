@@ -13,7 +13,6 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
-      border: 2px solid black;
     }
 
     body {
@@ -21,7 +20,6 @@
       flex-direction: column;
       background-color: #f0f0f0;
       font-family: Arial, sans-serif;
-      border: 3px solid purple;
     }
 
     main {
@@ -37,33 +35,32 @@
       overflow: visible;
       display: flex;
       flex-direction: column;
-      border: 3px solid red;
     }
 
     h1 { display: none; }
     h2 { color: #555; margin: 0; border: none; padding: 0; font-size: 16px; }
     
     /* Tabs - Mobile Responsive */
-    .tabs { display: flex; gap: 2px; margin: 0 !important; padding: 0 0 5px 0 !important; width: 100vw !important; border-bottom: 2px solid #eee; position: relative; left: 50%; right: 50%; transform: translateX(-50%); background: #fff; border: 3px solid orange !important; }
+    .tabs { display: flex; gap: 2px; margin: 0 !important; padding: 0 0 5px 0 !important; width: 100vw !important; border-bottom: 2px solid #eee; position: relative; left: 50%; right: 50%; transform: translateX(-50%); background: #fff; }
     .tab-btn { flex: 1 1 0; background: none; border: none; margin: 0 !important; padding: 4px 0 !important; cursor: pointer; font-size: 11px; color: #666; border-bottom: 3px solid transparent; white-space: normal; word-break: break-word; transition: color 0.2s; text-align: center; min-width: 0; height: 26.6px !important; border-radius: 0; position: relative; overflow: visible; }
     .tab-btn:last-child { margin-right: 0 !important; }
     .tab-btn .request-badge { position: absolute; top: 2px; right: 6px; z-index: 2; }
     .tab-btn.active { color: #FF9800; border-bottom-color: #FF9800; }
-    .tab-content { display: none; flex: 1 1 auto; overflow: hidden; border: 3px solid cyan; min-height: 0; }
-    .tab-content.active { display: flex; flex-direction: column; border: 3px solid cyan; min-height: 0; }
+    .tab-content { display: none; flex: 1 1 auto; overflow: hidden; min-height: 0; }
+    .tab-content.active { display: flex; flex-direction: column; min-height: 0; }
     
     /* Tab header styling */
-    .tab-header { padding: 0 12px; border-bottom: 3px solid blue; flex-shrink: 0; border: 3px solid blue !important; }
+    .tab-header { padding: 0 12px; flex-shrink: 0; }
     
     /* Tab list container - scrollable */
-    .tab-list-container { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; border-left: 3px solid green; border-right: 3px solid green; border: 3px solid green !important; min-height: 0; max-height: calc(100vh - 270px); }
+    .tab-list-container { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 270px); }
     
     /* Tab footer with action buttons */
-    .tab-footer { padding: 0 !important; margin: 0 !important; background: #fff; border-top: 3px solid violet; text-align: right; display: flex; gap: 0; justify-content: flex-end; flex-shrink: 0; align-items: center; border: 3px solid violet !important; }
+    .tab-footer { padding: 0 !important; margin: 0 !important; background: #fff; text-align: right; display: flex; gap: 0; justify-content: flex-end; flex-shrink: 0; align-items: center; }
     
     /* Table for mobile/tablet */
-    .tab-table-view { display: block; overflow-y: auto; border: 2px dashed brown; }
-    .tab-cards-view { display: none; border: 2px dashed brown; }
+    .tab-table-view { display: block; overflow-y: auto; }
+    .tab-cards-view { display: none; }
 
     /* Remove Name/Email headers for mobile */
     @media (max-width: 599px) {
@@ -106,7 +103,7 @@
       #discover-tab .tab-footer { padding: 8px !important; gap: 8px !important; }
     }
     
-    .user-table { width: 100%; border-collapse: collapse; border: 1px solid yellow; }
+    .user-table { width: 100%; border-collapse: collapse; }
     .user-table thead { background: #f5f5f5; position: sticky; top: 0; z-index: 10; }
     .user-table th { padding: 10px 8px; text-align: left; font-weight: bold; font-size: 12px; border-bottom: 1px solid #ddd; }
     .user-table td { padding: 10px 8px; border-bottom: 1px solid #eee; font-size: 13px; vertical-align: middle; }
@@ -121,8 +118,8 @@
     .avatar-img img { width: 100%; height: 100%; object-fit: cover; }
     
     /* Card grid */
-    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 12px; border: 2px dashed gold; }
-    .user-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 12px; text-align: center; transition: transform 0.2s, box-shadow 0.2s; width: 100%; border: 2px solid lime; }
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+    .user-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 12px; text-align: center; transition: transform 0.2s, box-shadow 0.2s; width: 100%; }
     .user-card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
     .user-profile-section { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 0; }
     .user-profile-pic { width: 40px; height: 40px; background: #FF9800; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; flex-shrink: 0; overflow: hidden; border-radius: 8px; }

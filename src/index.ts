@@ -1726,7 +1726,7 @@ async function main() {
       });
     } catch (error) {
       console.error('Error fetching user profile:', error);
-      res.status(500).send('Error loading profile');
+      res.status(500).send('Error loading profile: ' + (error instanceof Error ? error.message : 'Unknown error'));
     }
   });
 

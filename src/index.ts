@@ -28,6 +28,22 @@ function formatDate(dateStr: string): string {
   return `${day}-${month}-${year}`;
 }
 
+function formatDateOfBirth(date: any): string {
+  if (!date) return '';
+  // If it's already a string (from DATE column), return it as-is
+  if (typeof date === 'string') return date;
+  // If it's a Date object, convert to YYYY-MM-DD format
+  if (date instanceof Date) {
+    return date.toISOString().split('T')[0];
+  }
+  // Fallback: try to convert to Date
+  try {
+    return new Date(date).toISOString().split('T')[0];
+  } catch {
+    return '';
+  }
+}
+
 declare module 'express-session' {
   interface SessionData {
     loggedIn: boolean;
@@ -1712,7 +1728,7 @@ async function main() {
           createdAt: user.createdAt,
           isEmailVerified: user.isEmailVerified,
           profilePhotoUrl: user.profilePhotoUrl,
-          dateOfBirth: user.dateOfBirth,
+          dateOfBirth: formatDateOfBirth(user.dateOfBirth),
           addressLine1: user.addressLine1 || '',
           addressLine2: user.addressLine2 || '',
           city: user.city || '',
@@ -1755,7 +1771,7 @@ async function main() {
           profilePhotoUrl: user.profilePhotoUrl,
           isEmailVerified: user.isEmailVerified,
           createdAt: user.createdAt,
-          dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString().split('T')[0] : '',
+          dateOfBirth: formatDateOfBirth(user.dateOfBirth),
           addressLine1: user.addressLine1 || '',
           addressLine2: user.addressLine2 || '',
           city: user.city || '',
@@ -1855,7 +1871,7 @@ async function main() {
           email: user.email,
           phoneNumber: user.phoneNumber,
           profilePhotoUrl: user.profilePhotoUrl,
-          dateOfBirth: user.dateOfBirth,
+          dateOfBirth: formatDateOfBirth(user.dateOfBirth),
           addressLine1: user.addressLine1,
           addressLine2: user.addressLine2,
           city: user.city,

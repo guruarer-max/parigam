@@ -387,6 +387,128 @@
       display: none;
     }
 
+    /* DEBUG BORDERS - VISUAL LAYOUT PLANNING */
+    main {
+      border: 3px solid #FF0000 !important;
+    }
+
+    .profile-container {
+      border: 3px solid #0000FF !important;
+    }
+
+    .profile-card {
+      border: 3px solid #00AA00 !important;
+    }
+
+    .profile-header {
+      border: 3px solid #FF00FF !important;
+    }
+
+    .profile-body {
+      border: 3px solid #00FFFF !important;
+    }
+
+    .profile-section {
+      border: 3px dashed #FF6600 !important;
+      margin-bottom: 20px;
+    }
+
+    .profile-info-grid {
+      border: 3px dashed #9900FF !important;
+      display: grid;
+    }
+
+    .profile-info-item {
+      border: 2px solid #FF1493 !important;
+      position: relative;
+    }
+
+    .profile-section-title {
+      border: 2px solid #00CED1 !important;
+      display: inline-block;
+      padding: 5px 10px;
+    }
+
+    .profile-actions {
+      border: 3px solid #FFD700 !important;
+    }
+
+    .profile-button {
+      border: 2px solid #FF4500 !important;
+    }
+
+    .profile-avatar {
+      border: 2px solid #1E90FF !important;
+    }
+
+    .profile-name {
+      border: 2px solid #32CD32 !important;
+      padding: 5px;
+    }
+
+    .profile-email {
+      border: 2px solid #FF69B4 !important;
+      padding: 5px;
+    }
+
+    /* Label borders for better contrast */
+    .profile-info-label {
+      border-bottom: 1px solid #FF0000 !important;
+      display: block;
+      padding: 2px;
+    }
+
+    .profile-info-value {
+      border-bottom: 1px dashed #0000FF !important;
+      padding: 2px;
+    }
+
+    /* Optional: Add labels to borders for clarity */
+    main::before {
+      content: "MAIN";
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: #FF0000;
+      color: white;
+      padding: 2px 5px;
+      font-size: 10px;
+      z-index: 1000;
+    }
+
+    .profile-container::before {
+      content: "PROFILE-CONTAINER";
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: #0000FF;
+      color: white;
+      padding: 2px 5px;
+      font-size: 10px;
+      z-index: 999;
+    }
+
+    .profile-card::before {
+      content: "PROFILE-CARD";
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: #00AA00;
+      color: white;
+      padding: 2px 5px;
+      font-size: 10px;
+      z-index: 998;
+    }
+
+    .profile-section::before {
+      content: "SECTION";
+      background: #FF6600;
+      color: white;
+      padding: 2px 5px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
     @media (max-width: 768px) {
       .profile-container {
         margin: 70px 10px 20px;
@@ -441,6 +563,20 @@
 </head>
 <body>
   <%- include('header.ejs', { loggedIn, userId }) %>
+
+  <main>
+    <!-- DEBUG LEGEND -->
+    <div style="background: #FFE5E5; padding: 15px; margin: 10px; border-radius: 8px; border: 2px solid #FF0000; font-size: 12px;">
+      <strong>🔍 DEBUG BORDERS - Visual Layout Planning:</strong><br>
+      <span style="display: inline-block; background: #FF0000; color: white; padding: 2px 5px; border-radius: 3px; margin: 2px;">RED = MAIN</span>
+      <span style="display: inline-block; background: #0000FF; color: white; padding: 2px 5px; border-radius: 3px; margin: 2px;">BLUE = CONTAINER</span>
+      <span style="display: inline-block; background: #00AA00; color: white; padding: 2px 5px; border-radius: 3px; margin: 2px;">GREEN = CARD</span>
+      <span style="display: inline-block; background: #FF00FF; color: white; padding: 2px 5px; border-radius: 3px; margin: 2px;">MAGENTA = HEADER</span>
+      <span style="display: inline-block; background: #00FFFF; color: black; padding: 2px 5px; border-radius: 3px; margin: 2px;">CYAN = BODY</span>
+      <span style="display: inline-block; background: #FF6600; color: white; padding: 2px 5px; border-radius: 3px; margin: 2px;">ORANGE = SECTION</span>
+      <span style="display: inline-block; background: #9900FF; color: white; padding: 2px 5px; border-radius: 3px; margin: 2px;">PURPLE = GRID</span>
+      <span style="display: inline-block; background: #FF1493; color: white; padding: 2px 5px; border-radius: 3px; margin: 2px;">PINK = ITEM</span>
+    </div>
 
   <div class="profile-container">
     <div class="profile-card">
@@ -594,6 +730,7 @@
       </div>
     </div>
   </div>
+  </main>
 
   <%- include('footer') %>
 

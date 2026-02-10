@@ -1876,7 +1876,11 @@ async function main() {
           addressLine2: user.addressLine2,
           city: user.city,
           state: user.state,
-          pincode: user.pincode
+          pincode: user.pincode,
+          privacyPhoto: user.privacyPhoto,
+          privacyItinerary: user.privacyItinerary,
+          privacyComments: user.privacyComments,
+          privacyUserListing: user.privacyUserListing
         }
       });
     } catch (error: any) {

@@ -803,8 +803,21 @@
       await loadLastMessages();
       initializeChatPreviews();  // Initialize previews from localStorage
       updateUnreadBadges();  // Initialize badges
-      window.sortChatList();
-      console.log('âœ… Chat page initialization complete');
+      window.sortChatList();      
+      // Check if we should open with a specific filter
+      const params = new URLSearchParams(window.location.search);
+      const openFilter = params.get('openFilter');
+      if (openFilter && ['friends', 'tribe', 'trip'].includes(openFilter)) {
+        // Find and click the appropriate filter button
+        const filterButton = Array.from(document.querySelectorAll('.filter-btn')).find(btn => 
+          btn.textContent.toLowerCase().includes(openFilter === 'friends' ? 'friends' : (openFilter === 'tribe' ? 'tribe' : 'trip'))
+        );
+        if (filterButton) {
+          filterButton.click();
+          console.log('âœ… Opened with filter:', openFilter);
+        }
+      }
+            console.log('âœ… Chat page initialization complete');
     });
 
     // Reload and refresh previews when user returns to the tab

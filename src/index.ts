@@ -1060,17 +1060,18 @@ async function main() {
         return res.status(404).render('error', { message: 'User not found' });
       }
       
-      // Get friends from friend_request table where status = 'friends'
-      const friendRequests = await friendRequestRepo.find({
+      // Get friends using Friend entity (same logic as friends page)
+      const friendRecords = await friendRepo.find({
         where: [
-          { senderId: userId, status: 'friends' },
-          { receiverId: userId, status: 'friends' }
-        ]
+          { userId1: userId },
+          { userId2: userId }
+        ],
+        relations: ['user1', 'user2']
       });
 
-      // Extract friend IDs from the requests
-      const friendIds = friendRequests.map(r => r.senderId === userId ? r.receiverId : r.senderId);
-
+      // Extract friend IDs from both directions
+      const friendIds = friendRecords.map(f => f.userId1 === userId ? f.userId2 : f.userId1);
+      
       // Fetch the actual user objects
       const friends = friendIds.length > 0
         ? await userRepo.find({ where: { id: In(friendIds) } })
@@ -1177,6 +1178,7 @@ async function main() {
       
       let group: any;
       let messages: any[];
+      let groupMemberCount = 0;
       
       if (groupType === 'tribe') {
         group = await tribeRepo.findOne({ where: { id: groupIdNum } });
@@ -1197,6 +1199,8 @@ async function main() {
           relations: ['sender'],
           order: { createdAt: 'ASC' }
         });
+
+        groupMemberCount = await tribeMemberRepo.count({ where: { tribeId: groupIdNum } });
       } else if (groupType === 'trip') {
         group = await tripRepo.findOne({ where: { id: groupIdNum }, relations: ['tribe'] });
         if (!group) {
@@ -1218,6 +1222,23 @@ async function main() {
           relations: ['sender'],
           order: { createdAt: 'ASC' }
         });
+
+        let participants: number[] = [];
+        if (Array.isArray(group.participants)) {
+          participants = group.participants as number[];
+        } else if (group.participants) {
+          try {
+            participants = JSON.parse(group.participants as any) || [];
+          } catch {
+            participants = [];
+          }
+        }
+
+        if (participants.length > 0) {
+          groupMemberCount = participants.length;
+        } else if (group.tribe) {
+          groupMemberCount = await tribeMemberRepo.count({ where: { tribeId: group.tribe.id } });
+        }
       } else {
         return res.status(400).render('error', { message: 'Invalid group type' });
       }
@@ -1228,6 +1249,7 @@ async function main() {
         groupType,
         groupId: groupIdNum,
         messages,
+        groupMemberCount,
         firebaseEnabled: res.locals.firebaseEnabled,
         firebaseMessagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || ''
       });
@@ -1670,6 +1692,103 @@ async function main() {
     } catch (error) {
       console.error('Error fetching user profile:', error);
       res.status(500).send('Error loading profile');
+    }
+  });
+
+  // Edit profile page - GET
+  app.get('/profile-edit', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    
+    try {
+      const userId = req.session.userId;
+      const user = await userRepo.findOne({ where: { id: userId } });
+      
+      if (!user) {
+        return res.redirect('/');
+      }
+      
+      res.render('profile-edit', {
+        loggedIn: true,
+        userId: user.id,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          phoneNumber: user.phoneNumber || '',
+          profilePhotoUrl: user.profilePhotoUrl,
+          isEmailVerified: user.isEmailVerified,
+          createdAt: user.createdAt
+        }
+      });
+    } catch (error) {
+      console.error('Error fetching user profile for edit:', error);
+      res.status(500).send('Error loading profile');
+    }
+  });
+
+  // Update profile - POST
+  app.post('/api/update-profile', upload.single('profilePhoto'), async (req: any, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ success: false, message: 'Not authenticated' });
+    }
+
+    try {
+      const userId = req.session.userId;
+      const { name, phoneNumber } = req.body;
+      
+      const user = await userRepo.findOne({ where: { id: userId } });
+      if (!user) {
+        return res.status(404).json({ success: false, message: 'User not found' });
+      }
+
+      // Update basic info
+      if (name && name.trim()) {
+        user.name = name.trim();
+      }
+      if (phoneNumber && phoneNumber.trim()) {
+        user.phoneNumber = phoneNumber.trim();
+      }
+
+      // Handle profile photo upload if provided
+      if (req.file) {
+        const uploadedFile = await uploadFileToS3(req.file.buffer, req.file.originalname, req.file.mimetype);
+        
+        // Delete old profile photo if it exists
+        if (user.profilePhotoKey) {
+          try {
+            await deleteFileFromS3(user.profilePhotoKey);
+          } catch (err) {
+            console.warn('Could not delete old profile photo:', err);
+          }
+        }
+        
+        user.profilePhotoUrl = uploadedFile.url;
+        user.profilePhotoKey = uploadedFile.key;
+      }
+
+      await userRepo.save(user);
+      
+      // Update session name if changed
+      if (name && name.trim()) {
+        req.session.userName = name.trim();
+      }
+
+      res.json({ 
+        success: true, 
+        message: 'Profile updated successfully!',
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          phoneNumber: user.phoneNumber,
+          profilePhotoUrl: user.profilePhotoUrl
+        }
+      });
+    } catch (error: any) {
+      console.error('Error updating profile:', error);
+      res.status(500).json({ success: false, message: error.message || 'Error updating profile' });
     }
   });
 
@@ -4277,7 +4396,7 @@ async function main() {
     });
 
     // Handle sending messages (1-on-1)
-    socket.on('send-message', async (data: { senderId: number; receiverId: number; content: string; fileUrl?: string; fileName?: string; fileType?: string }) => {
+    socket.on('send-message', async (data: { senderId: number; receiverId: number; content: string; fileUrl?: string; fileName?: string; fileType?: string; clientTempId?: string }) => {
       try {
         const serverNow = new Date();
         
@@ -4318,6 +4437,8 @@ async function main() {
           fileName: savedMessage.fileName,
           fileType: savedMessage.fileType,
           createdAt: savedMessage.createdAt,
+          readBy: savedMessage.readBy || [],
+          clientTempId: data.clientTempId,
           sender: { id: data.senderId, name: sender?.name || 'Unknown' }
         });
 
@@ -4331,6 +4452,8 @@ async function main() {
           fileName: savedMessage.fileName,
           fileType: savedMessage.fileType,
           createdAt: savedMessage.createdAt,
+          readBy: savedMessage.readBy || [],
+          clientTempId: data.clientTempId,
           senderName: sender?.name || 'Unknown'
         });
       } catch (error) {
@@ -4340,7 +4463,7 @@ async function main() {
     });
 
     // Handle group messages (tribes and trips)
-    socket.on('send-group-message', async (data: { senderId: number; groupType: string; groupId: number; content: string; fileUrl?: string; fileName?: string; fileType?: string }) => {
+    socket.on('send-group-message', async (data: { senderId: number; groupType: string; groupId: number; content: string; fileUrl?: string; fileName?: string; fileType?: string; clientTempId?: string }) => {
       try {
         const serverNow = new Date();
         
@@ -4388,6 +4511,8 @@ async function main() {
           fileName: savedMessage.fileName,
           fileType: savedMessage.fileType,
           createdAt: savedMessage.createdAt,
+          readBy: savedMessage.readBy || [],
+          clientTempId: data.clientTempId,
           groupId: data.groupId,
           groupType: data.groupType,
           sender: { id: data.senderId, name: sender?.name || 'Unknown' }
@@ -4501,6 +4626,33 @@ async function main() {
             }
           });
           await messageRepo.save(updated);
+
+          if (data.chatType === 'direct') {
+            const messageIds = updated.map(msg => msg.id);
+            const senderIds = Array.from(new Set(updated.map(msg => msg.senderId)));
+            senderIds.forEach(senderId => {
+              if (senderId !== userId) {
+                io.to(`user_${senderId}`).emit('messages_read', {
+                  messageIds,
+                  readerId: userId,
+                  chatType: 'direct',
+                  chatId: data.chatId
+                });
+              }
+            });
+          } else {
+            const roomName = `${data.chatType}_${data.chatId}`;
+            const readUpdates = updated.map(msg => ({
+              id: msg.id,
+              readByCount: (msg.readBy || []).length
+            }));
+            io.to(roomName).emit('group_messages_read', {
+              readerId: userId,
+              chatType: data.chatType,
+              chatId: data.chatId,
+              readUpdates
+            });
+          }
         }
 
         const unreadCounts = await buildUnreadCounts(userId);

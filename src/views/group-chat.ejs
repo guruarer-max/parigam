@@ -94,7 +94,7 @@
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 0px;
       flex-shrink: 0;
       justify-content: flex-start;
       height: 50px;
@@ -107,6 +107,7 @@
       cursor: pointer;
       padding: 0;
       margin: 0;
+      margin-right: 1px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -114,10 +115,23 @@
       height: 100%; /* Match header height */
       flex-shrink: 0;
       min-width: 32px;
+      border-right: none;
+      box-shadow: none;
+      background: transparent;
+      outline: none;
+      border: none;
+      font-size: 0;
+      line-height: 0;
+    }
+
+    .chat-header .back-btn::before,
+    .chat-header .back-btn::after {
+      content: none !important;
     }
 
     .back-btn svg {
       stroke-width: 3.5px; /* High visibility thickness */
+      display: block;
     }
 
     .back-btn:hover {
@@ -135,6 +149,8 @@
       color: white;
       font-weight: bold;
       flex-shrink: 0;
+      margin-left: 1px;
+      margin-right: 8px;
     }
 
     .chat-header-info {
@@ -235,6 +251,51 @@
       color: #999;
       align-self: flex-end;
       margin-top: 2px;
+    }
+
+    .message-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .message-status {
+      font-size: 12px;
+      color: #999;
+      line-height: 1;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .message-status svg {
+      width: 18px;
+      height: 12px;
+      display: block;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .message-status.double svg {
+      width: 20px;
+    }
+
+    .message-status.sent {
+      color: #6d6d6d;
+    }
+
+    .message-status.delivered {
+      color: #444;
+    }
+
+    .message-status.read {
+      color: #1e88e5;
     }
 
     .input-area {
@@ -419,7 +480,7 @@
 
       .chat-header {
         padding: 5px 8px;
-        gap: 8px;
+        gap: 0px;
         height: 50px;
         flex-shrink: 0;
         margin: 0 !important;
@@ -430,6 +491,8 @@
         height: 36px;
         font-size: 16px;
         flex-shrink: 0;
+        margin-left: 1px;
+        margin-right: 8px;
       }
 
       .chat-header-name {
@@ -599,7 +662,7 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 0px;
         flex-shrink: 0;
         justify-content: flex-start;
         height: 50px;
@@ -863,9 +926,10 @@
 <body class="chat-page">
   <%- include('header') %>
 
+  <% const safeGroupMemberCount = (typeof groupMemberCount === 'number' && !Number.isNaN(groupMemberCount)) ? groupMemberCount : 0; %>
   <div class="chat-container">
     <div class="chat-header">
-      <a class="back-btn" onclick="window.history.back()" title="Back to chat list">
+      <a class="back-btn" onclick="window.location.href='/chat?openFilter=<%= groupType %>'" title="Back to chat">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
@@ -882,9 +946,10 @@
     <div class="messages" id="messagesContainer">
       <% if (messages && messages.length > 0) { %>
         <% messages.forEach(msg => { %>
-          <div class="message <%= msg.senderId === user.id ? 'sent' : 'received' %>">
+          <% const isSent = msg.senderId === user.id; %>
+          <div class="message <%= isSent ? 'sent' : 'received' %>">
             <div class="message-bubble">
-              <% if (msg.senderId !== user.id) { %>
+              <% if (!isSent) { %>
                 <div class="message-sender"><%= msg.sender?.name || 'Unknown' %></div>
               <% } %>
               <div class="message-content"><%= msg.content %></div>
@@ -900,7 +965,26 @@
                   </div>
                 <% } %>
               <% } %>
-              <div class="message-time"><%= new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %></div>
+              <div class="message-meta">
+                <div class="message-time"><%= new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %></div>
+                <% if (isSent) { %>
+                  <% const readByCount = (msg.readBy || []).length; %>
+                  <% const isRead = safeGroupMemberCount > 0 && readByCount >= safeGroupMemberCount; %>
+                  <span class="message-status <%= isRead ? 'read' : 'delivered' %> double" data-message-id="<%= msg.id %>" title="<%= isRead ? 'Read by all' : 'Delivered' %>">
+                    <svg class="tick-icon" viewBox="0 0 20 12" aria-hidden="true">
+                      <path d="M1 6l3 3 6-7"></path>
+                      <path d="M8 6l3 3 6-7"></path>
+                    </svg>
+                  </span>
+                <% } else { %>
+                  <span class="message-status read double" title="Read">
+                    <svg class="tick-icon" viewBox="0 0 20 12" aria-hidden="true">
+                      <path d="M1 6l3 3 6-7"></path>
+                      <path d="M8 6l3 3 6-7"></path>
+                    </svg>
+                  </span>
+                <% } %>
+              </div>
             </div>
           </div>
         <% }); %>
@@ -996,6 +1080,7 @@
     const currentUserId = <%= user.id %>;
     const groupType = '<%= groupType %>';
     const groupId = <%= groupId %>;
+    const groupMemberCount = <%= safeGroupMemberCount %>;
     const socket = window.socket || io();
     if (!window.socket) {
       window.socket = socket;
@@ -1035,6 +1120,7 @@
     // Ensure the latest message is visible on initial load and after layout changes
     window.addEventListener('load', () => {
       setTimeout(scrollMessagesToBottom, 0);
+      fixAttachmentUrls();
     });
 
     if (window.visualViewport) {
@@ -1127,11 +1213,19 @@
       const content = messageInput.value.trim();
       if (!content) return;
 
-      socket.emit('send-group-message', {
+      const tempId = addTempMessage({
         senderId: currentUserId,
         groupType: groupType,
         groupId: groupId,
         content: content
+      });
+
+      socket.emit('send-group-message', {
+        senderId: currentUserId,
+        groupType: groupType,
+        groupId: groupId,
+        content: content,
+        clientTempId: tempId
       });
 
       messageInput.value = '';
@@ -1171,7 +1265,7 @@
           return;
         }
 
-        socket.emit('send-group-message', {
+        const tempId = addTempMessage({
           senderId: currentUserId,
           groupType: groupType,
           groupId: groupId,
@@ -1179,6 +1273,17 @@
           fileUrl: data.fileUrl,
           fileName: data.fileName,
           fileType: data.fileType
+        });
+
+        socket.emit('send-group-message', {
+          senderId: currentUserId,
+          groupType: groupType,
+          groupId: groupId,
+          content: content,
+          fileUrl: data.fileUrl,
+          fileName: data.fileName,
+          fileType: data.fileType,
+          clientTempId: tempId
         });
 
         messageInput.value = '';
@@ -1194,24 +1299,182 @@
       });
     }
 
+    function setStatusElement(statusEl, status) {
+      if (!statusEl) return;
+      statusEl.classList.remove('sent', 'delivered', 'read');
+      statusEl.classList.add(status);
+      const isDouble = status !== 'sent';
+      statusEl.classList.toggle('double', isDouble);
+      statusEl.innerHTML = getTickSvg(isDouble);
+      statusEl.title = status === 'read' ? 'Read by all' : status === 'delivered' ? 'Delivered' : 'Sent';
+    }
+
+    function getTickSvg(isDouble) {
+      if (isDouble) {
+        return '<svg class="tick-icon" viewBox="0 0 20 12" aria-hidden="true"><path d="M1 6l3 3 6-7"></path><path d="M8 6l3 3 6-7"></path></svg>';
+      }
+      return '<svg class="tick-icon" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 6l3 3 8-8"></path></svg>';
+    }
+
+    function buildStatusHtml(status, messageId, tempId) {
+      const idAttr = messageId ? `data-message-id="${messageId}"` : '';
+      const tempAttr = tempId ? `data-temp-id="${tempId}"` : '';
+      const titleText = status === 'read' ? 'Read by all' : status === 'delivered' ? 'Delivered' : 'Sent';
+      const isDouble = status !== 'sent';
+      return `<span class="message-status ${status} ${isDouble ? 'double' : ''}" ${idAttr} ${tempAttr} title="${titleText}">${getTickSvg(isDouble)}</span>`;
+    }
+
+    function updateMessageStatusById(messageId, status) {
+      const statusEl = document.querySelector(`.message-status[data-message-id="${messageId}"]`);
+      setStatusElement(statusEl, status);
+    }
+
+    function updateTempMessageStatus(tempId, messageId, status, createdAt) {
+      const statusEl = document.querySelector(`.message-status[data-temp-id="${tempId}"]`);
+      if (!statusEl) return false;
+
+      if (messageId) {
+        statusEl.removeAttribute('data-temp-id');
+        statusEl.setAttribute('data-message-id', messageId);
+      }
+      setStatusElement(statusEl, status);
+
+      if (createdAt) {
+        const messageDiv = statusEl.closest('.message');
+        if (messageDiv) {
+          if (messageId) {
+            messageDiv.setAttribute('data-message-id', messageId);
+          }
+          const timeEl = messageDiv.querySelector('.message-time');
+          if (timeEl) {
+            const date = new Date(createdAt);
+            timeEl.textContent = date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+          }
+        }
+      }
+
+      return true;
+    }
+
+    function getSentStatus(msg) {
+      if (msg.__status) return msg.__status;
+      const readByCount = (msg.readBy || []).length;
+      if (groupMemberCount > 0 && readByCount >= groupMemberCount) {
+        return 'read';
+      }
+      return 'delivered';
+    }
+
+    function messageExistsById(messageId) {
+      if (!messageId) return false;
+      return Boolean(document.querySelector(`.message[data-message-id="${messageId}"]`));
+    }
+
+    function addTempMessage(payload) {
+      const tempId = `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      displayMessage({
+        senderId: payload.senderId,
+        sender: { id: payload.senderId, name: 'You' },
+        groupType: payload.groupType,
+        groupId: payload.groupId,
+        content: payload.content,
+        fileUrl: payload.fileUrl,
+        fileName: payload.fileName,
+        fileType: payload.fileType,
+        createdAt: new Date().toISOString(),
+        clientTempId: tempId,
+        __status: 'sent',
+        readBy: [String(payload.senderId)]
+      });
+      return tempId;
+    }
+
     socket.on('receive-group-message', (data) => {
       // Ensure the message belongs to the current group
       if (String(data.groupId) === String(groupId) && data.groupType === groupType) {
+        if (data.senderId === currentUserId && data.clientTempId) {
+          const newStatus = getSentStatus(data);
+          const updated = updateTempMessageStatus(data.clientTempId, data.id, newStatus, data.createdAt);
+          if (updated) {
+            return;
+          }
+        }
+
+        if (messageExistsById(data.id)) {
+          return;
+        }
+
         displayMessage(data);
+
+        if (data.senderId !== currentUserId) {
+          socket.emit('mark_chat_read', { userId: currentUserId, chatType: groupType, chatId: groupId });
+        }
       }
     });
 
+    socket.on('group_messages_read', (data) => {
+      if (data.chatType !== groupType || String(data.chatId) !== String(groupId)) {
+        return;
+      }
+      if (!Array.isArray(data.readUpdates)) {
+        return;
+      }
+      data.readUpdates.forEach(update => {
+        if (update.readByCount >= groupMemberCount) {
+          updateMessageStatusById(update.id, 'read');
+        }
+      });
+    });
+
+    function normalizeFileUrl(url) {
+      if (!url) return url;
+      if (url.startsWith('http://') || url.startsWith('https://')) {
+        return url;
+      }
+      if (url.startsWith('//')) {
+        return `${window.location.protocol}${url}`;
+      }
+      if (url.startsWith('/')) {
+        const origin = window.location.origin;
+        if (origin && origin.startsWith('http')) {
+          return `${origin}${url}`;
+        }
+        return `http://localhost:3000${url}`;
+      }
+      return url;
+    }
+
+    function fixAttachmentUrls(container) {
+      const scope = container || document;
+      const images = scope.querySelectorAll('.message-attachment');
+      images.forEach(img => {
+        const rawUrl = img.dataset.fileUrl || img.getAttribute('src');
+        const resolved = normalizeFileUrl(rawUrl || '');
+        if (resolved && img.getAttribute('src') !== resolved) {
+          img.setAttribute('src', resolved);
+        }
+      });
+    }
+
     function displayMessage(msg) {
-      const isSent = msg.sender.id === currentUserId;
+      const senderId = msg.senderId || (msg.sender ? msg.sender.id : null);
+      const isSent = senderId === currentUserId;
       const messageDiv = document.createElement('div');
       messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+      if (msg.id) {
+        messageDiv.setAttribute('data-message-id', msg.id);
+      }
+      if (msg.clientTempId) {
+        messageDiv.setAttribute('data-temp-id', msg.clientTempId);
+      }
       
       const date = new Date(msg.createdAt);
       const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
       
       let senderHtml = '';
       if (!isSent) {
-        senderHtml = `<div class="message-sender">${escapeHtml(msg.sender.name || 'Unknown')}</div>`;
+        const senderName = (msg.sender && msg.sender.name) ? msg.sender.name : 'Unknown';
+        senderHtml = `<div class="message-sender">${escapeHtml(senderName)}</div>`;
       }
 
       let contentHtml = '';
@@ -1226,22 +1489,32 @@
         const fileName = msg.fileName || 'attachment';
         const isImage = (msg.fileType || '').startsWith('image/');
         if (isImage) {
-          contentHtml += `<img src="${msg.fileUrl}" class="message-attachment" alt="${fileName}" style="max-width: 100%; max-height: 200px; border-radius: 8px; margin: 4px 0; cursor: pointer;" data-file-name="${fileName}" data-file-url="${msg.fileUrl}">`;
+          const resolvedUrl = normalizeFileUrl(msg.fileUrl);
+          contentHtml += `<img src="${resolvedUrl}" class="message-attachment" alt="${fileName}" style="max-width: 100%; max-height: 200px; border-radius: 8px; margin: 4px 0; cursor: pointer;" data-file-name="${fileName}" data-file-url="${msg.fileUrl}">`;
         } else {
           contentHtml += `<div style="margin: 4px 0;"><a href="#" class="file-link" data-file-name="${fileName}" data-file-url="${msg.fileUrl}" style="color: #FF9800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><span>ðŸ“Ž</span>${escapeHtml(fileName)}</a></div>`;
         }
       }
 
+      const statusHtml = isSent
+        ? buildStatusHtml(getSentStatus(msg), msg.id, msg.clientTempId)
+        : buildStatusHtml('read');
+
       messageDiv.innerHTML = `
         <div class="message-bubble">
           ${senderHtml}
           ${contentHtml}
-          <div class="message-time">${timeStr}</div>
+          <div class="message-meta">
+            <div class="message-time">${timeStr}</div>
+            ${statusHtml}
+          </div>
         </div>
       `;
       
       messagesContainer.appendChild(messageDiv);
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      fixAttachmentUrls(messageDiv);
       
       // Attach event listeners to images
       const images = messageDiv.querySelectorAll('.message-attachment');
@@ -1283,14 +1556,14 @@
     let currentFileName = null;
 
     function openAttachmentModal(fileName, fileUrl, isImage) {
-      currentFileData = fileUrl;
+      currentFileData = normalizeFileUrl(fileUrl);
       currentFileName = fileName;
       modalTitle.textContent = fileName;
       
       modalBody.innerHTML = '';
       if (isImage) {
         const img = document.createElement('img');
-        img.src = fileUrl;
+        img.src = normalizeFileUrl(fileUrl);
         img.alt = fileName;
         modalBody.appendChild(img);
       } else {
@@ -1363,6 +1636,7 @@
     // Scroll to bottom on load
     window.addEventListener('load', () => {
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      fixAttachmentUrls();
     });
 
     // ===== KEYBOARD RESIZE HANDLER =====

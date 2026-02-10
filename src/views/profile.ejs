@@ -155,7 +155,7 @@
       width: 100%;
       background: transparent;
       border: none;
-      border-bottom: 2px solid #FF9800;
+      border-bottom: 2px solid #ddd;
       color: #333;
       font-size: 28px;
       font-weight: bold;
@@ -186,7 +186,7 @@
       padding: 12px 15px;
       background: #f9f9f9;
       border-radius: 8px;
-      border-left: 4px solid #FF9800;
+      border: 1px solid #ddd;
       justify-content: flex-start;
       height: 65px;
     }
@@ -197,6 +197,10 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
       font-weight: 600;
+    }
+
+    .profile-hero-label::after {
+      content: " -";
     }
 
     .profile-hero-value {
@@ -253,7 +257,7 @@
       color: #333;
       margin-bottom: 15px;
       padding-bottom: 10px;
-      border-bottom: 2px solid #FF9800;
+      border-bottom: 2px solid #ddd;
     }
 
     .profile-info-grid {
@@ -270,7 +274,6 @@
       background: #fff !important;
       border-radius: 8px;
       border: 1px solid #ddd;
-      border-left: 4px solid #FF9800;
       justify-content: space-between !important;
       align-items: center !important;
       min-height: auto !important;
@@ -303,7 +306,6 @@
       background: #fff !important;
       border-radius: 8px;
       border: 1px solid #ddd;
-      border-left: 4px solid #FF9800;
       justify-content: space-between !important;
       align-items: center !important;
       min-height: auto !important;
@@ -334,7 +336,6 @@
       background: #fff !important;
       border-radius: 8px;
       border: 1px solid #ddd;
-      border-left: 4px solid #FF9800;
       justify-content: space-between !important;
       align-items: center !important;
       min-height: auto !important;
@@ -368,7 +369,6 @@
       background: #fff !important;
       border-radius: 8px;
       border: 1px solid #ddd;
-      border-left: 4px solid #FF9800;
       justify-content: flex-start !important;
       align-items: flex-start !important;
       min-height: auto !important;
@@ -395,7 +395,7 @@
       background: #f9f9f9;
       padding: 15px;
       border-radius: 8px;
-      border-left: 4px solid #FF9800;
+      border: 1px solid #ddd;
       transition: all 0.3s ease;
     }
 
@@ -446,7 +446,7 @@
       background: #f9f9f9;
       padding: 15px;
       border-radius: 8px;
-      border-left: 4px solid #FF9800;
+      border: 1px solid #ddd;
       min-height: 50px;
       display: flex;
       flex-direction: column;
@@ -470,7 +470,7 @@
       background: #f9f9f9;
       padding: 20px;
       border-radius: 8px;
-      border-left: 4px solid #FF9800;
+      border: 1px solid #ddd;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -568,7 +568,7 @@
     }
 
     .profile-button-primary:hover {
-      background: #FF6F00;
+      background: #F57C00;
       transform: translateY(-2px);
       box-shadow: 0 4px 8px rgba(255, 152, 0, 0.3);
     }
@@ -628,7 +628,7 @@
     .edit-profile-btn {
       width: 100%;
       padding: 12px 20px;
-      background: #2196F3;
+      background: #FF9800;
       color: white;
       border: none;
       border-radius: 8px;
@@ -640,9 +640,9 @@
     }
 
     .edit-profile-btn:hover {
-      background: #1976D2;
+      background: #F57C00;
       transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(33, 150, 243, 0.3);
+      box-shadow: 0 4px 8px rgba(255, 152, 0, 0.3);
     }
 
     .edit-profile-btn.hide {
@@ -711,8 +711,22 @@
     }
 
     @media (max-width: 480px) {
+      .profile-container {
+        margin: 0;
+        padding: 0;
+        border: 3px solid red !important;
+      }
+
+      .profile-card {
+        border-radius: 0;
+        margin: 0;
+        padding: 0;
+        border: 3px solid blue !important;
+      }
+
       .profile-hero-right {
         grid-template-columns: 1fr;
+        gap: 0;
       }
 
       .profile-avatar {
@@ -721,105 +735,161 @@
       }
 
       .profile-hero {
-        padding: 15px;
-      }
-
-      /* Mobile Layout Development Borders */
-      .profile-container {
-        border: 2px solid #FF5722 !important;
-      }
-
-      .profile-card {
-        border: 2px solid #FF6F00 !important;
-      }
-
-      .profile-hero {
-        border: 2px solid #FFA726 !important;
+        padding: 0;
+        border-radius: 0;
+        gap: 0;
       }
 
       .profile-hero-left {
-        border: 2px solid #FFB74D !important;
+        padding: 0;
+        margin: 0;
       }
 
       .profile-hero-right {
-        border: 2px solid #FFCC80 !important;
+        padding: 0;
       }
 
       .profile-hero-info-item {
-        border: 1px solid #FFE0B2 !important;
-        padding: 4px !important;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        height: 32px;
+        padding: 8px 12px;
+        gap: 4px;
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        background: transparent;
+        border-bottom: none !important;
+        display: flex;
+      }
+
+      .profile-hero-info-item:last-child {
       }
 
       .profile-hero-label {
-        border: 1px dashed #FFA726 !important;
-        padding: 2px !important;
+        margin: 0;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .profile-hero-label::after {
+        content: " -";
       }
 
       .profile-hero-value {
-        border: 1px dashed #FF6F00 !important;
-        padding: 2px !important;
+        margin: 0;
+        justify-content: flex-start;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex: 1;
       }
 
       .profile-body {
-        border: 2px solid #4CAF50 !important;
+        padding: 0;
+        border-radius: 0;
+        margin: 0;
       }
 
       .profile-section {
-        border: 2px solid #4CAF50 !important;
+        margin-bottom: 0;
+        margin-top: 0;
+        padding: 12px 12px;
+        border-radius: 0;
+        border: none;
+      }
+
+      .profile-section:last-child {
       }
 
       .profile-section-title {
-        border-bottom: 2px solid #81C784 !important;
+        margin: 0 0 12px 0;
+        padding: 0;
+        border: none;
+        font-size: 16px;
       }
 
       .profile-info-grid {
-        border: 2px solid #9C27B0 !important;
+        gap: 0;
+        margin: 0;
+        padding: 0;
       }
 
       .profile-info-item {
-        border: 1px solid #BA68C8 !important;
+        margin: 0;
+        padding: 4px 12px;
+        border: none;
+        background: transparent;
+      }
+
+      .profile-info-item:last-child {
       }
 
       .profile-info-item.two-line {
-        border: 2px solid #7B1FA2 !important;
-      }
-
-      .profile-info-item.one-line {
-        border: 1px solid #A5D6A7 !important;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        height: auto;
       }
 
       .profile-info-label {
-        border: 1px dashed #81C784 !important;
-        padding: 2px !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+        margin: 0 4px 0 0;
       }
 
       .profile-info-value {
-        border: 1px dashed #66BB6A !important;
-        padding: 2px !important;
-      }
-
-      .profile-stat-item {
-        border: 1px solid #2196F3 !important;
+        text-align: left;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .profile-privacy-item {
-        border: 1px solid #FF6B6B !important;
+        margin: 0;
+        padding: 4px 12px;
+        border: none;
+      }
+
+      .profile-privacy-item:last-child {
       }
 
       .profile-privacy-item.one-line {
-        border: 2px solid #7B1FA2 !important;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        height: auto;
+        background: transparent;
+      }
+
+      .profile-stat-item {
+        margin: 0;
+        padding: 4px 12px;
+        border: none;
+        background: transparent;
+      }
+
+      .profile-stat-item:last-child {
+      }
+
+      .profile-stat-item.one-line {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        height: auto;
       }
 
       .profile-actions {
-        border: 2px solid #1976D2 !important;
+        align-items: center;
+        padding: 12px 12px !important;
+        margin: 0 !important;
       }
 
       .profile-button {
-        border: 2px solid #1565C0 !important;
-      }
-
-      main {
-        border: 3px solid #FF0000 !important;
+        width: 100%;
+        margin: 0 !important;
       }
     }
   </style>
@@ -885,6 +955,20 @@
               }) %>
             </div>
           </div>
+          <div class="profile-hero-info-item">
+            <div class="profile-hero-label">Date of Birth</div>
+            <div class="profile-hero-value">
+              <% if (user.dateOfBirth) { %>
+                <%= new Date(user.dateOfBirth).toLocaleDateString('en-US', { 
+                  year: 'numeric', 
+                  month: 'short', 
+                  day: 'numeric' 
+                }) %>
+              <% } else { %>
+                Not provided
+              <% } %>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -892,9 +976,8 @@
         <div class="success-message" id="successMessage"></div>
 
         <div class="profile-section">
-          <h2 class="profile-section-title">Contact & Address Information</h2>
+          <h2 class="profile-section-title">Address</h2>
           <div class="profile-info-grid">
-            <div class="profile-info-item two-line"><span class="profile-info-label">Date of Birth -</span> <span class="profile-info-value"><% if (user.dateOfBirth) { %><%= new Date(user.dateOfBirth).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %><% } else { %>Not provided<% } %></span></div>
             <div class="profile-info-item two-line"><span class="profile-info-label">Address Line 1 -</span> <span class="profile-info-value"><%= user.addressLine1 || 'Not provided' %></span></div>
             <div class="profile-info-item two-line"><span class="profile-info-label">Address Line 2 -</span> <span class="profile-info-value"><%= user.addressLine2 || 'Not provided' %></span></div>
             <div class="profile-info-item two-line"><span class="profile-info-label">City -</span> <span class="profile-info-value"><%= user.city || 'Not provided' %></span></div>
@@ -934,6 +1017,26 @@
   <%- include('footer') %>
 
   <script>
+    // Debug: Log blank space between profile pic and header
+    window.addEventListener('load', function() {
+      if (window.innerWidth <= 480) {
+        const header = document.querySelector('header');
+        const profileContainer = document.querySelector('.profile-container');
+        
+        if (header && profileContainer) {
+          const headerRect = header.getBoundingClientRect();
+          const containerRect = profileContainer.getBoundingClientRect();
+          const gap = containerRect.top - headerRect.bottom;
+          console.log(`🔍 DEBUG | Mobile Layout Spacing:`, {
+            headerHeight: headerRect.height,
+            headerBottom: headerRect.bottom,
+            containerTop: containerRect.top,
+            blankSpaceGap: gap + 'px'
+          });
+        }
+      }
+    });
+
     let isEditMode = false;
     let originalData = {
       name: '<%= user.name %>',

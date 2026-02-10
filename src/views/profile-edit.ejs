@@ -194,6 +194,23 @@
       border-color: #ddd;
     }
 
+    .form-group select {
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      background-color: white;
+      cursor: pointer;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .form-group select:focus {
+      outline: none;
+      border-color: #FF9800;
+      box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.1);
+    }
+
     .status-badge {
       display: inline-block;
       padding: 4px 8px;
@@ -507,35 +524,34 @@
 
           <div class="profile-section">
             <h2 class="profile-section-title">Privacy Settings</h2>
-            <div style="margin-bottom: 10px; color: #666; font-size: 14px;">Toggle OFF = Public, ON = Private</div>
-            <div class="profile-info-grid">
-              <div class="profile-privacy-item one-line">
-                <span class="profile-info-label">Photo</span>
-                <label class="switch">
-                  <input type="checkbox" id="privacyPhoto" name="privacyPhoto" <%= user.privacyPhoto ? 'checked' : '' %>>
-                  <span class="slider round"></span>
-                </label>
+            <div class="profile-form">
+              <div class="form-group">
+                <label for="privacyPhoto">Photo</label>
+                <select id="privacyPhoto" name="privacyPhoto">
+                  <option value="Public" <%= !user.privacyPhoto ? 'selected' : '' %>>Public</option>
+                  <option value="Private" <%= user.privacyPhoto ? 'selected' : '' %>>Private</option>
+                </select>
               </div>
-              <div class="profile-privacy-item one-line">
-                <span class="profile-info-label">Itinerary</span>
-                <label class="switch">
-                  <input type="checkbox" id="privacyItinerary" name="privacyItinerary" <%= user.privacyItinerary ? 'checked' : '' %>>
-                  <span class="slider round"></span>
-                </label>
+              <div class="form-group">
+                <label for="privacyItinerary">Itinerary</label>
+                <select id="privacyItinerary" name="privacyItinerary">
+                  <option value="Public" <%= !user.privacyItinerary ? 'selected' : '' %>>Public</option>
+                  <option value="Private" <%= user.privacyItinerary ? 'selected' : '' %>>Private</option>
+                </select>
               </div>
-              <div class="profile-privacy-item one-line">
-                <span class="profile-info-label">Comments</span>
-                <label class="switch">
-                  <input type="checkbox" id="privacyComments" name="privacyComments" <%= user.privacyComments ? 'checked' : '' %>>
-                  <span class="slider round"></span>
-                </label>
+              <div class="form-group">
+                <label for="privacyComments">Comments</label>
+                <select id="privacyComments" name="privacyComments">
+                  <option value="Public" <%= !user.privacyComments ? 'selected' : '' %>>Public</option>
+                  <option value="Private" <%= user.privacyComments ? 'selected' : '' %>>Private</option>
+                </select>
               </div>
-              <div class="profile-privacy-item one-line">
-                <span class="profile-info-label">User Listing</span>
-                <label class="switch">
-                  <input type="checkbox" id="privacyUserListing" name="privacyUserListing" <%= user.privacyUserListing ? 'checked' : '' %>>
-                  <span class="slider round"></span>
-                </label>
+              <div class="form-group">
+                <label for="privacyUserListing">User Listing</label>
+                <select id="privacyUserListing" name="privacyUserListing">
+                  <option value="Public" <%= !user.privacyUserListing ? 'selected' : '' %>>Public</option>
+                  <option value="Private" <%= user.privacyUserListing ? 'selected' : '' %>>Private</option>
+                </select>
               </div>
             </div>
           </div>
@@ -600,10 +616,10 @@
         formData.append('city', document.getElementById('city').value);
         formData.append('state', document.getElementById('state').value);
         formData.append('pincode', document.getElementById('pincode').value);
-        formData.append('privacyPhoto', document.getElementById('privacyPhoto').checked);
-        formData.append('privacyItinerary', document.getElementById('privacyItinerary').checked);
-        formData.append('privacyComments', document.getElementById('privacyComments').checked);
-        formData.append('privacyUserListing', document.getElementById('privacyUserListing').checked);
+        formData.append('privacyPhoto', document.getElementById('privacyPhoto').value);
+        formData.append('privacyItinerary', document.getElementById('privacyItinerary').value);
+        formData.append('privacyComments', document.getElementById('privacyComments').value);
+        formData.append('privacyUserListing', document.getElementById('privacyUserListing').value);
         
         if (profilePhotoInput.files.length > 0) {
           formData.append('profilePhoto', profilePhotoInput.files[0]);

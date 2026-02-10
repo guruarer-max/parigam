@@ -1832,11 +1832,11 @@ async function main() {
         user.pincode = pincode.trim();
       }
 
-      // Update privacy settings
-      user.privacyPhoto = privacyPhoto === 'on' || privacyPhoto === true;
-      user.privacyItinerary = privacyItinerary === 'on' || privacyItinerary === true;
-      user.privacyComments = privacyComments === 'on' || privacyComments === true;
-      user.privacyUserListing = privacyUserListing === 'on' || privacyUserListing === true;
+      // Update privacy settings (Public = false, Private = true)
+      user.privacyPhoto = privacyPhoto === 'Private' || privacyPhoto === 'true' || privacyPhoto === true;
+      user.privacyItinerary = privacyItinerary === 'Private' || privacyItinerary === 'true' || privacyItinerary === true;
+      user.privacyComments = privacyComments === 'Private' || privacyComments === 'true' || privacyComments === true;
+      user.privacyUserListing = privacyUserListing === 'Private' || privacyUserListing === 'true' || privacyUserListing === true;
 
       // Handle profile photo upload if provided
       if (req.file) {

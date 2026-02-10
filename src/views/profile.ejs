@@ -312,6 +312,79 @@
       padding: 10px 0;
     }
 
+    .profile-stat-item {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #FF9800;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .profile-stat-item .profile-info-label {
+      margin-bottom: 5px;
+    }
+
+    .profile-stat-item .profile-info-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #FF9800;
+      margin: 0;
+    }
+
+    .profile-privacy-item {
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid #FF9800;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 120px;
+    }
+
+    .profile-privacy-item .profile-info-label {
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #666;
+    }
+
+    .profile-privacy-toggle {
+      width: 50px;
+      height: 26px;
+      background: #ddd;
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .profile-privacy-toggle.enabled {
+      background: #4CAF50;
+    }
+
+    .profile-privacy-toggle::after {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: left 0.3s ease;
+    }
+
+    .profile-privacy-toggle.enabled::after {
+      left: 26px;
+    }
+
     .verified-badge {
       display: inline-flex;
       align-items: center;
@@ -632,21 +705,43 @@
         <div class="profile-section">
           <h2 class="profile-section-title">Activity & Statistics</h2>
           <div class="profile-info-grid">
-            <div class="profile-info-item">
+            <div class="profile-stat-item">
               <div class="profile-info-label">Number of Friends</div>
-              <div class="profile-info-value profile-stat-value"><%= user.friendsCount || 0 %></div>
+              <div class="profile-info-value"><%= user.friendsCount || 0 %></div>
             </div>
-            <div class="profile-info-item">
+            <div class="profile-stat-item">
               <div class="profile-info-label">Tribes You're Part Of</div>
-              <div class="profile-info-value profile-stat-value"><%= user.tribesCount || 0 %></div>
+              <div class="profile-info-value"><%= user.tribesCount || 0 %></div>
             </div>
-            <div class="profile-info-item">
+            <div class="profile-stat-item">
               <div class="profile-info-label">Trips Completed</div>
-              <div class="profile-info-value profile-stat-value"><%= user.tripsCount || 0 %></div>
+              <div class="profile-info-value"><%= user.tripsCount || 0 %></div>
             </div>
-            <div class="profile-info-item">
+            <div class="profile-stat-item">
               <div class="profile-info-label">Active Trips</div>
-              <div class="profile-info-value profile-stat-value"><%= user.activeTripsCount || 0 %></div>
+              <div class="profile-info-value"><%= user.activeTripsCount || 0 %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <h2 class="profile-section-title">Privacy Settings</h2>
+          <div class="profile-info-grid">
+            <div class="profile-privacy-item">
+              <div class="profile-info-label">Photo Visibility</div>
+              <div class="profile-privacy-toggle enabled" onclick="togglePrivacy(this)"></div>
+            </div>
+            <div class="profile-privacy-item">
+              <div class="profile-info-label">Itinerary Visibility</div>
+              <div class="profile-privacy-toggle enabled" onclick="togglePrivacy(this)"></div>
+            </div>
+            <div class="profile-privacy-item">
+              <div class="profile-info-label">Comments Visibility</div>
+              <div class="profile-privacy-toggle enabled" onclick="togglePrivacy(this)"></div>
+            </div>
+            <div class="profile-privacy-item">
+              <div class="profile-info-label">User Listing Visibility</div>
+              <div class="profile-privacy-toggle enabled" onclick="togglePrivacy(this)"></div>
             </div>
           </div>
         </div>
@@ -795,6 +890,14 @@
       msgDiv.textContent = '✓ ' + message;
       msgDiv.classList.add('show');
       setTimeout(() => msgDiv.classList.remove('show'), 3000);
+    }
+
+    function togglePrivacy(element) {
+      element.classList.toggle('enabled');
+      const type = element.parentElement.querySelector('.profile-info-label').textContent;
+      const isEnabled = element.classList.contains('enabled');
+      console.log(type + ' is now ' + (isEnabled ? 'enabled' : 'disabled'));
+      // TODO: Save privacy setting to backend
     }
   </script>
 </body>

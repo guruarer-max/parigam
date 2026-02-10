@@ -121,21 +121,21 @@ body {
 
 .header-icon-link .notification-badge {
   position: absolute;
-  top: -5px;
-  right: -5px;
-  background: #ff4444;
+  top: -8px;
+  right: -8px;
+  background: #f44336;
   color: white;
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 10px;
-  min-width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
   display: none;
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 4px rgba(0,0,0,0.3);
   z-index: 10;
+  line-height: 1;
 }
 
 .header-icon-link .notification-badge.show {
@@ -371,18 +371,20 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
 
 .mobile-nav-link .notification-badge {
   position: absolute !important;
-  top: 8px !important;
-  right: 8px !important;
+  top: 2px !important;
+  right: 2px !important;
   background-color: #f44336 !important;
   color: white !important;
   border-radius: 50% !important;
-  width: 18px !important;
-  height: 18px !important;
-  font-size: 11px !important;
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 16px !important;
   font-weight: bold !important;
   display: none !important;
   align-items: center !important;
   justify-content: center !important;
+  z-index: 10 !important;
+  line-height: 1 !important;
 }
 
 .mobile-nav-link .notification-badge.has-notifications {

@@ -803,22 +803,30 @@
         sentBadge.style.display = 'flex';
       }
 
-      // Update friend notification badges in header and mobile nav
+      // Update friend notification badges in header and mobile nav (show red dot only)
       const headerFriendBadge = document.getElementById('friendNotificationBadge');
       const mobileFriendBadge = document.getElementById('mobileFriendNotificationBadge');
       
       if (receivedCount > 0) {
         if (headerFriendBadge) {
-          headerFriendBadge.textContent = receivedCount > 99 ? '99+' : receivedCount;
+          headerFriendBadge.innerHTML = '●';
           headerFriendBadge.style.display = 'flex';
+          headerFriendBadge.classList.add('show');
         }
         if (mobileFriendBadge) {
-          mobileFriendBadge.textContent = receivedCount > 99 ? '99+' : receivedCount;
+          mobileFriendBadge.innerHTML = '●';
           mobileFriendBadge.style.display = 'flex';
+          mobileFriendBadge.classList.add('has-notifications');
         }
       } else {
-        if (headerFriendBadge) headerFriendBadge.style.display = 'none';
-        if (mobileFriendBadge) mobileFriendBadge.style.display = 'none';
+        if (headerFriendBadge) {
+          headerFriendBadge.style.display = 'none';
+          headerFriendBadge.classList.remove('show');
+        }
+        if (mobileFriendBadge) {
+          mobileFriendBadge.style.display = 'none';
+          mobileFriendBadge.classList.remove('has-notifications');
+        }
       }
 
       const selectedTab = sessionStorage.getItem('selectedTab');

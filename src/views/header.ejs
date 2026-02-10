@@ -409,14 +409,14 @@
   (function() {
     const friendBadge = document.getElementById('friendNotificationBadge');
     const mobileFriendBadge = document.getElementById('mobileFriendNotificationBadge');
-    if (!friendBadge || !mobileFriendBadge) return;
+    if (!friendBadge) return;
 
     async function updateFriendBadge() {
       try {
         const response = await fetch('/api/friend-requests');
         if (!response.ok) {
           friendBadge.style.display = 'none';
-          mobileFriendBadge.style.display = 'none';
+          if (mobileFriendBadge) mobileFriendBadge.style.display = 'none';
           return;
         }
         const data = await response.json();
@@ -424,26 +424,26 @@
           // Show red dot badge on desktop
           friendBadge.innerHTML = '●';
           friendBadge.style.display = 'flex';
-          friendBadge.style.fontSize = '20px';
-          friendBadge.style.color = '#ef4444';
-          friendBadge.style.alignItems = 'center';
-          friendBadge.style.justifyContent = 'center';
+          friendBadge.classList.add('show');
           
           // Show red dot badge on mobile
-          mobileFriendBadge.innerHTML = '●';
-          mobileFriendBadge.style.display = 'flex';
-          mobileFriendBadge.style.fontSize = '20px';
-          mobileFriendBadge.style.color = '#ef4444';
-          mobileFriendBadge.style.alignItems = 'center';
-          mobileFriendBadge.style.justifyContent = 'center';
+          if (mobileFriendBadge) {
+            mobileFriendBadge.innerHTML = '●';
+            mobileFriendBadge.style.display = 'flex';
+            mobileFriendBadge.classList.add('has-notifications');
+          }
         } else {
           friendBadge.style.display = 'none';
-          mobileFriendBadge.style.display = 'none';
+          friendBadge.classList.remove('show');
+          if (mobileFriendBadge) {
+            mobileFriendBadge.style.display = 'none';
+            mobileFriendBadge.classList.remove('has-notifications');
+          }
         }
       } catch(error) {
         console.error('Error updating friend badge:', error);
         friendBadge.style.display = 'none';
-        mobileFriendBadge.style.display = 'none';
+        if (mobileFriendBadge) mobileFriendBadge.style.display = 'none';
       }
     }
 

@@ -258,9 +258,104 @@
     .profile-info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      gap: 10px;
+      border: 3px solid red;
     }
 
+    /* One-Line Stats Items */
+    .profile-stat-item.one-line {
+      border: 2px solid blue !important;
+      flex-direction: row !important;
+      height: 36px !important;
+      padding: 0 16px !important;
+      background: #fff !important;
+      border-radius: 8px;
+      justify-content: space-between !important;
+      align-items: center !important;
+      min-height: auto !important;
+      white-space: nowrap;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .profile-stat-item.one-line .profile-info-label {
+      margin-bottom: 0 !important;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+    }
+
+    .profile-stat-item.one-line .profile-info-value {
+      font-size: 16px !important;
+      font-weight: bold !important;
+      color: #FF9800 !important;
+      margin: 0 !important;
+      flex-shrink: 0;
+    }
+
+    /* One-Line Privacy Items */
+    .profile-privacy-item.one-line {
+      border: 2px solid green !important;
+      flex-direction: row !important;
+      height: 36px !important;
+      padding: 0 16px !important;
+      background: #fff !important;
+      border-radius: 8px;
+      justify-content: space-between !important;
+      align-items: center !important;
+      min-height: auto !important;
+      white-space: nowrap;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .profile-privacy-item.one-line .profile-info-label {
+      margin-bottom: 0 !important;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+    }
+
+    .profile-privacy-item.one-line .profile-info-value {
+      font-size: 13px;
+      color: #999;
+      margin: 0 !important;
+      flex-shrink: 0;
+    }
+    /* One-Line Address/Contact Items */
+    .profile-info-item.one-line {
+      border: 2px solid purple !important;
+      flex-direction: row !important;
+      height: 36px !important;
+      padding: 0 16px !important;
+      background: #fff !important;
+      border-radius: 8px;
+      justify-content: space-between !important;
+      align-items: center !important;
+      min-height: auto !important;
+      white-space: nowrap;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .profile-info-item.one-line .profile-info-label {
+      margin-bottom: 0 !important;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+    }
+
+    .profile-info-item.one-line .profile-info-value {
+      font-size: 14px !important;
+      color: #333 !important;
+      margin: 0 !important;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .profile-info-item {
       background: #f9f9f9;
       padding: 15px;
@@ -606,7 +701,7 @@
         <div class="profile-hero-left">
           <div class="profile-avatar" id="profileAvatar">
             <% if (user.profilePhotoUrl) { %>
-              <img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" id="avatarImg" onerror="handleImageError(<%= user.id %>)">
+              <img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" id="avatarImg" onerror="handleImageError('<%= user.id %>')">
             <% } else { %>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="avatarSvg">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -666,77 +761,33 @@
         <div class="profile-section">
           <h2 class="profile-section-title">Contact & Address Information</h2>
           <div class="profile-info-grid">
-            <div class="profile-info-item">
-              <div class="profile-info-label">Date of Birth</div>
-              <div class="profile-info-value">
-                <% if (user.dateOfBirth) { %>
-                  <%= new Date(user.dateOfBirth).toLocaleDateString('en-US', { 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
-                  }) %>
-                <% } else { %>
-                  Not provided
-                <% } %>
-              </div>
-            </div>
-            <div class="profile-info-item">
-              <div class="profile-info-label">Address Line 1</div>
-              <div class="profile-info-value"><%= user.addressLine1 || 'Not provided' %></div>
-            </div>
-            <div class="profile-info-item">
-              <div class="profile-info-label">Address Line 2</div>
-              <div class="profile-info-value"><%= user.addressLine2 || 'Not provided' %></div>
-            </div>
-            <div class="profile-info-item">
-              <div class="profile-info-label">City</div>
-              <div class="profile-info-value"><%= user.city || 'Not provided' %></div>
-            </div>
-            <div class="profile-info-item">
-              <div class="profile-info-label">State/Province</div>
-              <div class="profile-info-value"><%= user.state || 'Not provided' %></div>
-            </div>
-            <div class="profile-info-item">
-              <div class="profile-info-label">Postal Code/Pincode</div>
-              <div class="profile-info-value"><%= user.pincode || 'Not provided' %></div>
-            </div>
+            <div class="profile-info-item one-line"><span class="profile-info-label">Date of Birth:</span> <span class="profile-info-value"><% if (user.dateOfBirth) { %><%= new Date(user.dateOfBirth).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %><% } else { %>Not provided<% } %></span></div>
+            <div class="profile-info-item one-line"><span class="profile-info-label">Address Line 1:</span> <span class="profile-info-value"><%= user.addressLine1 || 'Not provided' %></span></div>
+            <div class="profile-info-item one-line"><span class="profile-info-label">Address Line 2:</span> <span class="profile-info-value"><%= user.addressLine2 || 'Not provided' %></span></div>
+            <div class="profile-info-item one-line"><span class="profile-info-label">City:</span> <span class="profile-info-value"><%= user.city || 'Not provided' %></span></div>
+            <div class="profile-info-item one-line"><span class="profile-info-label">State/Province:</span> <span class="profile-info-value"><%= user.state || 'Not provided' %></span></div>
+            <div class="profile-info-item one-line"><span class="profile-info-label">Postal Code:</span> <span class="profile-info-value"><%= user.pincode || 'Not provided' %></span></div>
           </div>
         </div>
 
         <div class="profile-section">
           <h2 class="profile-section-title">Activity & Statistics</h2>
-          <div class="profile-info-grid" style="grid-template-columns: 1fr; gap: 10px;">
-            <div class="profile-stat-item">
-              <span class="profile-info-label">Number of Friends:</span> <span class="profile-info-value"><%= user.friendsCount || 0 %></span>
+            <div class="profile-info-grid">
+              <div class="profile-stat-item one-line"><span class="profile-info-label">Trips Completed:</span> <span class="profile-info-value"><%= user.tripsCompleted || 0 %></span></div>
+              <div class="profile-stat-item one-line"><span class="profile-info-label">Friends:</span> <span class="profile-info-value"><%= user.friendsCount || 0 %></span></div>
+              <div class="profile-stat-item one-line"><span class="profile-info-label">Active Trips:</span> <span class="profile-info-value"><%= user.activeTripsCompleted || 0 %></span></div>
+              <div class="profile-stat-item one-line"><span class="profile-info-label">Tribes:</span> <span class="profile-info-value"><%= user.tribesCount || 0 %></span></div>
             </div>
-            <div class="profile-stat-item">
-              <span class="profile-info-label">Tribes You're Part Of:</span> <span class="profile-info-value"><%= user.tribesCount || 0 %></span>
-            </div>
-            <div class="profile-stat-item">
-              <span class="profile-info-label">Trips Completed:</span> <span class="profile-info-value"><%= user.tripsCount || 0 %></span>
-            </div>
-            <div class="profile-stat-item">
-              <span class="profile-info-label">Active Trips:</span> <span class="profile-info-value"><%= user.activeTripsCount || 0 %></span>
-            </div>
-          </div>
         </div>
 
         <div class="profile-section">
           <h2 class="profile-section-title">Privacy Settings</h2>
-          <div class="profile-info-grid" style="grid-template-columns: 1fr; gap: 10px;">
-            <div class="profile-privacy-item">
-              <span class="profile-info-label">Photo Visibility:</span> <span class="profile-info-value">(See Edit Profile)</span>
+            <div class="profile-info-grid">
+              <div class="profile-privacy-item one-line"><span class="profile-info-label">Photo</span> <span class="profile-info-value">Public</span></div>
+              <div class="profile-privacy-item one-line"><span class="profile-info-label">Itinerary</span> <span class="profile-info-value">Public</span></div>
+              <div class="profile-privacy-item one-line"><span class="profile-info-label">Comments</span> <span class="profile-info-value">Public</span></div>
+              <div class="profile-privacy-item one-line"><span class="profile-info-label">User Listing</span> <span class="profile-info-value">Public</span></div>
             </div>
-            <div class="profile-privacy-item">
-              <span class="profile-info-label">Itinerary Visibility:</span> <span class="profile-info-value">(See Edit Profile)</span>
-            </div>
-            <div class="profile-privacy-item">
-              <span class="profile-info-label">Comments Visibility:</span> <span class="profile-info-value">(See Edit Profile)</span>
-            </div>
-            <div class="profile-privacy-item">
-              <span class="profile-info-label">User Listing Visibility:</span> <span class="profile-info-value">(See Edit Profile)</span>
-            </div>
-          </div>
         </div>
 
         <div class="profile-actions">

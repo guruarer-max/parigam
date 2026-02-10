@@ -435,7 +435,75 @@
           <div class="loading" id="loadingSpinner">
             <span>Saving your changes...</span>
           </div>
+        <div class="profile-section">
+          <h2 class="profile-section-title">Privacy Settings</h2>
+          <div style="margin-bottom: 10px; color: #666; font-size: 14px;">Toggle ON = Public, OFF = Private</div>
+          <div class="profile-info-grid">
+            <div class="profile-privacy-item one-line">
+              <span class="profile-info-label">Photo</span>
+              <label class="switch">
+                <input type="checkbox" id="privacyPhoto" name="privacyPhoto" <%= user.privacyPhoto ? 'checked' : '' %>>
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <div class="profile-privacy-item one-line">
+              <span class="profile-info-label">Itinerary</span>
+              <label class="switch">
+                <input type="checkbox" id="privacyItinerary" name="privacyItinerary" <%= user.privacyItinerary ? 'checked' : '' %>>
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <div class="profile-privacy-item one-line">
+              <span class="profile-info-label">Comments</span>
+              <label class="switch">
+                <input type="checkbox" id="privacyComments" name="privacyComments" <%= user.privacyComments ? 'checked' : '' %>>
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <div class="profile-privacy-item one-line">
+              <span class="profile-info-label">User Listing</span>
+              <label class="switch">
+                <input type="checkbox" id="privacyUserListing" name="privacyUserListing" <%= user.privacyUserListing ? 'checked' : '' %>>
+                <span class="slider round"></span>
+              </label>
+            </div>
+          </div>
+        </div>
         </form>
+          /* Toggle Switch Styles */
+          .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            margin-left: 10px;
+          }
+          .switch input { display: none; }
+          .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+          }
+          .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+          }
+          input:checked + .slider {
+            background-color: #FF9800;
+          }
+          input:checked + .slider:before {
+            transform: translateX(20px);
+          }
       </div>
     </div>
   </div>

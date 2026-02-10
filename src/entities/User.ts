@@ -71,6 +71,19 @@ export class User {
 
   @Column({ nullable: true })
   pincode?: string;
+
+  @Column({ default: false })
+  privacyPhoto: boolean;
+
+  @Column({ default: false })
+  privacyItinerary: boolean;
+
+  @Column({ default: false })
+  privacyComments: boolean;
+
+  @Column({ default: false })
+  privacyUserListing: boolean;
+
   @OneToMany(() => FriendRequest, fr => fr.sender)
   sentFriendRequests: FriendRequest[];
 

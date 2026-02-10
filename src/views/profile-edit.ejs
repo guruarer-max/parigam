@@ -600,6 +600,10 @@
         formData.append('city', document.getElementById('city').value);
         formData.append('state', document.getElementById('state').value);
         formData.append('pincode', document.getElementById('pincode').value);
+        formData.append('privacyPhoto', document.getElementById('privacyPhoto').checked);
+        formData.append('privacyItinerary', document.getElementById('privacyItinerary').checked);
+        formData.append('privacyComments', document.getElementById('privacyComments').checked);
+        formData.append('privacyUserListing', document.getElementById('privacyUserListing').checked);
         
         if (profilePhotoInput.files.length > 0) {
           formData.append('profilePhoto', profilePhotoInput.files[0]);

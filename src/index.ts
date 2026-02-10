@@ -1760,7 +1760,11 @@ async function main() {
           addressLine2: user.addressLine2 || '',
           city: user.city || '',
           state: user.state || '',
-          pincode: user.pincode || ''
+          pincode: user.pincode || '',
+          privacyPhoto: user.privacyPhoto || false,
+          privacyItinerary: user.privacyItinerary || false,
+          privacyComments: user.privacyComments || false,
+          privacyUserListing: user.privacyUserListing || false
         }
       });
     } catch (error) {
@@ -1777,7 +1781,7 @@ async function main() {
 
     try {
       const userId = req.session.userId;
-      const { name, phoneNumber, dateOfBirth, addressLine1, addressLine2, city, state, pincode } = req.body;
+      const { name, phoneNumber, dateOfBirth, addressLine1, addressLine2, city, state, pincode, privacyPhoto, privacyItinerary, privacyComments, privacyUserListing } = req.body;
       
       const user = await userRepo.findOne({ where: { id: userId } });
       if (!user) {
@@ -1811,6 +1815,12 @@ async function main() {
       if (pincode && pincode.trim()) {
         user.pincode = pincode.trim();
       }
+
+      // Update privacy settings
+      user.privacyPhoto = privacyPhoto === 'on' || privacyPhoto === true;
+      user.privacyItinerary = privacyItinerary === 'on' || privacyItinerary === true;
+      user.privacyComments = privacyComments === 'on' || privacyComments === true;
+      user.privacyUserListing = privacyUserListing === 'on' || privacyUserListing === true;
 
       // Handle profile photo upload if provided
       if (req.file) {

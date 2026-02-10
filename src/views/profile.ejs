@@ -796,32 +796,32 @@
         <div class="profile-section">
           <h2 class="profile-section-title">Contact & Address Information</h2>
           <div class="profile-info-grid">
-            <div class="profile-info-item two-line"><span class="profile-info-label">Date of Birth</span> <span class="profile-info-value"><% if (user.dateOfBirth) { %><%= new Date(user.dateOfBirth).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %><% } else { %>Not provided<% } %></span></div>
-            <div class="profile-info-item two-line"><span class="profile-info-label">Address Line 1</span> <span class="profile-info-value"><%= user.addressLine1 || 'Not provided' %></span></div>
-            <div class="profile-info-item two-line"><span class="profile-info-label">Address Line 2</span> <span class="profile-info-value"><%= user.addressLine2 || 'Not provided' %></span></div>
-            <div class="profile-info-item two-line"><span class="profile-info-label">City</span> <span class="profile-info-value"><%= user.city || 'Not provided' %></span></div>
-            <div class="profile-info-item two-line"><span class="profile-info-label">State/Province</span> <span class="profile-info-value"><%= user.state || 'Not provided' %></span></div>
-            <div class="profile-info-item two-line"><span class="profile-info-label">Postal Code</span> <span class="profile-info-value"><%= user.pincode || 'Not provided' %></span></div>
+            <div class="profile-info-item two-line"><span class="profile-info-label">Date of Birth -</span> <span class="profile-info-value"><% if (user.dateOfBirth) { %><%= new Date(user.dateOfBirth).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %><% } else { %>Not provided<% } %></span></div>
+            <div class="profile-info-item two-line"><span class="profile-info-label">Address Line 1 -</span> <span class="profile-info-value"><%= user.addressLine1 || 'Not provided' %></span></div>
+            <div class="profile-info-item two-line"><span class="profile-info-label">Address Line 2 -</span> <span class="profile-info-value"><%= user.addressLine2 || 'Not provided' %></span></div>
+            <div class="profile-info-item two-line"><span class="profile-info-label">City -</span> <span class="profile-info-value"><%= user.city || 'Not provided' %></span></div>
+            <div class="profile-info-item two-line"><span class="profile-info-label">State/Province -</span> <span class="profile-info-value"><%= user.state || 'Not provided' %></span></div>
+            <div class="profile-info-item two-line"><span class="profile-info-label">Postal Code -</span> <span class="profile-info-value"><%= user.pincode || 'Not provided' %></span></div>
           </div>
         </div>
 
         <div class="profile-section">
           <h2 class="profile-section-title">Activity & Statistics</h2>
             <div class="profile-info-grid">
-              <div class="profile-stat-item one-line"><span class="profile-info-label">Trips Completed:</span> <span class="profile-info-value"><%= user.tripsCompleted || 0 %></span></div>
-              <div class="profile-stat-item one-line"><span class="profile-info-label">Friends:</span> <span class="profile-info-value"><%= user.friendsCount || 0 %></span></div>
-              <div class="profile-stat-item one-line"><span class="profile-info-label">Active Trips:</span> <span class="profile-info-value"><%= user.activeTripsCompleted || 0 %></span></div>
-              <div class="profile-stat-item one-line"><span class="profile-info-label">Tribes:</span> <span class="profile-info-value"><%= user.tribesCount || 0 %></span></div>
+            <div class="profile-stat-item one-line"><span class="profile-info-label">Trips Completed -</span> <span class="profile-info-value"><%= user.tripsCompleted || 0 %></span></div>
+            <div class="profile-stat-item one-line"><span class="profile-info-label">Friends -</span> <span class="profile-info-value"><%= user.friendsCount || 0 %></span></div>
+            <div class="profile-stat-item one-line"><span class="profile-info-label">Active Trips -</span> <span class="profile-info-value"><%= user.activeTripsCompleted || 0 %></span></div>
+            <div class="profile-stat-item one-line"><span class="profile-info-label">Tribes -</span> <span class="profile-info-value"><%= user.tribesCount || 0 %></span></div>
             </div>
         </div>
 
         <div class="profile-section">
           <h2 class="profile-section-title">Privacy Settings</h2>
           <div class="profile-info-grid">
-            <div class="profile-privacy-item one-line"><span class="profile-info-label">Photo</span> <span class="profile-info-value"><%= user.privacyPhoto ? 'Private' : 'Public' %></span></div>
-            <div class="profile-privacy-item one-line"><span class="profile-info-label">Itinerary</span> <span class="profile-info-value"><%= user.privacyItinerary ? 'Private' : 'Public' %></span></div>
-            <div class="profile-privacy-item one-line"><span class="profile-info-label">Comments</span> <span class="profile-info-value"><%= user.privacyComments ? 'Private' : 'Public' %></span></div>
-            <div class="profile-privacy-item one-line"><span class="profile-info-label">User Listing</span> <span class="profile-info-value"><%= user.privacyUserListing ? 'Private' : 'Public' %></span></div>
+            <div class="profile-privacy-item one-line"><span class="profile-info-label">Photo -</span> <span class="profile-info-value"><%= typeof user.privacyPhoto !== 'undefined' && user.privacyPhoto !== null ? (user.privacyPhoto ? 'Private' : 'Public') : 'Public' %></span></div>
+            <div class="profile-privacy-item one-line"><span class="profile-info-label">Itinerary -</span> <span class="profile-info-value"><%= typeof user.privacyItinerary !== 'undefined' && user.privacyItinerary !== null ? (user.privacyItinerary ? 'Private' : 'Public') : 'Public' %></span></div>
+            <div class="profile-privacy-item one-line"><span class="profile-info-label">Comments -</span> <span class="profile-info-value"><%= typeof user.privacyComments !== 'undefined' && user.privacyComments !== null ? (user.privacyComments ? 'Private' : 'Public') : 'Public' %></span></div>
+            <div class="profile-privacy-item one-line"><span class="profile-info-label">User Listing -</span> <span class="profile-info-value"><%= typeof user.privacyUserListing !== 'undefined' && user.privacyUserListing !== null ? (user.privacyUserListing ? 'Private' : 'Public') : 'Public' %></span></div>
           </div>
         </div>
 

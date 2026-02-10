@@ -466,12 +466,12 @@
             
             <div class="profile-form">
               <div class="form-group">
-                <label for="name">Full Name *</label>
+                <label for="name">Full Name -</label>
                 <input type="text" id="name" name="name" value="<%= user.name %>" required>
               </div>
 
               <div class="form-group">
-                <label for="email">Email Address</label>
+                <label for="email">Email Address -</label>
                 <div class="email-input-wrapper">
                   <input type="email" id="email" name="email" value="<%= user.email %>" disabled>
                   <% if (user.isEmailVerified) { %>
@@ -481,42 +481,42 @@
               </div>
 
               <div class="form-group">
-                <label for="phoneNumber">Phone Number</label>
+                <label for="phoneNumber">Phone Number -</label>
                 <input type="tel" id="phoneNumber" name="phoneNumber" value="<%= user.phoneNumber || '' %>" placeholder="+1234567890" pattern="[\+]?[0-9]{10,15}" disabled>
               </div>
 
               <div class="form-group">
-                <label for="dateOfBirth">Date of Birth</label>
+                <label for="dateOfBirth">Date of Birth -</label>
                 <input type="date" id="dateOfBirth" name="dateOfBirth" value="<%= user.dateOfBirth || '' %>">
               </div>
 
               <div class="form-group">
-                <label for="addressLine1">Address Line 1</label>
+                <label for="addressLine1">Address Line 1 -</label>
                 <input type="text" id="addressLine1" name="addressLine1" value="<%= user.addressLine1 || '' %>" placeholder="Street address">
               </div>
 
               <div class="form-group">
-                <label for="addressLine2">Address Line 2</label>
+                <label for="addressLine2">Address Line 2 -</label>
                 <input type="text" id="addressLine2" name="addressLine2" value="<%= user.addressLine2 || '' %>" placeholder="Apartment, suite, etc. (optional)">
               </div>
 
               <div class="form-group">
-                <label for="city">City</label>
+                <label for="city">City -</label>
                 <input type="text" id="city" name="city" value="<%= user.city || '' %>" placeholder="City">
               </div>
 
               <div class="form-group">
-                <label for="state">State/Province</label>
+                <label for="state">State/Province -</label>
                 <input type="text" id="state" name="state" value="<%= user.state || '' %>" placeholder="State or province">
               </div>
 
               <div class="form-group">
-                <label for="pincode">Postal Code/Pincode</label>
+                <label for="pincode">Postal Code/Pincode -</label>
                 <input type="text" id="pincode" name="pincode" value="<%= user.pincode || '' %>" placeholder="Postal code or pincode">
               </div>
 
               <div class="form-group">
-                <label for="username">Username</label>
+                <label for="username">Username -</label>
                 <input type="text" id="username" name="username" value="<%= user.email.split('@')[0] %>" disabled placeholder="Auto-generated from email">
               </div>
             </div>
@@ -526,30 +526,30 @@
             <h2 class="profile-section-title">Privacy Settings</h2>
             <div class="profile-form">
               <div class="form-group">
-                <label for="privacyPhoto">Photo</label>
+                <label for="privacyPhoto">Photo -</label>
                 <select id="privacyPhoto" name="privacyPhoto">
-                  <option value="Public" <%= !user.privacyPhoto ? 'selected' : '' %>>Public</option>
+                  <option value="Public" <%= typeof user.privacyPhoto === 'undefined' || user.privacyPhoto === null || !user.privacyPhoto ? 'selected' : '' %>>Public</option>
                   <option value="Private" <%= user.privacyPhoto ? 'selected' : '' %>>Private</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="privacyItinerary">Itinerary</label>
+                <label for="privacyItinerary">Itinerary -</label>
                 <select id="privacyItinerary" name="privacyItinerary">
-                  <option value="Public" <%= !user.privacyItinerary ? 'selected' : '' %>>Public</option>
+                  <option value="Public" <%= typeof user.privacyItinerary === 'undefined' || user.privacyItinerary === null || !user.privacyItinerary ? 'selected' : '' %>>Public</option>
                   <option value="Private" <%= user.privacyItinerary ? 'selected' : '' %>>Private</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="privacyComments">Comments</label>
+                <label for="privacyComments">Comments -</label>
                 <select id="privacyComments" name="privacyComments">
-                  <option value="Public" <%= !user.privacyComments ? 'selected' : '' %>>Public</option>
+                  <option value="Public" <%= typeof user.privacyComments === 'undefined' || user.privacyComments === null || !user.privacyComments ? 'selected' : '' %>>Public</option>
                   <option value="Private" <%= user.privacyComments ? 'selected' : '' %>>Private</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="privacyUserListing">User Listing</label>
+                <label for="privacyUserListing">User Listing -</label>
                 <select id="privacyUserListing" name="privacyUserListing">
-                  <option value="Public" <%= !user.privacyUserListing ? 'selected' : '' %>>Public</option>
+                  <option value="Public" <%= typeof user.privacyUserListing === 'undefined' || user.privacyUserListing === null || !user.privacyUserListing ? 'selected' : '' %>>Public</option>
                   <option value="Private" <%= user.privacyUserListing ? 'selected' : '' %>>Private</option>
                 </select>
               </div>

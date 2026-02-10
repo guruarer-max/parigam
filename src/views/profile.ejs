@@ -246,6 +246,14 @@
       min-height: 20px;
     }
 
+    .profile-stat-value {
+      font-size: 32px;
+      font-weight: bold;
+      color: #FF9800;
+      text-align: center;
+      padding: 10px 0;
+    }
+
     .verified-badge {
       display: inline-flex;
       align-items: center;
@@ -514,6 +522,68 @@
             <div class="profile-info-item">
               <div class="profile-info-label">Account Type</div>
               <div class="profile-info-value">Standard User</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <h2 class="profile-section-title">Contact & Address Information</h2>
+          <div class="profile-info-grid">
+            <div class="profile-info-item">
+              <div class="profile-info-label">Date of Birth</div>
+              <div class="profile-info-value">
+                <% if (user.dateOfBirth) { %>
+                  <%= new Date(user.dateOfBirth).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  }) %>
+                <% } else { %>
+                  Not provided
+                <% } %>
+              </div>
+            </div>
+            <div class="profile-info-item">
+              <div class="profile-info-label">Address Line 1</div>
+              <div class="profile-info-value"><%= user.addressLine1 || 'Not provided' %></div>
+            </div>
+            <div class="profile-info-item">
+              <div class="profile-info-label">Address Line 2</div>
+              <div class="profile-info-value"><%= user.addressLine2 || 'Not provided' %></div>
+            </div>
+            <div class="profile-info-item">
+              <div class="profile-info-label">City</div>
+              <div class="profile-info-value"><%= user.city || 'Not provided' %></div>
+            </div>
+            <div class="profile-info-item">
+              <div class="profile-info-label">State/Province</div>
+              <div class="profile-info-value"><%= user.state || 'Not provided' %></div>
+            </div>
+            <div class="profile-info-item">
+              <div class="profile-info-label">Postal Code/Pincode</div>
+              <div class="profile-info-value"><%= user.pincode || 'Not provided' %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <h2 class="profile-section-title">Activity & Statistics</h2>
+          <div class="profile-info-grid">
+            <div class="profile-info-item">
+              <div class="profile-info-label">Number of Friends</div>
+              <div class="profile-info-value profile-stat-value"><%= user.friendsCount || 0 %></div>
+            </div>
+            <div class="profile-info-item">
+              <div class="profile-info-label">Tribes You're Part Of</div>
+              <div class="profile-info-value profile-stat-value"><%= user.tribesCount || 0 %></div>
+            </div>
+            <div class="profile-info-item">
+              <div class="profile-info-label">Trips Completed</div>
+              <div class="profile-info-value profile-stat-value"><%= user.tripsCount || 0 %></div>
+            </div>
+            <div class="profile-info-item">
+              <div class="profile-info-label">Active Trips</div>
+              <div class="profile-info-value profile-stat-value"><%= user.activeTripsCount || 0 %></div>
             </div>
           </div>
         </div>

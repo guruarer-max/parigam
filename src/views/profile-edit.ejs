@@ -391,6 +391,36 @@
               </div>
 
               <div class="form-group">
+                <label for="dateOfBirth">Date of Birth</label>
+                <input type="date" id="dateOfBirth" name="dateOfBirth" value="<%= user.dateOfBirth || '' %>">
+              </div>
+
+              <div class="form-group">
+                <label for="addressLine1">Address Line 1</label>
+                <input type="text" id="addressLine1" name="addressLine1" value="<%= user.addressLine1 || '' %>" placeholder="Street address">
+              </div>
+
+              <div class="form-group">
+                <label for="addressLine2">Address Line 2</label>
+                <input type="text" id="addressLine2" name="addressLine2" value="<%= user.addressLine2 || '' %>" placeholder="Apartment, suite, etc. (optional)">
+              </div>
+
+              <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" value="<%= user.city || '' %>" placeholder="City">
+              </div>
+
+              <div class="form-group">
+                <label for="state">State/Province</label>
+                <input type="text" id="state" name="state" value="<%= user.state || '' %>" placeholder="State or province">
+              </div>
+
+              <div class="form-group">
+                <label for="pincode">Postal Code/Pincode</label>
+                <input type="text" id="pincode" name="pincode" value="<%= user.pincode || '' %>" placeholder="Postal code or pincode">
+              </div>
+
+              <div class="form-group">
                 <label for="username">Username</label>
                 <input type="text" id="username" name="username" value="<%= user.email.split('@')[0] %>" disabled placeholder="Auto-generated from email">
               </div>
@@ -454,6 +484,12 @@
         const formData = new FormData();
         formData.append('name', document.getElementById('name').value);
         formData.append('phoneNumber', document.getElementById('phoneNumber').value);
+        formData.append('dateOfBirth', document.getElementById('dateOfBirth').value);
+        formData.append('addressLine1', document.getElementById('addressLine1').value);
+        formData.append('addressLine2', document.getElementById('addressLine2').value);
+        formData.append('city', document.getElementById('city').value);
+        formData.append('state', document.getElementById('state').value);
+        formData.append('pincode', document.getElementById('pincode').value);
         
         if (profilePhotoInput.files.length > 0) {
           formData.append('profilePhoto', profilePhotoInput.files[0]);

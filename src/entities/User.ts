@@ -54,7 +54,23 @@ export class User {
 
   @Column({ nullable: true, unique: true })
   firebaseUid?: string;
+  @Column({ type: 'date', nullable: true })
+  dateOfBirth?: Date;
 
+  @Column({ nullable: true })
+  addressLine1?: string;
+
+  @Column({ nullable: true })
+  addressLine2?: string;
+
+  @Column({ nullable: true })
+  city?: string;
+
+  @Column({ nullable: true })
+  state?: string;
+
+  @Column({ nullable: true })
+  pincode?: string;
   @OneToMany(() => FriendRequest, fr => fr.sender)
   sentFriendRequests: FriendRequest[];
 

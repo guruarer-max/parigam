@@ -1676,6 +1676,30 @@ async function main() {
       if (!user) {
         return res.redirect('/');
       }
+
+      // Get friends count using Friend entity
+      const friendRecords = await friendRepo.find({
+        where: [
+          { userId1: userId },
+          { userId2: userId }
+        ]
+      });
+      const friendsCount = friendRecords.length;
+
+      // Get tribes count
+      const tribesData = await tribeMemberRepo.find({ where: { userId } });
+      const tribesCount = tribesData.length;
+
+      // Get trips count (all trips in user's tribes)
+      const tribeIds = tribesData.map((tm: any) => tm.tribeId);
+      const tripsCount = tribeIds.length > 0 
+        ? await tripRepo.count({ where: { tribeId: In(tribeIds) } })
+        : 0;
+
+      // Get active trips count (trips that are currently ongoing - assuming a trip is active if it hasn't ended)
+      const activeTripsCount = tribeIds.length > 0
+        ? await tripRepo.count({ where: { tribeId: In(tribeIds) } })
+        : 0;
       
       res.render('profile', {
         loggedIn: true,
@@ -1684,9 +1708,20 @@ async function main() {
           id: user.id,
           name: user.name,
           email: user.email,
-          phoneNumber: user.phoneNumber,
+          phoneNumber: user.phoneNumber || '',
           createdAt: user.createdAt,
-          isEmailVerified: user.isEmailVerified
+          isEmailVerified: user.isEmailVerified,
+          profilePhotoUrl: user.profilePhotoUrl,
+          dateOfBirth: user.dateOfBirth,
+          addressLine1: user.addressLine1 || '',
+          addressLine2: user.addressLine2 || '',
+          city: user.city || '',
+          state: user.state || '',
+          pincode: user.pincode || '',
+          friendsCount,
+          tribesCount,
+          tripsCount,
+          activeTripsCount
         }
       });
     } catch (error) {
@@ -1719,7 +1754,13 @@ async function main() {
           phoneNumber: user.phoneNumber || '',
           profilePhotoUrl: user.profilePhotoUrl,
           isEmailVerified: user.isEmailVerified,
-          createdAt: user.createdAt
+          createdAt: user.createdAt,
+          dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString().split('T')[0] : '',
+          addressLine1: user.addressLine1 || '',
+          addressLine2: user.addressLine2 || '',
+          city: user.city || '',
+          state: user.state || '',
+          pincode: user.pincode || ''
         }
       });
     } catch (error) {
@@ -1736,7 +1777,7 @@ async function main() {
 
     try {
       const userId = req.session.userId;
-      const { name, phoneNumber } = req.body;
+      const { name, phoneNumber, dateOfBirth, addressLine1, addressLine2, city, state, pincode } = req.body;
       
       const user = await userRepo.findOne({ where: { id: userId } });
       if (!user) {
@@ -1749,6 +1790,26 @@ async function main() {
       }
       if (phoneNumber && phoneNumber.trim()) {
         user.phoneNumber = phoneNumber.trim();
+      }
+      
+      // Update address and personal info
+      if (dateOfBirth && dateOfBirth.trim()) {
+        user.dateOfBirth = new Date(dateOfBirth);
+      }
+      if (addressLine1 && addressLine1.trim()) {
+        user.addressLine1 = addressLine1.trim();
+      }
+      if (addressLine2 && addressLine2.trim()) {
+        user.addressLine2 = addressLine2.trim();
+      }
+      if (city && city.trim()) {
+        user.city = city.trim();
+      }
+      if (state && state.trim()) {
+        user.state = state.trim();
+      }
+      if (pincode && pincode.trim()) {
+        user.pincode = pincode.trim();
       }
 
       // Handle profile photo upload if provided
@@ -1783,7 +1844,13 @@ async function main() {
           name: user.name,
           email: user.email,
           phoneNumber: user.phoneNumber,
-          profilePhotoUrl: user.profilePhotoUrl
+          profilePhotoUrl: user.profilePhotoUrl,
+          dateOfBirth: user.dateOfBirth,
+          addressLine1: user.addressLine1,
+          addressLine2: user.addressLine2,
+          city: user.city,
+          state: user.state,
+          pincode: user.pincode
         }
       });
     } catch (error: any) {

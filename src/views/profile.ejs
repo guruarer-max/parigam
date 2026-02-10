@@ -705,44 +705,36 @@
 
         <div class="profile-section">
           <h2 class="profile-section-title">Activity & Statistics</h2>
-          <div class="profile-info-grid">
+          <div class="profile-info-grid" style="grid-template-columns: 1fr; gap: 10px;">
             <div class="profile-stat-item">
-              <div class="profile-info-label">Number of Friends</div>
-              <div class="profile-info-value"><%= user.friendsCount || 0 %></div>
+              <span class="profile-info-label">Number of Friends:</span> <span class="profile-info-value"><%= user.friendsCount || 0 %></span>
             </div>
             <div class="profile-stat-item">
-              <div class="profile-info-label">Tribes You're Part Of</div>
-              <div class="profile-info-value"><%= user.tribesCount || 0 %></div>
+              <span class="profile-info-label">Tribes You're Part Of:</span> <span class="profile-info-value"><%= user.tribesCount || 0 %></span>
             </div>
             <div class="profile-stat-item">
-              <div class="profile-info-label">Trips Completed</div>
-              <div class="profile-info-value"><%= user.tripsCount || 0 %></div>
+              <span class="profile-info-label">Trips Completed:</span> <span class="profile-info-value"><%= user.tripsCount || 0 %></span>
             </div>
             <div class="profile-stat-item">
-              <div class="profile-info-label">Active Trips</div>
-              <div class="profile-info-value"><%= user.activeTripsCount || 0 %></div>
+              <span class="profile-info-label">Active Trips:</span> <span class="profile-info-value"><%= user.activeTripsCount || 0 %></span>
             </div>
           </div>
         </div>
 
         <div class="profile-section">
           <h2 class="profile-section-title">Privacy Settings</h2>
-          <div class="profile-info-grid">
+          <div class="profile-info-grid" style="grid-template-columns: 1fr; gap: 10px;">
             <div class="profile-privacy-item">
-              <div class="profile-info-label">Photo Visibility</div>
-              <div class="profile-privacy-toggle enabled" onclick="togglePrivacy(this)"></div>
+              <span class="profile-info-label">Photo Visibility:</span> <span class="profile-info-value">(See Edit Profile)</span>
             </div>
             <div class="profile-privacy-item">
-              <div class="profile-info-label">Itinerary Visibility</div>
-              <div class="profile-privacy-toggle enabled" onclick="togglePrivacy(this)"></div>
+              <span class="profile-info-label">Itinerary Visibility:</span> <span class="profile-info-value">(See Edit Profile)</span>
             </div>
             <div class="profile-privacy-item">
-              <div class="profile-info-label">Comments Visibility</div>
-              <div class="profile-privacy-toggle enabled" onclick="togglePrivacy(this)"></div>
+              <span class="profile-info-label">Comments Visibility:</span> <span class="profile-info-value">(See Edit Profile)</span>
             </div>
             <div class="profile-privacy-item">
-              <div class="profile-info-label">User Listing Visibility</div>
-              <div class="profile-privacy-toggle enabled" onclick="togglePrivacy(this)"></div>
+              <span class="profile-info-label">User Listing Visibility:</span> <span class="profile-info-value">(See Edit Profile)</span>
             </div>
           </div>
         </div>
@@ -891,14 +883,6 @@
       msgDiv.textContent = '✓ ' + message;
       msgDiv.classList.add('show');
       setTimeout(() => msgDiv.classList.remove('show'), 3000);
-    }
-
-    function togglePrivacy(element) {
-      element.classList.toggle('enabled');
-      const type = element.parentElement.querySelector('.profile-info-label').textContent;
-      const isEnabled = element.classList.contains('enabled');
-      console.log(type + ' is now ' + (isEnabled ? 'enabled' : 'disabled'));
-      // TODO: Save privacy setting to backend
     }
   </script>
 </body>

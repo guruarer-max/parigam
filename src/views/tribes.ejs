@@ -485,7 +485,11 @@
             <div class="tribe-info">
               <h3><a href="/edit-tribe/<%= tribe.id %>"><%= tribe.name %></a></h3><% if(tribe.endDate){%><span class="deleted-badge">DELETED</span><% } %>
               <p><%= tribe.description || 'No description' %></p>
-              <p>Members: <%= (tribe.members ? tribe.members.length : 0) + 1 %></p>
+              <% // Count unique member IDs, including creator only once %>
+              <% const memberIdSet = new Set(); %>
+              <% if (tribe.creatorId) { memberIdSet.add(tribe.creatorId); } %>
+              <% if (Array.isArray(tribe.members)) { tribe.members.forEach(m => m.userId && memberIdSet.add(m.userId)); } %>
+              <p>Members: <%= memberIdSet.size %></p>
             </div>
           </div>
         <% }); %>

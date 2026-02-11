@@ -1762,22 +1762,24 @@ async function main() {
         
         // Check if user is a member OR is the creator
         const membership = await tribeMemberRepo.findOne({ 
-          where: { userId, tribeId: groupIdNum } 
+          where: { userId: Number(userId), tribeId: groupIdNum } 
         });
-        const isCreator = group.creatorId === userId;
+        const isCreator = group.creatorId === Number(userId);
         console.log(`[/chat/group/tribe] userId=${userId}, tribe.creatorId=${group.creatorId}, isMember=${!!membership}, isCreator=${isCreator}`);
         
         // If user is creator but not yet a member, add them
         if (isCreator && !membership) {
           const newMember = new TribeMember();
           newMember.tribeId = groupIdNum;
-          newMember.userId = userId;
+          newMember.userId = Number(userId);
           await tribeMemberRepo.save(newMember);
           console.log(`[/chat/group/tribe] Auto-added creator ${userId} to tribe ${groupIdNum}`);
         }
         
         if (!membership && !isCreator) {
-          return res.status(403).render('error', { message: 'You are not a member of this tribe' });
+          return res.status(403).render('error', { 
+            message: `You are not a member of this tribe (User:${userId}, Creator:${group.creatorId})` 
+          });
         }
         
         messages = await messageRepo.find({
@@ -1796,21 +1798,23 @@ async function main() {
         // Check if user is a member of the tribe OR is the creator of the tribe
         if (group.tribe) {
           const membership = await tribeMemberRepo.findOne({ 
-            where: { userId, tribeId: group.tribe.id } 
+            where: { userId: Number(userId), tribeId: group.tribe.id } 
           });
-          const isCreator = group.tribe.creatorId === userId;
+          const isCreator = group.tribe.creatorId === Number(userId);
           
           // If user is creator but not yet a member, add them
           if (isCreator && !membership) {
             const newMember = new TribeMember();
             newMember.tribeId = group.tribe.id;
-            newMember.userId = userId;
+            newMember.userId = Number(userId);
             await tribeMemberRepo.save(newMember);
             console.log(`[/chat/group/trip] Auto-added tribe creator ${userId} to tribe ${group.tribe.id}`);
           }
           
           if (!membership && !isCreator) {
-            return res.status(403).render('error', { message: 'You are not a member of this trip\'s tribe' });
+            return res.status(403).render('error', { 
+              message: `You are not a member of this trip's tribe (User:${userId}, Creator:${group.tribe.creatorId})` 
+            });
           }
         }
         
@@ -2329,16 +2333,36 @@ async function main() {
       const tribesData = await tribeMemberRepo.find({ where: { userId } });
       const tribesCount = tribesData.length;
 
-      // Get trips count (all trips in user's tribes)
+      // Get trips count (completed trips - where end date is before today)
       const tribeIds = tribesData.map((tm: any) => tm.tribeId);
-      const tripsCount = tribeIds.length > 0 
-        ? await tripRepo.count({ where: { tribeId: In(tribeIds) } })
-        : 0;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      let allTrips: Trip[] = [];
+      if (tribeIds.length > 0) {
+        allTrips = await tripRepo.find({ where: { tribeId: In(tribeIds) } });
+      }
+      
+      // Helper to parse DD-MM-YYYY format
+      const parseDate = (dateStr: string): Date | null => {
+        if (!dateStr) return null;
+        const [day, month, year] = dateStr.split('-').map(Number);
+        const date = new Date(year, month - 1, day);
+        return date;
+      };
+      
+      // Count completed trips (end date < today)
+      const tripsCount = allTrips.filter(trip => {
+        const endDate = parseDate(trip.endDate);
+        return endDate && endDate < today;
+      }).length;
 
-      // Get active trips count (trips that are currently ongoing - assuming a trip is active if it hasn't ended)
-      const activeTripsCount = tribeIds.length > 0
-        ? await tripRepo.count({ where: { tribeId: In(tribeIds) } })
-        : 0;
+      // Count active trips (start date <= today AND end date >= today)
+      const activeTripsCount = allTrips.filter(trip => {
+        const startDate = parseDate(trip.startDate);
+        const endDate = parseDate(trip.endDate);
+        return startDate && endDate && startDate <= today && endDate >= today;
+      }).length;
       
       res.render('profile', {
         loggedIn: true,
@@ -3229,8 +3253,22 @@ async function main() {
       return res.redirect('/tribes');
     }
 
-    // Build members list (just the users, not the creator)
-    const members = (tribe.members || []).map(m => ({ id: m.user.id, name: m.user.name }));
+    // Build members list (ensure uniqueness and include creator)
+    const memberMap = new Map<number, any>();
+    
+    if (tribe.creator) {
+      memberMap.set(tribe.creator.id, { id: tribe.creator.id, name: tribe.creator.name, isCreator: true });
+    }
+    
+    if (tribe.members) {
+      tribe.members.forEach(m => {
+        if (m.user && !memberMap.has(m.user.id)) {
+          memberMap.set(m.user.id, { id: m.user.id, name: m.user.name, isCreator: false });
+        }
+      });
+    }
+
+    const members = Array.from(memberMap.values());
 
     res.render('create-trip', { tribe, members });
   });
@@ -3655,15 +3693,22 @@ async function main() {
 
     if (!tribe) return res.redirect('/trip/' + tripId);
 
-    // Build members list
-    const allMembers = tribe.creator ? [{ id: tribe.creator.id, name: tribe.creator.name }] : [];
+    // Build members list (ensure uniqueness and includes creator)
+    const memberMap = new Map<number, any>();
+    
+    if (tribe.creator) {
+      memberMap.set(tribe.creator.id, { id: tribe.creator.id, name: tribe.creator.name, profilePhotoUrl: tribe.creator.profilePhotoUrl });
+    }
+    
     if (tribe.members) {
       tribe.members.forEach(m => {
-        if (m.user && !allMembers.find(x => x.id === m.user.id)) {
-          allMembers.push({ id: m.user.id, name: m.user.name });
+        if (m.user && !memberMap.has(m.user.id)) {
+          memberMap.set(m.user.id, { id: m.user.id, name: m.user.name, profilePhotoUrl: m.user.profilePhotoUrl });
         }
       });
     }
+
+    const allMembers = Array.from(memberMap.values());
 
     // Filter out already added participants
     let currentParticipants: number[] = [];
@@ -4156,8 +4201,89 @@ async function main() {
       const memberIds = tribe.members.map(m => m.userId);
       availableUsers = allUsers.filter(u => !memberIds.includes(u.id) && u.id !== currentUser.id);
     }
-    
-    res.render('edit-tribe', { tribe, members: tribe.members, tribeMedia, availableUsers, isCreator, currentUserId: currentUser.id });
+
+    // Build user stats for tribe members + creator
+    const statsUserIds = Array.from(new Set<number>([
+      tribe.creatorId,
+      ...(tribe.members ? tribe.members.map(m => m.userId) : [])
+    ].filter(Boolean)));
+    const userStats: Record<number, {
+      friendsCount: number;
+      tribesCount: number;
+      tripsCount: number;
+      activeTripsCount: number;
+    }> = {};
+
+    statsUserIds.forEach(id => {
+      userStats[id] = {
+        friendsCount: 0,
+        tribesCount: 0,
+        tripsCount: 0,
+        activeTripsCount: 0
+      };
+    });
+
+    if (statsUserIds.length > 0) {
+      // Calculate friendsCount for each user (count where they are userId1 OR userId2)
+      for (const userId of statsUserIds) {
+        const friendRecords = await friendRepo.find({
+          where: [
+            { userId1: userId },
+            { userId2: userId }
+          ]
+        });
+        if (userStats[userId]) {
+          userStats[userId].friendsCount = friendRecords.length;
+        }
+      }
+
+      // Calculate tribes, trips, and active trips for each user
+      for (const userId of statsUserIds) {
+        // Get tribes count (user is member of)
+        const tribesData = await tribeMemberRepo.find({ where: { userId } });
+        if (userStats[userId]) {
+          userStats[userId].tribesCount = tribesData.length;
+        }
+
+        // Get trips count (all trips in user's tribes)
+        const tribeIds = tribesData.map((tm: any) => tm.tribeId);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        let allTrips: Trip[] = [];
+        if (tribeIds.length > 0) {
+          allTrips = await tripRepo.find({ where: { tribeId: In(tribeIds) } });
+        }
+        
+        // Helper to parse DD-MM-YYYY format
+        const parseDate = (dateStr: string): Date | null => {
+          if (!dateStr) return null;
+          const [day, month, year] = dateStr.split('-').map(Number);
+          const date = new Date(year, month - 1, day);
+          return date;
+        };
+        
+        // Count completed trips (end date < today)
+        const tripsCount = allTrips.filter(trip => {
+          const endDate = parseDate(trip.endDate);
+          return endDate && endDate < today;
+        }).length;
+
+        // Count active trips (start date <= today AND end date >= today)
+        const activeTripsCount = allTrips.filter(trip => {
+          const startDate = parseDate(trip.startDate);
+          const endDate = parseDate(trip.endDate);
+          return startDate && endDate && startDate <= today && endDate >= today;
+        }).length;
+
+        if (userStats[userId]) {
+          userStats[userId].tripsCount = tripsCount;
+          userStats[userId].activeTripsCount = activeTripsCount;
+        }
+      }
+    }
+
+    res.render('edit-tribe', { tribe, members: tribe.members, tribeMedia, availableUsers, isCreator, currentUserId: currentUser.id, userStats });
   });
 
   app.get('/upload-media/:id', async (req, res) => {
@@ -4222,8 +4348,89 @@ async function main() {
       const memberIds = tribe.members.map(m => m.userId);
       availableUsers = allUsers.filter(u => !memberIds.includes(u.id) && u.id !== currentUser.id);
     }
-    
-    res.render('edit-tribe', { tribe, members: tribe.members, tribeMedia, availableUsers, isCreator, currentUserId: currentUser.id });
+
+    // Build user stats for tribe members + creator
+    const statsUserIds = Array.from(new Set<number>([
+      tribe.creatorId,
+      ...(tribe.members ? tribe.members.map(m => m.userId) : [])
+    ].filter(Boolean)));
+    const userStats: Record<number, {
+      friendsCount: number;
+      tribesCount: number;
+      tripsCount: number;
+      activeTripsCount: number;
+    }> = {};
+
+    statsUserIds.forEach(id => {
+      userStats[id] = {
+        friendsCount: 0,
+        tribesCount: 0,
+        tripsCount: 0,
+        activeTripsCount: 0
+      };
+    });
+
+    if (statsUserIds.length > 0) {
+      // Calculate friendsCount for each user (count where they are userId1 OR userId2)
+      for (const userId of statsUserIds) {
+        const friendRecords = await friendRepo.find({
+          where: [
+            { userId1: userId },
+            { userId2: userId }
+          ]
+        });
+        if (userStats[userId]) {
+          userStats[userId].friendsCount = friendRecords.length;
+        }
+      }
+
+      // Calculate tribes, trips, and active trips for each user
+      for (const userId of statsUserIds) {
+        // Get tribes count (user is member of)
+        const tribesData = await tribeMemberRepo.find({ where: { userId } });
+        if (userStats[userId]) {
+          userStats[userId].tribesCount = tribesData.length;
+        }
+
+        // Get trips count (all trips in user's tribes)
+        const tribeIds = tribesData.map((tm: any) => tm.tribeId);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        let allTrips: Trip[] = [];
+        if (tribeIds.length > 0) {
+          allTrips = await tripRepo.find({ where: { tribeId: In(tribeIds) } });
+        }
+        
+        // Helper to parse DD-MM-YYYY format
+        const parseDate = (dateStr: string): Date | null => {
+          if (!dateStr) return null;
+          const [day, month, year] = dateStr.split('-').map(Number);
+          const date = new Date(year, month - 1, day);
+          return date;
+        };
+        
+        // Count completed trips (end date < today)
+        const tripsCount = allTrips.filter(trip => {
+          const endDate = parseDate(trip.endDate);
+          return endDate && endDate < today;
+        }).length;
+
+        // Count active trips (start date <= today AND end date >= today)
+        const activeTripsCount = allTrips.filter(trip => {
+          const startDate = parseDate(trip.startDate);
+          const endDate = parseDate(trip.endDate);
+          return startDate && endDate && startDate <= today && endDate >= today;
+        }).length;
+
+        if (userStats[userId]) {
+          userStats[userId].tripsCount = tripsCount;
+          userStats[userId].activeTripsCount = activeTripsCount;
+        }
+      }
+    }
+
+    res.render('edit-tribe', { tribe, members: tribe.members, tribeMedia, availableUsers, isCreator, currentUserId: currentUser.id, userStats });
   });
 
   app.get('/add-member/:id', async (req, res) => {
@@ -4391,7 +4598,7 @@ async function main() {
       tribe.name = name;
       const savedTribe = await tribeRepo.save(tribe);
       
-      // Add creator as a member of the newly created tribe (check for duplicates)
+      // Ensure creator is added as a member
       const existingCreatorMembership = await tribeMemberRepo.findOne({
         where: { tribeId: savedTribe.id, userId: currentUser.id }
       });
@@ -4434,33 +4641,29 @@ async function main() {
       tribe.creatorId = currentUser.id;
       const savedTribe = await tribeRepo.save(tribe);
       
-      // Add creator as a member of the tribe (check for duplicates)
-      const existingCreatorMembership = await tribeMemberRepo.findOne({
-        where: { tribeId: savedTribe.id, userId: currentUser.id }
-      });
-      if (!existingCreatorMembership) {
-        const creatorMember = new TribeMember();
-        creatorMember.tribeId = savedTribe.id;
-        creatorMember.userId = currentUser.id;
-        creatorMember.user = currentUser;
-        await tribeMemberRepo.save(creatorMember);
-      }
-      
-      // Add members to tribe
+      // Build unique list of members to add, always include creator only once
+      const memberIdSet = new Set<number>();
+      // Add all provided members except the creator
       if (members) {
-        const memberIds = Array.isArray(members) ? members : [members];
-        for (const memberId of memberIds) {
-          const userId = parseInt(memberId);
-          if (!isNaN(userId)) {
-            const user = await userRepo.findOne({ where: { id: userId } });
-            if (user) {
-              const tribeMember = new TribeMember();
-              tribeMember.tribeId = savedTribe.id;
-              tribeMember.userId = user.id;
-              tribeMember.user = user;
-              await tribeMemberRepo.save(tribeMember);
-            }
+        const extraMemberIds = Array.isArray(members) ? members : [members];
+        extraMemberIds.forEach(id => {
+          const numId = parseInt(id);
+          if (!isNaN(numId) && numId !== currentUser.id) {
+            memberIdSet.add(numId);
           }
+        });
+      }
+      // Always add the creator at the end (guaranteed only once)
+      memberIdSet.add(currentUser.id);
+      // Add all members to tribe
+      for (const memberId of memberIdSet) {
+        const user = await userRepo.findOne({ where: { id: memberId } });
+        if (user) {
+          const tribeMember = new TribeMember();
+          tribeMember.tribeId = savedTribe.id;
+          tribeMember.userId = user.id;
+          tribeMember.user = user;
+          await tribeMemberRepo.save(tribeMember);
         }
       }
       

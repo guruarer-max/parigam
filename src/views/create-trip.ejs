@@ -59,19 +59,11 @@
         <div class="form-group">
           <label>Select Participants (Tribe Members):</label>
           <div class="members-list">
-            <% if (tribe.creator) { %>
-              <div class="member-item">
-                <input type="checkbox" id="member_<%= tribe.creator.id %>" name="participants" value="<%= tribe.creator.id %>">
-                <label for="member_<%= tribe.creator.id %>" style="display: inline; margin: 0; cursor: pointer; font-weight: normal;">
-                  <%= tribe.creator.name %> (Creator)
-                </label>
-              </div>
-            <% } %>
             <% members.forEach(member => { %>
               <div class="member-item">
-                <input type="checkbox" id="member_<%= member.id %>" name="participants" value="<%= member.id %>">
+                <input type="checkbox" id="member_<%= member.id %>" name="participants" value="<%= member.id %>" <%= member.id === tribe.creatorId ? 'checked' : '' %>>
                 <label for="member_<%= member.id %>" style="display: inline; margin: 0; cursor: pointer; font-weight: normal;">
-                  <%= member.name %>
+                  <%= member.name %> <%= member.id === tribe.creatorId ? '(Creator)' : '' %>
                 </label>
               </div>
             <% }); %>

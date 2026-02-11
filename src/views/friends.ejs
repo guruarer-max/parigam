@@ -448,17 +448,17 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 14px;
-        height: 14px;
-        margin-left: 6px;
+        width: auto;
+        height: auto;
+        background: transparent;
+        color: #000;
         border-radius: 50%;
-        background: #eee;
-        color: #666;
-        border: 1px solid #ccc;
-        font-size: 10px;
+        font-size: 14px;
         font-weight: bold;
+        margin-left: 6px;
+        padding: 0 2px;
+        flex-shrink: 0;
         line-height: 1;
-        vertical-align: middle;
       }
       .user-card .clickable-name,
       .user-card .clickable-name:hover {
@@ -1109,7 +1109,7 @@
                         data-active-trips="<%= userStats && userStats[friend.id] ? userStats[friend.id].activeTripsCount : 0 %>"
                         data-tribes="<%= userStats && userStats[friend.id] ? userStats[friend.id].tribesCount : 0 %>"
                       >
-                        <%= friend.name %><span class="info-icon">i</span>
+                        <%= friend.name %><span class="info-icon">ⓘ</span>
                       </span>
                     </td>
                     <td class="email-cell" style="color: #666; font-size: 12px;"><%= friend.email %></td>
@@ -1144,7 +1144,7 @@
                         data-active-trips="<%= userStats && userStats[friend.id] ? userStats[friend.id].activeTripsCount : 0 %>"
                         data-tribes="<%= userStats && userStats[friend.id] ? userStats[friend.id].tribesCount : 0 %>"
                       >
-                        <%= friend.name %><span class="info-icon">i</span>
+                        <%= friend.name %><span class="info-icon">ⓘ</span>
                       </span>
                     </div>
                     <div class="action-buttons">
@@ -1213,7 +1213,7 @@
                         data-active-trips="<%= userStats && userStats[request.sender.id] ? userStats[request.sender.id].activeTripsCount : 0 %>"
                         data-tribes="<%= userStats && userStats[request.sender.id] ? userStats[request.sender.id].tribesCount : 0 %>"
                       >
-                        <%= request.sender.name %><span class="info-icon">i</span>
+                        <%= request.sender.name %><span class="info-icon">ⓘ</span>
                       </span>
                     </td>
                     <td class="email-cell" style="color: #666; font-size: 12px;"><%= request.sender.email %></td>
@@ -1249,7 +1249,7 @@
                         data-active-trips="<%= userStats && userStats[request.sender.id] ? userStats[request.sender.id].activeTripsCount : 0 %>"
                         data-tribes="<%= userStats && userStats[request.sender.id] ? userStats[request.sender.id].tribesCount : 0 %>"
                       >
-                        <%= request.sender.name %><span class="info-icon">i</span>
+                        <%= request.sender.name %><span class="info-icon">ⓘ</span>
                       </span>
                     </div>
                     <div class="action-buttons">
@@ -1302,7 +1302,7 @@
                         data-active-trips="<%= userStats && userStats[request.receiverId] ? userStats[request.receiverId].activeTripsCount : 0 %>"
                         data-tribes="<%= userStats && userStats[request.receiverId] ? userStats[request.receiverId].tribesCount : 0 %>"
                       >
-                        <%= request.receiverName %><span class="info-icon">i</span>
+                        <%= request.receiverName %><span class="info-icon">ⓘ</span>
                       </span>
                     </td>
                     <td class="email-cell" style="color: #666; font-size: 12px;"><%= request.receiverEmail %></td>
@@ -1339,7 +1339,7 @@
                         data-active-trips="<%= userStats && userStats[request.receiverId] ? userStats[request.receiverId].activeTripsCount : 0 %>"
                         data-tribes="<%= userStats && userStats[request.receiverId] ? userStats[request.receiverId].tribesCount : 0 %>"
                       >
-                        <%= request.receiverName %><span class="info-icon">i</span>
+                        <%= request.receiverName %><span class="info-icon">ⓘ</span>
                       </span>
                     </div>
                     <div class="action-buttons">
@@ -1390,7 +1390,7 @@
                         data-active-trips="<%= userStats && userStats[user.id] ? userStats[user.id].activeTripsCount : 0 %>"
                         data-tribes="<%= userStats && userStats[user.id] ? userStats[user.id].tribesCount : 0 %>"
                       >
-                        <%= user.name %><span class="info-icon">i</span>
+                        <%= user.name %><span class="info-icon">ⓘ</span>
                       </span>
                     </td>
                     <td class="email-cell" style="color: #666; font-size: 12px;"><%= user.email %></td>
@@ -1427,7 +1427,7 @@
                         data-active-trips="<%= userStats && userStats[user.id] ? userStats[user.id].activeTripsCount : 0 %>"
                         data-tribes="<%= userStats && userStats[user.id] ? userStats[user.id].tribesCount : 0 %>"
                       >
-                        <%= user.name %><span class="info-icon">i</span>
+                        <%= user.name %><span class="info-icon">ⓘ</span>
                       </span>
                     </div>
                     <div class="action-buttons">

@@ -40,14 +40,14 @@
           <p><strong>Tribe:</strong> <%= tribeName %></p>
         <% } %>
         <p><strong>Description:</strong> <%= description %></p>
-        <p><strong>Total Amount:</strong> â‚¹<%= amount %></p>
+        <p><strong>Total Amount:</strong> &#8377;<%= amount %></p>
         <p><strong>Date:</strong> <%= formatDate(date) %></p>
       </div>
       <div class="participants">
         <h3>Split Among:</h3>
         <% participants.forEach(participant => { %>
           <div class="participant">
-            <%= participant.name %>: â‚¹<%= participant.share %>
+            <%= participant.name %>: &#8377;<%= participant.share %>
           </div>
         <% }); %>
       </div>

@@ -42,7 +42,8 @@
                   <input type="checkbox" id="member_<%= member.id %>" name="members" value="<%= member.id %>">
                   <div class="member-avatar">
                     <% if (member.profilePhotoUrl) { %>
-                      <img src="<%= member.profilePhotoUrl %>" alt="<%= member.name %>" onerror="this.src='/api/profile-photo/<%= member.id %>'; this.onerror=null;">
+                      <img src="<%= member.profilePhotoUrl %>" alt="<%= member.name %>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                      <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= member.name.charAt(0).toUpperCase() %></div>
                     <% } else { %>
                       <%= member.name.charAt(0).toUpperCase() %>
                     <% } %>

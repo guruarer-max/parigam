@@ -714,14 +714,14 @@
       .profile-container {
         margin: 0;
         padding: 0;
-        border: 3px solid red !important;
+        border: none !important;
       }
 
       .profile-card {
         border-radius: 0;
         margin: 0;
         padding: 0;
-        border: 3px solid blue !important;
+        border: none !important;
       }
 
       .profile-hero-right {
@@ -926,6 +926,12 @@
             </div>
           </div>
           <div class="profile-hero-info-item">
+            <div class="profile-hero-label">Username</div>
+            <div class="profile-hero-value">
+              <span id="usernameDisplay"><%= user.email.split('@')[0] %></span>
+            </div>
+          </div>
+          <div class="profile-hero-info-item">
             <div class="profile-hero-label">Email</div>
             <div class="profile-hero-value">
               <span id="emailDisplay"><%= user.email %></span>
@@ -953,6 +959,16 @@
                 month: 'short', 
                 day: 'numeric' 
               }) %>
+            </div>
+          </div>
+          <div class="profile-hero-info-item">
+            <div class="profile-hero-label">Description</div>
+            <div class="profile-hero-value">
+              <% if (editMode) { %>
+                <textarea id="descriptionInput" name="description" rows="1" maxlength="30" style="width:100%;resize:none;padding:8px;border:1px solid #ddd;border-radius:4px;font-family:Arial,sans-serif;min-height:32px;"></textarea>
+              <% } else { %>
+                <span id="descriptionDisplay" style="word-break:break-word;"><%= (user.description && user.description.length > 30) ? user.description.substring(0, 30) + '...' : (user.description || 'No description provided.') %></span>
+              <% } %>
             </div>
           </div>
           <div class="profile-hero-info-item">
@@ -1170,6 +1186,22 @@
       msgDiv.textContent = '✓ ' + message;
       msgDiv.classList.add('show');
       setTimeout(() => msgDiv.classList.remove('show'), 3000);
+    }
+
+    // Character counter for description field
+    const descriptionInput = document.getElementById('descriptionInput');
+    const charCount = document.getElementById('charCount');
+    
+    if (descriptionInput && charCount) {
+      // Set initial value
+      const initialDesc = '<%= user.description || "" %>';
+      descriptionInput.value = initialDesc;
+      charCount.textContent = initialDesc.length;
+      
+      // Update counter on input
+      descriptionInput.addEventListener('input', function() {
+        charCount.textContent = this.value.length;
+      });
     }
   </script>
 </body>

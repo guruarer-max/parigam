@@ -1,3 +1,32 @@
+<style>
+  .header-profile-img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+  }
+  
+  .mobile-profile-img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Ensure link container doesn't overflow */
+  .header-icon-link, .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
 <header class="main-header">
   <div class="header-container">
     <% if(loggedIn) { %>

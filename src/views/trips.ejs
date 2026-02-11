@@ -290,8 +290,8 @@
   <%- include('header.ejs') %>
   <main>
     <div class="user-header">
-      <% if (user.profilePhoto) { %>
-        <img src="<%= user.profilePhoto %>" alt="User" class="user-avatar">
+      <% if (typeof profilePhotoUrl !== 'undefined' && profilePhotoUrl) { %>
+        <img src="<%= profilePhotoUrl %>" alt="User" class="user-avatar" onerror="this.onerror=null; this.replaceWith(document.createElement('div')); this.className='user-avatar'; this.textContent='<%= user.name.charAt(0).toUpperCase() %>'">
       <% } else { %>
         <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
       <% } %>

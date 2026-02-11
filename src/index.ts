@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import "reflect-metadata";
 import { DataSource, Repository, In, IsNull, Not } from "typeorm";
+import { AddUserDescriptionField1739304000000 } from "./migration/1739304000000-AddUserDescriptionField";
 import { User } from "./entities/User";
 import { Tribe } from "./entities/Tribe";
 import { TribeMember } from "./entities/TribeMember";
@@ -50,6 +51,7 @@ declare module 'express-session' {
     userName: string;
     currentTribeId?: number;
     userId?: number;
+    profilePhotoUrl?: string;
   }
 }
 
@@ -71,6 +73,7 @@ app.use((req, res, next) => {
   res.locals.loggedIn = req.session.loggedIn || false;
   res.locals.userName = req.session.userName || null;
   res.locals.userId = req.session.userId || null;
+  res.locals.profilePhotoUrl = req.session.profilePhotoUrl || null;
   // Check if Firebase is configured
   res.locals.firebaseEnabled = !!(process.env.FIREBASE_API_KEY && process.env.FIREBASE_AUTH_DOMAIN && process.env.FIREBASE_PROJECT_ID);
   next();
@@ -313,9 +316,11 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribe
     username: dbUser || "postgres",
     password: dbPassword || "password",
     database: dbName || "tribe_tracker",
-    synchronize: true,
+    synchronize: false,
     logging: false,
     entities: [User, Tribe, TribeMember, Expense, TribeMedia, Trip, FriendRequest, Friend, Message],
+    migrations: [AddUserDescriptionField1739304000000],
+    migrationsRun: true,
   };
   
   if (isUnixSocket) {
@@ -332,7 +337,7 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribe
     dataSourceConfig.port = parseInt(dbPort || "5432");
   }
   
-  const AppDataSource = new DataSource(dataSourceConfig);
+  let AppDataSource = new DataSource(dataSourceConfig);
 
   // Retry logic for database connection
   let retries = 15;
@@ -341,9 +346,48 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribe
   while (retries > 0) {
     try {
       console.log(`Attempting database connection (${16 - retries}/15)...`);
-      await AppDataSource.initialize();
+      if (!AppDataSource.isInitialized) {
+        await AppDataSource.initialize();
+      }
       console.log("PostgreSQL Database connected successfully");
       console.log("TypeORM Entities:", AppDataSource.entityMetadatas.map(em => em.tableName));
+
+      // Ensure migrations have run before querying entities.
+      // This prevents runtime failures when the DB schema lags the entity definitions.
+      try {
+        const migrations = await AppDataSource.runMigrations();
+        if (migrations.length > 0) {
+          console.log(`Ran ${migrations.length} migration(s)`);
+        }
+      } catch (migrationError: any) {
+        console.warn('Failed to run migrations:', migrationError?.message || migrationError);
+        throw migrationError;
+      }
+
+      // Defensive schema fix: if the migration was marked as run previously but the column
+      // is still missing, add it so the app can start.
+      // Note: some deployments use a non-"public" schema via search_path.
+      const userTableSchemaRows = await AppDataSource.query(
+        `SELECT n.nspname AS schema
+         FROM pg_class c
+         JOIN pg_namespace n ON n.oid = c.relnamespace
+         WHERE c.relname = 'user' AND c.relkind = 'r'
+         ORDER BY (n.nspname = current_schema()) DESC, (n.nspname = 'public') DESC
+         LIMIT 1;`
+      );
+      const detectedSchema = Array.isArray(userTableSchemaRows) && userTableSchemaRows[0]?.schema;
+      const userTableSchema = (typeof detectedSchema === 'string' && /^[a-zA-Z0-9_]+$/.test(detectedSchema))
+        ? detectedSchema
+        : 'public';
+
+      const descriptionColumn = await AppDataSource.query(
+        `SELECT 1 FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'user' AND column_name = 'description' LIMIT 1;`,
+        [userTableSchema]
+      );
+      if (!Array.isArray(descriptionColumn) || descriptionColumn.length === 0) {
+        console.warn(`Column "${userTableSchema}"."user"."description" is missing; attempting to add it`);
+        await AppDataSource.query(`ALTER TABLE "${userTableSchema}"."user" ADD COLUMN IF NOT EXISTS "description" text;`);
+      }
       
       const userRepo = AppDataSource.getRepository(User);
       const tribeRepo = AppDataSource.getRepository(Tribe);
@@ -370,6 +414,20 @@ async function initializeDatabase(): Promise<{ userRepo: Repository<User>, tribe
     } catch (error: any) {
       lastError = error;
       retries--;
+
+      // If we partially initialized, tear down before retrying.
+      // Otherwise subsequent initialize() calls can throw "already established".
+      try {
+        if (AppDataSource.isInitialized) {
+          await AppDataSource.destroy();
+        }
+      } catch {
+        // ignore destroy errors
+      }
+
+      // Recreate to ensure a clean state for the next attempt.
+      AppDataSource = new DataSource(dataSourceConfig);
+
       if (retries > 0) {
         console.warn(`Database connection failed. Retrying... (${retries} attempts left)`);
         console.warn(`Error code: ${error.code}`);
@@ -620,7 +678,10 @@ async function main() {
         receiverId: req.receiverId,
         receiverName: req.receiver.name,
         receiverEmail: req.receiver.email,
-        receiverProfilePhoto: req.receiver.profilePhotoUrl
+        receiverProfilePhoto: req.receiver.profilePhotoUrl,
+        receiverCreatedAt: req.receiver.createdAt,
+        receiverCity: req.receiver.city,
+        receiverState: req.receiver.state
       }));
       
       // Fetch all users except current user and existing friends
@@ -647,8 +708,75 @@ async function main() {
         !usersWithRequests.has(u.id)
       );
       
+      const statsUserIds = Array.from(new Set<number>([
+        ...friendIds,
+        ...sentRequestsData.map(req => req.receiverId),
+        ...allUsers.map(u => u.id)
+      ]));
+      const userStats: Record<number, {
+        friendsCount: number;
+        tribesCount: number;
+        tripsCount: number;
+        activeTripsCount: number;
+      }> = {};
+
+      statsUserIds.forEach(id => {
+        userStats[id] = {
+          friendsCount: 0,
+          tribesCount: 0,
+          tripsCount: 0,
+          activeTripsCount: 0
+        };
+      });
+
+      if (statsUserIds.length > 0) {
+        const friendStatsRecords = await friendRepo.find({
+          where: [
+            { userId1: In(statsUserIds) },
+            { userId2: In(statsUserIds) }
+          ]
+        });
+
+        friendStatsRecords.forEach(record => {
+          if (userStats[record.userId1]) userStats[record.userId1].friendsCount += 1;
+          if (userStats[record.userId2]) userStats[record.userId2].friendsCount += 1;
+        });
+
+        const tribeMemberships = await tribeMemberRepo.find({
+          where: { userId: In(statsUserIds) }
+        });
+
+        const tribesByUser = new Map<number, number[]>();
+        tribeMemberships.forEach(tm => {
+          if (!tribesByUser.has(tm.userId)) {
+            tribesByUser.set(tm.userId, []);
+          }
+          tribesByUser.get(tm.userId)?.push(tm.tribeId);
+
+          if (userStats[tm.userId]) userStats[tm.userId].tribesCount += 1;
+        });
+
+        const allTribeIds = Array.from(new Set(tribeMemberships.map(tm => tm.tribeId)));
+        if (allTribeIds.length > 0) {
+          const trips = await tripRepo.find({ where: { tribeId: In(allTribeIds) } });
+          const tripsByTribeId = new Map<number, number>();
+
+          trips.forEach(trip => {
+            tripsByTribeId.set(trip.tribeId, (tripsByTribeId.get(trip.tribeId) || 0) + 1);
+          });
+
+          tribesByUser.forEach((tribeIds, userId) => {
+            const tripCount = tribeIds.reduce((total, tribeId) => total + (tripsByTribeId.get(tribeId) || 0), 0);
+            if (userStats[userId]) {
+              userStats[userId].tripsCount = tripCount;
+              userStats[userId].activeTripsCount = tripCount;
+            }
+          });
+        }
+      }
+
       // Render the friends.ejs page with all data
-      res.render('friends', { friends, pendingRequests, sentRequests, allUsers });
+      res.render('friends', { friends, pendingRequests, sentRequests, allUsers, userStats });
     } catch (error) {
       console.error('=== ERROR IN FRIENDS ROUTE ===');
       console.error('Error:', error instanceof Error ? error.message : String(error));
@@ -682,30 +810,395 @@ async function main() {
   app.get('/api/user/tribes', async (req, res) => {
     try {
       if (!req.session.loggedIn || !req.session.userId) {
-        return res.status(401).json({ tribeIds: [] });
+        return res.status(401).json({ tribeIds: [], tripIds: [] });
       }
       
       const userId = req.session.userId;
       
-      // Get tribes for the user
-      const tribeMemberships = await tribeMemberRepo.find({
+      // Get tribes where user is a member
+      const memberTribes = await tribeMemberRepo.find({
+        where: { userId },
+        relations: ['tribe']
+      });
+      const memberTribeIds = memberTribes.map((tm: any) => tm.tribe.id);
+      console.log(`[/api/user/tribes] User ${userId} - Member tribes:`, memberTribeIds);
+      
+      // Get tribes where user is the creator
+      const createdTribes = await tribeRepo.find({
+        where: { creatorId: userId }
+      });
+      const createdTribeIds = createdTribes.map((t: any) => t.id);
+      console.log(`[/api/user/tribes] User ${userId} - Created tribes:`, createdTribeIds);
+      
+      // Combine all tribe IDs
+      const allTribeIds = [...new Set([...memberTribeIds, ...createdTribeIds])];
+      console.log(`[/api/user/tribes] User ${userId} - All tribes combined:`, allTribeIds);
+      
+      // Get all trips from user's tribes
+      let allTripIds: number[] = [];
+      if (allTribeIds.length > 0) {
+        const tripsInTribes = await tripRepo.find({
+          where: { tribeId: In(allTribeIds) }
+        });
+        allTripIds.push(...tripsInTribes.map((t: any) => t.id));
+        console.log(`[/api/user/tribes] User ${userId} - Trips in tribes:`, allTripIds);
+      }
+      
+      // Add trips created by user
+      const createdTrips = await tripRepo.find({
+        where: { creatorId: userId }
+      });
+      const createdTripIds = createdTrips.map((t: any) => t.id);
+      allTripIds.push(...createdTripIds);
+      console.log(`[/api/user/tribes] User ${userId} - Created trips:`, createdTripIds, 'Total trips so far:', allTripIds);
+      
+      // Add trips where user is a participant
+      const allTripsForParticipantCheck = await tripRepo.find({
+        where: createdTrips.length > 0 || allTripIds.length > 0 
+          ? { 
+              id: In(allTripIds.length > 0 ? allTripIds : [0]),
+              creatorId: userId
+            }
+          : {}
+      });
+      
+      // Check participants field for any additional trips
+      let participantTripIds: number[] = [];
+      if (allTripIds.length < 100) { // Only do full scan if user doesn't have many trips
+        const potentialTrips = await tripRepo.find({
+          where: { isDeleted: false }
+        });
+        console.log(`[/api/user/tribes] User ${userId} - Checking participants in ${potentialTrips.length} trips...`);
+        
+        potentialTrips.forEach(trip => {
+          if (!allTripIds.includes(trip.id) && trip.participants) {
+            try {
+              const participantIds = JSON.parse(trip.participants as string);
+              if (Array.isArray(participantIds) && participantIds.includes(userId)) {
+                allTripIds.push(trip.id);
+                participantTripIds.push(trip.id);
+              }
+            } catch (e) {
+              console.warn(`[/api/user/tribes] Failed to parse participants for trip ${trip.id}:`, e);
+            }
+          }
+        });
+        console.log(`[/api/user/tribes] User ${userId} - Trips where user is participant:`, participantTripIds);
+      }
+      
+      const uniqueTripIds = [...new Set(allTripIds)];
+      console.log(`[/api/user/tribes] User ${userId} - FINAL RESULT: ${allTribeIds.length} tribes, ${uniqueTripIds.length} trips`);
+      
+      res.json({ tribeIds: allTribeIds, tripIds: uniqueTripIds });
+    } catch (error) {
+      console.error('Error getting user tribes and trips:', error);
+      res.status(500).json({ tribeIds: [], tripIds: [] });
+    }
+  });
+
+  // DEBUG endpoint to show detailed tribe/trip information
+  app.get('/api/debug/user-tribes-trips', async (req, res) => {
+    try {
+      if (!req.session.loggedIn || !req.session.userId) {
+        return res.status(401).json({ error: 'Not authenticated' });
+      }
+      
+      const userId = req.session.userId;
+      const user = await userRepo.findOne({ where: { id: userId } });
+      
+      // Get member tribes
+      const memberTribes = await tribeMemberRepo.find({
         where: { userId },
         relations: ['tribe']
       });
       
-      const tribeIds = tribeMemberships.map((tm: any) => tm.tribe.id);
-      
-      // Also get trip IDs for Socket.io room joining
-      const trips = await tripRepo.find({
+      // Get created tribes
+      const createdTribes = await tribeRepo.find({
         where: { creatorId: userId }
       });
       
-      const tripIds = trips.map((t: any) => t.id);
+      // Get all unique tribe IDs
+      const memberTribeIds = memberTribes.map(tm => tm.tribe.id);
+      const createdTribeIds = createdTribes.map(t => t.id);
+      const allTribeIds = [...new Set([...memberTribeIds, ...createdTribeIds])];
       
-      res.json({ tribeIds, tripIds });
+      // Get all tribe data
+      const allTribesData = allTribeIds.length > 0
+        ? await tribeRepo.find({ where: { id: In(allTribeIds) } })
+        : [];
+      
+      // Get all trips from tribes
+      let tribeTrips: any[] = [];
+      if (allTribeIds.length > 0) {
+        tribeTrips = await tripRepo.find({ where: { tribeId: In(allTribeIds) } });
+      }
+      
+      // Get created trips
+      const createdTrips = await tripRepo.find({ where: { creatorId: userId } });
+      
+      // Get participant trips
+      let participantTrips: any[] = [];
+      const allTrips = await tripRepo.find({ where: { isDeleted: false } });
+      
+      allTrips.forEach(trip => {
+        if (trip.participants) {
+          try {
+            const participantIds = JSON.parse(trip.participants as string);
+            if (Array.isArray(participantIds) && participantIds.includes(userId)) {
+              // Check if not already in tribeTrips or createdTrips
+              const inTribeTrips = tribeTrips.some(t => t.id === trip.id);
+              const inCreatedTrips = createdTrips.some(t => t.id === trip.id);
+              if (!inTribeTrips && !inCreatedTrips) {
+                participantTrips.push(trip);
+              }
+            }
+          } catch (e) {
+            // Ignore parse errors
+          }
+        }
+      });
+      
+      res.json({
+        userId,
+        userName: user?.name,
+        tribes: {
+          memberTribeIds,
+          memberTribes: memberTribes.map(tm => ({ id: tm.tribe.id, name: tm.tribe.name })),
+          createdTribeIds,
+          createdTribes: createdTribes.map(t => ({ id: t.id, name: t.name })),
+          allTribeIds,
+          allTribesData: allTribesData.map(t => ({ id: t.id, name: t.name, creatorId: t.creatorId }))
+        },
+        trips: {
+          tribeTrips: tribeTrips.map(t => ({ id: t.id, name: t.name, tribeId: t.tribeId, creatorId: t.creatorId })),
+          createdTrips: createdTrips.map(t => ({ id: t.id, name: t.name, tribeId: t.tribeId, creatorId: t.creatorId })),
+          participantTrips: participantTrips.map(t => ({ id: t.id, name: t.name, tribeId: t.tribeId, creatorId: t.creatorId, participants: t.participants })),
+          allTripsCount: allTrips.length
+        }
+      });
     } catch (error) {
-      console.error('Error getting user tribes:', error);
-      res.status(500).json({ tribeIds: [], tripIds: [] });
+      console.error('Error in debug endpoint:', error);
+      res.status(500).json({ error: 'Debug endpoint error', message: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
+  // DEBUG: Check if user is participant in trips from tribes they're not a member of
+  app.get('/api/debug/orphaned-trip-participants', async (req, res) => {
+    try {
+      // For testing, allow if logged in OR use a test userId from query param
+      let userId = req.session.userId;
+      if (!userId && req.query.userId) {
+        userId = parseInt(req.query.userId as string);
+      }
+      
+      if (!userId) {
+        return res.status(400).json({ error: 'No userId provided. Log in or pass ?userId=X' });
+      }
+      
+      const user = await userRepo.findOne({ where: { id: userId } });
+      console.log(`[DEBUG] Checking orphaned participants for user ${userId}`);
+      
+      // Get all tribes user is part of (member or creator)
+      const memberTribes = await tribeMemberRepo.find({ where: { userId } });
+      const memberTribeIds = memberTribes.map(tm => tm.tribeId);
+      
+      const createdTribes = await tribeRepo.find({ where: { creatorId: userId } });
+      const createdTribeIds = createdTribes.map(t => t.id);
+      
+      const userTribesIds = [...new Set([...memberTribeIds, ...createdTribeIds])];
+      
+      // Get all trips where user is a participant
+      const allTrips = await tripRepo.find({ where: { isDeleted: false } });
+      
+      const participantTripsInUnrelatedTribes: any[] = [];
+      const validParticipantTrips: any[] = [];
+      
+      allTrips.forEach(trip => {
+        if (trip.participants) {
+          try {
+            const participantIds = JSON.parse(trip.participants as string);
+            if (Array.isArray(participantIds) && participantIds.includes(userId)) {
+              const tripData = {
+                tripId: trip.id,
+                tripName: trip.name,
+                tribeId: trip.tribeId,
+                creatorId: trip.creatorId,
+                participants: participantIds
+              };
+              
+              // Check if user is part of this trip's tribe
+              if (userTribesIds.includes(trip.tribeId)) {
+                validParticipantTrips.push(tripData);
+              } else {
+                // User is NOT a member of the tribe but IS in trip participants
+                participantTripsInUnrelatedTribes.push({
+                  ...tripData,
+                  issue: `User ${userId} is participant in trip (${trip.id}) but NOT a member of tribe (${trip.tribeId})`
+                });
+              }
+            }
+          } catch (e) {
+            console.warn(`[DEBUG] Failed to parse participants for trip ${trip.id}:`, e);
+          }
+        }
+      });
+      
+      console.log(`[DEBUG] User ${userId}: ${validParticipantTrips.length} valid, ${participantTripsInUnrelatedTribes.length} orphaned`);
+      
+      res.json({
+        userId,
+        userName: user?.name,
+        userTribesIds,
+        summary: {
+          totalTribesUserIsPartOf: userTribesIds.length,
+          totalValidParticipantTrips: validParticipantTrips.length,
+          totalOrphanedParticipantTrips: participantTripsInUnrelatedTribes.length
+        },
+        validParticipantTrips,
+        participantTripsInUnrelatedTribes,
+        dataIntegrityIssue: participantTripsInUnrelatedTribes.length > 0
+      });
+    } catch (error) {
+      console.error('[DEBUG] Error in orphaned participant check:', error);
+      res.status(500).json({ error: 'Debug endpoint error', message: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
+  // DEBUG: Check system-wide data integrity (PUBLIC - for debugging)
+  app.get('/api/debug/system-orphaned-participants', async (req, res) => {
+    try {
+      console.log('[DEBUG] system-orphaned-participants endpoint called');
+      
+      // Get all trips with participants
+      const allTrips = await tripRepo.find({ where: { isDeleted: false } });
+      console.log(`[DEBUG] Found ${allTrips.length} trips to check`);
+      
+      // For each trip, check if participants are actually tribe members
+      const dataIntegrityIssues: any[] = [];
+      
+      for (const trip of allTrips) {
+        if (trip.participants) {
+          try {
+            const participantIds = JSON.parse(trip.participants as string);
+            
+            if (Array.isArray(participantIds) && participantIds.length > 0) {
+              // Get all tribe members
+              const tribeMembers = await tribeMemberRepo.find({
+                where: { tribeId: trip.tribeId }
+              });
+              const tribeMemberIds = tribeMembers.map(tm => tm.userId);
+              
+              // Find orphaned participants
+              participantIds.forEach(participantId => {
+                const isTribeMember = tribeMemberIds.includes(participantId);
+                const isCreator = participantId === trip.creatorId;
+                
+                if (!isTribeMember && !isCreator) {
+                  dataIntegrityIssues.push({
+                    tripId: trip.id,
+                    tripName: trip.name,
+                    tribeId: trip.tribeId,
+                    tripCreatorId: trip.creatorId,
+                    participantUserId: participantId,
+                    isCreator,
+                    isTribeMember,
+                    issue: `User ${participantId} is in trip(${trip.id}) participants but is NOT a tribe(${trip.tribeId}) member and NOT the trip creator`
+                  });
+                }
+              });
+            }
+          } catch (e) {
+            console.warn(`[DEBUG] Failed to parse participants for trip ${trip.id}:`, e);
+          }
+        }
+      }
+      
+      console.log(`[DEBUG] Found ${dataIntegrityIssues.length} orphaned participants`);
+      
+      res.json({
+        totalTripsChecked: allTrips.length,
+        dataIntegrityIssuesFound: dataIntegrityIssues.length,
+        issues: dataIntegrityIssues
+      });
+    } catch (error) {
+      console.error('[DEBUG] Error in system orphaned participant check:', error);
+      res.status(500).json({ error: 'Debug endpoint error', message: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
+  // MAINTENANCE: Clean up orphaned trip participants (runs system-wide cleanup)
+  app.post('/api/maintenance/cleanup-orphaned-participants', async (req, res) => {
+    try {
+      console.log('[MAINTENANCE] Starting cleanup of orphaned trip participants...');
+      
+      // Get all trips
+      const allTrips = await tripRepo.find({ where: { isDeleted: false } });
+      
+      let totalIssues = 0;
+      let totalCleaned = 0;
+      const cleanupLog: any[] = [];
+      
+      for (const trip of allTrips) {
+        if (!trip.participants) continue;
+        
+        try {
+          const participantIds: number[] = JSON.parse(trip.participants);
+          
+          if (!Array.isArray(participantIds) || participantIds.length === 0) continue;
+          
+          // Get all tribe members
+          const tribeMembers = await tribeMemberRepo.find({
+            where: { tribeId: trip.tribeId }
+          });
+          const tribeMemberIds = tribeMembers.map(tm => tm.userId);
+          
+          // Filter: Keep only valid participants (tribe members or trip creator)
+          const validParticipants = participantIds.filter(participantId => {
+            const isTribeMember = tribeMemberIds.includes(participantId);
+            const isCreator = participantId === trip.creatorId;
+            return isTribeMember || isCreator;
+          });
+          
+          // If different, update the trip
+          if (validParticipants.length !== participantIds.length) {
+            const removedCount = participantIds.length - validParticipants.length;
+            const removedIds = participantIds.filter(id => !validParticipants.includes(id));
+            
+            trip.participants = JSON.stringify(validParticipants);
+            await tripRepo.save(trip);
+            
+            totalIssues += removedCount;
+            totalCleaned++;
+            
+            cleanupLog.push({
+              tripId: trip.id,
+              tripName: trip.name,
+              tribeId: trip.tribeId,
+              removedCount,
+              removedUserIds: removedIds
+            });
+            
+            console.log(`[MAINTENANCE] Trip ${trip.id}: Removed ${removedCount} orphaned participants`);
+          }
+        } catch (e) {
+          console.warn(`[MAINTENANCE] Failed to process trip ${trip.id}:`, e);
+        }
+      }
+      
+      console.log(`[MAINTENANCE] Cleanup complete: Found ${totalIssues} orphaned participants in ${totalCleaned} trips`);
+      
+      res.json({
+        success: true,
+        summary: {
+          totalTripsProcessed: allTrips.length,
+          tripsWithOrphanedParticipants: totalCleaned,
+          totalOrphanedParticipantsRemoved: totalIssues
+        },
+        cleanupLog
+      });
+    } catch (error) {
+      console.error('[MAINTENANCE] Error during cleanup:', error);
+      res.status(500).json({ error: 'Cleanup failed', message: error instanceof Error ? error.message : 'Unknown error' });
     }
   });
 
@@ -1070,6 +1563,8 @@ async function main() {
     
     try {
       const userId = req.session.userId;
+      console.log(`[/chat] Loading chat page for user ${userId}`);
+      
       const user = await userRepo.findOne({ where: { id: userId } });
       
       if (!user) {
@@ -1087,35 +1582,98 @@ async function main() {
 
       // Extract friend IDs from both directions
       const friendIds = friendRecords.map(f => f.userId1 === userId ? f.userId2 : f.userId1);
+      console.log(`[/chat] Found ${friendIds.length} friends for user ${userId}`);
       
       // Fetch the actual user objects
       const friends = friendIds.length > 0
         ? await userRepo.find({ where: { id: In(friendIds) } })
         : [];
 
-      // Get tribes for the user
+      // Get tribes - both where user is member AND where user is creator
       const tribeMemberships = await tribeMemberRepo.find({ 
         where: { userId },
         relations: ['tribe']
       });
       
-      const tribes = tribeMemberships.map((tm: any) => ({
-        id: tm.tribe.id,
-        name: tm.tribe.name,
+      const memberTribeIds = tribeMemberships.map((tm: any) => tm.tribe.id);
+      console.log(`[/chat] User ${userId} - Member tribes:`, memberTribeIds);
+      
+      const createdTribes = await tribeRepo.find({ where: { creatorId: userId } });
+      const createdTribeIds = createdTribes.map(t => t.id);
+      console.log(`[/chat] User ${userId} - Created tribes:`, createdTribeIds);
+      
+      // Combine tribe IDs and remove duplicates
+      const uniqueTribeIds = Array.from(new Set([...memberTribeIds, ...createdTribeIds]));
+      console.log(`[/chat] User ${userId} - All tribes:`, uniqueTribeIds);
+      
+      // Get all tribes
+      const allTribes = uniqueTribeIds.length > 0
+        ? await tribeRepo.find({ where: { id: In(uniqueTribeIds) } })
+        : [];
+      
+      const tribes = allTribes.map((t: any) => ({
+        id: t.id,
+        name: t.name,
         type: 'tribe'
       }));
 
-      // Get trips for the user (through tribes)
-      const tribeIds = tribeMemberships.map((tm: any) => tm.tribe.id);
-      const trips = tribeIds.length > 0 
-        ? await tripRepo.find({ where: { tribeId: In(tribeIds) } })
-        : [];
+      // Get trips - comprehensive approach
+      const tripIdSet = new Set<number>();
+      const tripsArray: any[] = [];
+      
+      // 1. Get trips from user's tribes (both member and created)
+      let tribeTrips: Trip[] = [];
+      if (uniqueTribeIds.length > 0) {
+        tribeTrips = await tripRepo.find({ where: { tribeId: In(uniqueTribeIds) } });
+      }
+      console.log(`[/chat] User ${userId} - Trips in tribes:`, tribeTrips.map(t => t.id));
+      
+      tribeTrips.forEach(trip => {
+        if (!tripIdSet.has(trip.id)) {
+          tripIdSet.add(trip.id);
+          tripsArray.push(trip);
+        }
+      });
+      
+      // 2. Get trips created by user
+      const createdTrips = await tripRepo.find({ where: { creatorId: userId } });
+      console.log(`[/chat] User ${userId} - Created trips:`, createdTrips.map(t => t.id));
+      
+      createdTrips.forEach(trip => {
+        if (!tripIdSet.has(trip.id)) {
+          tripIdSet.add(trip.id);
+          tripsArray.push(trip);
+        }
+      });
+      
+      // 3. Check participants field for trips where user is a participant
+      const allTripsInSystem = await tripRepo.find();
+      console.log(`[/chat] Checking participants in ${allTripsInSystem.length} trips...`);
+      
+      let participantTripsCount = 0;
+      allTripsInSystem.forEach(trip => {
+        if (!tripIdSet.has(trip.id) && trip.participants) {
+          try {
+            const participantIds = JSON.parse(trip.participants as string);
+            if (Array.isArray(participantIds) && participantIds.includes(userId)) {
+              tripIdSet.add(trip.id);
+              tripsArray.push(trip);
+              participantTripsCount++;
+            }
+          } catch (e) {
+            console.warn(`[/chat] Failed to parse participants for trip ${trip.id}:`, e);
+          }
+        }
+      });
+      console.log(`[/chat] User ${userId} - Found as participant in ${participantTripsCount} trips`);
 
-      const tripsData = trips.map((trip: any) => ({
+      const tripsData = tripsArray.map((trip: any) => ({
         id: trip.id,
         name: trip.name,
         type: 'trip'
       }));
+      
+      console.log(`[/chat] User ${userId} - FINAL: ${uniqueTribeIds.length} tribes, ${tripsData.length} trips`);
       
       res.render('chat', { 
         user, 
@@ -1326,15 +1884,22 @@ async function main() {
         }
       });
 
+      // Get tribes - both where user is member AND where user is creator
       const userTribes = await tribeMemberRepo.find({
         where: { userId: userId },
         relations: ['tribe']
       });
-      const tribeIds = userTribes.map(member => member.tribeId);
+      const memberTribeIds = userTribes.map(member => member.tribeId);
+      
+      const createdTribes = await tribeRepo.find({ where: { creatorId: userId } });
+      const createdTribeIds = createdTribes.map(t => t.id);
+      
+      // Combine tribe IDs and remove duplicates
+      const uniqueTribeIds = Array.from(new Set([...memberTribeIds, ...createdTribeIds]));
 
-      if (tribeIds.length > 0) {
+      if (uniqueTribeIds.length > 0) {
         const tribeMessages = await messageRepo.find({
-          where: { tribeId: In(tribeIds) }
+          where: { tribeId: In(uniqueTribeIds) }
         });
         tribeMessages.forEach(msg => {
           if (!msg.tribeId) return;
@@ -1346,16 +1911,49 @@ async function main() {
         });
       }
 
-      const tripWhere: Array<{ creatorId?: number; tribeId?: any }> = [{ creatorId: userId }];
-      if (tribeIds.length > 0) {
-        tripWhere.push({ tribeId: In(tribeIds) });
+      // Get trips comprehensively
+      const tripIdSet = new Set<number>();
+      const tripsArray: Trip[] = [];
+      
+      // 1. Get trips from user's tribes (both member and created)
+      let tribeTrips: Trip[] = [];
+      if (uniqueTribeIds.length > 0) {
+        tribeTrips = await tripRepo.find({ where: { tribeId: In(uniqueTribeIds) } });
       }
-
-      const trips = await tripRepo.find({
-        where: tripWhere,
-        select: ['id']
+      
+      tribeTrips.forEach(trip => {
+        if (!tripIdSet.has(trip.id)) {
+          tripIdSet.add(trip.id);
+          tripsArray.push(trip);
+        }
       });
-      const tripIds = trips.map(trip => trip.id);
+      
+      // 2. Get trips created by user
+      const createdTrips = await tripRepo.find({ where: { creatorId: userId } });
+      createdTrips.forEach(trip => {
+        if (!tripIdSet.has(trip.id)) {
+          tripIdSet.add(trip.id);
+          tripsArray.push(trip);
+        }
+      });
+      
+      // 3. Check participants field for trips where user is a participant
+      const allTripsInSystem = await tripRepo.find();
+      allTripsInSystem.forEach(trip => {
+        if (!tripIdSet.has(trip.id) && trip.participants) {
+          try {
+            const participantIds = JSON.parse(trip.participants as string);
+            if (Array.isArray(participantIds) && participantIds.includes(userId)) {
+              tripIdSet.add(trip.id);
+              tripsArray.push(trip);
+            }
+          } catch (e) {
+            // Ignore parse errors
+          }
+        }
+      });
+
+      const tripIds = Array.from(tripIdSet);
 
       let tripMessages: Message[] = [];
       if (tripIds.length > 0) {
@@ -1388,6 +1986,7 @@ async function main() {
         req.session.loggedIn = true;
         req.session.userName = user.name;
         req.session.userId = user.id;
+        req.session.profilePhotoUrl = user.profilePhotoUrl;
         res.redirect('/menu');
       } else {
         res.render('login', { 
@@ -1464,6 +2063,7 @@ async function main() {
       req.session.loggedIn = true;
       req.session.userName = user.name;
       req.session.userId = user.id;
+      req.session.profilePhotoUrl = user.profilePhotoUrl;
 
       return res.json({ 
         success: true, 
@@ -1720,6 +2320,7 @@ async function main() {
       res.render('profile', {
         loggedIn: true,
         userId: user.id,
+        editMode: false,
         user: {
           id: user.id,
           name: user.name,
@@ -1738,6 +2339,7 @@ async function main() {
           privacyItinerary: user.privacyItinerary,
           privacyComments: user.privacyComments,
           privacyUserListing: user.privacyUserListing,
+          description: user.description || '',
           friendsCount,
           tribesCount,
           tripsCount,
@@ -1767,6 +2369,7 @@ async function main() {
       res.render('profile-edit', {
         loggedIn: true,
         userId: user.id,
+        editMode: true,
         user: {
           id: user.id,
           name: user.name,
@@ -1784,7 +2387,8 @@ async function main() {
           privacyPhoto: user.privacyPhoto || false,
           privacyItinerary: user.privacyItinerary || false,
           privacyComments: user.privacyComments || false,
-          privacyUserListing: user.privacyUserListing || false
+          privacyUserListing: user.privacyUserListing || false,
+          description: user.description || ''
         }
       });
     } catch (error) {
@@ -1801,7 +2405,7 @@ async function main() {
 
     try {
       const userId = req.session.userId;
-      const { name, phoneNumber, dateOfBirth, addressLine1, addressLine2, city, state, pincode, privacyPhoto, privacyItinerary, privacyComments, privacyUserListing } = req.body;
+      const { name, phoneNumber, dateOfBirth, addressLine1, addressLine2, city, state, pincode, privacyPhoto, privacyItinerary, privacyComments, privacyUserListing, description } = req.body;
       
       const user = await userRepo.findOne({ where: { id: userId } });
       if (!user) {
@@ -1815,7 +2419,10 @@ async function main() {
       if (phoneNumber && phoneNumber.trim()) {
         user.phoneNumber = phoneNumber.trim();
       }
-      
+      // Update description
+      if (typeof description === 'string') {
+        user.description = description.trim();
+      }
       // Update address and personal info
       if (dateOfBirth && dateOfBirth.trim()) {
         user.dateOfBirth = new Date(dateOfBirth);
@@ -1845,7 +2452,6 @@ async function main() {
       // Handle profile photo upload if provided
       if (req.file) {
         const uploadedFile = await uploadFileToS3(req.file.buffer, req.file.originalname, req.file.mimetype);
-        
         // Delete old profile photo if it exists
         if (user.profilePhotoKey) {
           try {
@@ -1854,16 +2460,18 @@ async function main() {
             console.warn('Could not delete old profile photo:', err);
           }
         }
-        
         user.profilePhotoUrl = uploadedFile.url;
         user.profilePhotoKey = uploadedFile.key;
       }
 
       await userRepo.save(user);
-      
       // Update session name if changed
       if (name && name.trim()) {
         req.session.userName = name.trim();
+      }
+      // Update session profile photo if changed
+      if (user.profilePhotoUrl) {
+        req.session.profilePhotoUrl = user.profilePhotoUrl;
       }
 
       res.json({ 
@@ -1884,7 +2492,8 @@ async function main() {
           privacyPhoto: user.privacyPhoto,
           privacyItinerary: user.privacyItinerary,
           privacyComments: user.privacyComments,
-          privacyUserListing: user.privacyUserListing
+          privacyUserListing: user.privacyUserListing,
+          description: user.description || ''
         }
       });
     } catch (error: any) {
@@ -2458,20 +3067,23 @@ async function main() {
     });
     
     // Also check participants field for additional trips
-    const allTripsInSystem = await tripRepo.find();
-    allTripsInSystem.forEach(trip => {
-      if (!tripIdSet.has(trip.id) && trip.participants) {
-        try {
-          const participantIds = JSON.parse(trip.participants);
-          if (Array.isArray(participantIds) && participantIds.includes(currentUser.id)) {
-            tripIdSet.add(trip.id);
-            finalTrips.push(trip);
+    // Only scan all trips if needed (user has fewer trips than a threshold)
+    if (finalTrips.length < 50) {
+      const allTripsInSystem = await tripRepo.find({ where: { isDeleted: false } });
+      allTripsInSystem.forEach(trip => {
+        if (!tripIdSet.has(trip.id) && trip.participants) {
+          try {
+            const participantIds = JSON.parse(trip.participants as string);
+            if (Array.isArray(participantIds) && participantIds.includes(currentUser.id)) {
+              tripIdSet.add(trip.id);
+              finalTrips.push(trip);
+            }
+          } catch (e) {
+            // Ignore parse errors
           }
-        } catch (e) {
-          // Ignore parse errors
         }
-      }
-    });
+      });
+    }
     
     // Sort trips into three categories
     const today = new Date();
@@ -3060,6 +3672,24 @@ async function main() {
     const { members: newMembers } = req.body;
     const membersToAdd = Array.isArray(newMembers) ? newMembers : (newMembers ? [newMembers] : []);
 
+    // STRICT BUSINESS LOGIC: Only add members who are actually tribe members
+    const validMembersToAdd: number[] = [];
+    const invalidMembers: number[] = [];
+    
+    for (const memberId of membersToAdd.map(Number)) {
+      // Check if member is tribe member OR is the trip creator
+      const isTribeMember = await tribeMemberRepo.findOne({
+        where: { tribeId: trip.tribeId, userId: memberId }
+      });
+      
+      if (isTribeMember || memberId === trip.creatorId) {
+        validMembersToAdd.push(memberId);
+      } else {
+        invalidMembers.push(memberId);
+        console.warn(`[/add-trip-member] User ${memberId} is NOT a member of tribe ${trip.tribeId}, skipping`);
+      }
+    }
+
     let currentParticipants: number[] = [];
     if (trip.participants) {
       try {
@@ -3067,9 +3697,11 @@ async function main() {
       } catch (e) {}
     }
 
-    const updatedParticipants = [...new Set([...currentParticipants, ...membersToAdd.map(Number)])];
+    const updatedParticipants = [...new Set([...currentParticipants, ...validMembersToAdd])];
     trip.participants = JSON.stringify(updatedParticipants);
     await tripRepo.save(trip);
+    
+    console.log(`[/add-trip-member] Trip ${tripId}: Added ${validMembersToAdd.length} valid members, rejected ${invalidMembers.length} non-members`);
 
     res.redirect(`/trip/${tripId}`);
   });
@@ -3819,10 +4451,37 @@ async function main() {
     if (!tribe) {
       return res.status(403).json({ success: false, message: 'Not authorized' });
     }
-    const memberToRemove = await tribeMemberRepo.findOne({ where: { tribeId: tribe.id, userId: parseInt(userId) } });
+    
+    const userIdNum = parseInt(userId);
+    const memberToRemove = await tribeMemberRepo.findOne({ where: { tribeId: tribe.id, userId: userIdNum } });
+    
     if (memberToRemove) {
       await tribeMemberRepo.remove(memberToRemove);
-      return res.status(200).json({ success: true, message: 'Member removed' });
+      
+      // STRICT BUSINESS LOGIC: Auto-remove this user from all trip participants in this tribe
+      const tripsInTribe = await tripRepo.find({ where: { tribeId: tribe.id } });
+      
+      let tripsUpdated = 0;
+      for (const trip of tripsInTribe) {
+        if (trip.participants) {
+          try {
+            const participantIds: number[] = JSON.parse(trip.participants);
+            const updatedParticipants = participantIds.filter(id => id !== userIdNum);
+            
+            if (updatedParticipants.length !== participantIds.length) {
+              trip.participants = JSON.stringify(updatedParticipants);
+              await tripRepo.save(trip);
+              tripsUpdated++;
+              console.log(`[/remove-from-tribe] Removed user ${userIdNum} from trip ${trip.id} participants`);
+            }
+          } catch (e) {
+            console.warn(`[/remove-from-tribe] Failed to parse participants for trip ${trip.id}:`, e);
+          }
+        }
+      }
+      
+      console.log(`[/remove-from-tribe] Removed user ${userIdNum} from tribe ${tribe.id}, cleaned up ${tripsUpdated} trips`);
+      return res.status(200).json({ success: true, message: 'Member removed', tripsUpdated });
     }
     res.status(404).json({ success: false, message: 'Member not found' });
   });

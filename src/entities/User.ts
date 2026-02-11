@@ -4,6 +4,8 @@ import { Friend } from "./Friend";
 
 @Entity()
 export class User {
+    @Column({ type: 'text', nullable: true })
+    description?: string;
   @PrimaryGeneratedColumn()
   id: number;
 

@@ -132,7 +132,7 @@
   <% if (firebaseEnabled) { %>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script>
-      console.log('âœ… Firebase is enabled, using Google Sign-In direct integration');
+      console.log('[LOGIN] Firebase enabled: using Google Sign-In direct integration');
 
       let googleClientId = null;
       
@@ -145,11 +145,11 @@
       // Correct OAuth 2.0 Client ID for this project
       googleClientId = "501549692036-ibmcdj9qbkrdv7v8tjcf78bsfmrvnd72.apps.googleusercontent.com";
       
-      console.log('ðŸ”§ Google Client ID configured:', googleClientId);
+      console.log('[LOGIN] Google Client ID configured:', googleClientId);
 
       async function handleGoogleSignIn() {
         try {
-          console.log('ðŸ”µ Google Sign-In button clicked, starting authentication...');
+          console.log('[LOGIN] Google Sign-In button clicked, starting authentication...');
           
           // Initialize Google Sign-In
           google.accounts.id.initialize({
@@ -171,21 +171,21 @@
             }
           });
         } catch (error) {
-          console.error('âŒ Google Sign-In error:', error);
+          console.error('[LOGIN] Google Sign-In error:', error);
           alert('Sign-in failed: ' + (error.message || 'Unknown error'));
         }
       }
 
       async function handleGoogleSignInResponse(response) {
         try {
-          console.log('âœ… Google Sign-In successful');
+          console.log('[LOGIN] Google Sign-In successful');
           const idToken = response.credential;
           
           if (!idToken) {
             throw new Error('No ID token received from Google');
           }
           
-          console.log('âœ… ID token obtained, sending to backend...');
+          console.log('[LOGIN] ID token obtained, sending to backend...');
           
           // Send token to backend for verification and user creation
           const backendResponse = await fetch('/auth/firebase-login', {
@@ -195,29 +195,29 @@
           });
 
           const data = await backendResponse.json();
-          console.log('ðŸ“¦ Backend response:', data);
+          console.log('[LOGIN] Backend response:', data);
           
           if (data.success) {
-            console.log('âœ… Login successful, redirecting to:', data.redirectUrl || '/menu');
+            console.log('[LOGIN] Login successful, redirecting to:', data.redirectUrl || '/menu');
             window.location.href = data.redirectUrl || '/menu';
           } else {
-            console.error('âŒ Backend error:', data.message);
+            console.error('[LOGIN] Backend error:', data.message);
             alert(data.message || 'Login failed');
           }
         } catch (error) {
-          console.error('âŒ Error processing Google Sign-In response:', error);
+          console.error('[LOGIN] Error processing Google Sign-In response:', error);
           alert('Sign-in failed: ' + (error.message || 'Unknown error'));
         }
       }
 
       function handleGoogleSignInError(error) {
-        console.error('âŒ Google Sign-In error:', error);
+        console.error('[LOGIN] Google Sign-In error:', error);
         alert('Sign-in failed. Please try again.');
       }
 
       async function handleGoogleSignUp() {
         try {
-          console.log('ðŸ”µ Google Sign-Up button clicked...');
+          console.log('[LOGIN] Google Sign-Up button clicked...');
           
           // Initialize Google Sign-In
           google.accounts.id.initialize({
@@ -239,14 +239,14 @@
             }
           });
         } catch (error) {
-          console.error('âŒ Google Sign-Up error:', error);
+          console.error('[LOGIN] Google Sign-Up error:', error);
           alert('Sign-up failed: ' + (error.message || 'Unknown error'));
         }
       }
 
       async function handleGoogleSignUpResponse(response) {
         try {
-          console.log('âœ… Google Sign-Up successful');
+          console.log('[LOGIN] Google Sign-Up successful');
           const idToken = response.credential;
           
           if (!idToken) {
@@ -261,17 +261,17 @@
           });
 
           const data = await backendResponse.json();
-          console.log('ðŸ“¦ Backend response:', data);
+          console.log('[LOGIN] Backend response:', data);
           
           if (data.success) {
-            console.log('âœ… Sign-up successful, redirecting to:', data.redirectUrl || '/menu');
+            console.log('[LOGIN] Sign-up successful, redirecting to:', data.redirectUrl || '/menu');
             window.location.href = data.redirectUrl || '/menu';
           } else {
-            console.error('âŒ Backend error:', data.message);
+            console.error('[LOGIN] Backend error:', data.message);
             alert(data.message || 'Sign-up failed');
           }
         } catch (error) {
-          console.error('âŒ Error processing Google Sign-Up response:', error);
+          console.error('[LOGIN] Error processing Google Sign-Up response:', error);
           alert('Sign-up failed: ' + (error.message || 'Unknown error'));
         }
       }
@@ -280,11 +280,11 @@
       window.handleGoogleSignIn = handleGoogleSignIn;
       window.handleGoogleSignUp = handleGoogleSignUp;
       
-      console.log('âœ… Google Sign-In SDK initialized');
+      console.log('[LOGIN] Google Sign-In SDK initialized');
     </script>
   <% } else { %>
     <script>
-      console.log('âŒ Firebase is NOT enabled - check that all environment variables are set correctly');
+      console.log('[LOGIN] Firebase NOT enabled - check that all environment variables are set correctly');
       console.log('   Required env vars: FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, FIREBASE_PROJECT_ID, FIREBASE_STORAGE_BUCKET, FIREBASE_MESSAGING_SENDER_ID, FIREBASE_APP_ID');
       // Firebase not enabled - provide stub functions
       window.handleGoogleSignIn = function() {

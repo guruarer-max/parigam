@@ -129,6 +129,21 @@
       content: none !important;
     }
 
+    /* Defensive: prevent any stray separators/pseudo-content in header */
+    .chat-header::before,
+    .chat-header::after,
+    .chat-header-avatar::before,
+    .chat-header-avatar::after {
+      content: none !important;
+    }
+    .back-btn {
+      border-right: none !important;
+      box-shadow: none !important;
+    }
+    .chat-header-avatar {
+      border-left: none !important;
+    }
+
     .back-btn svg {
       stroke-width: 3.5px; /* High visibility thickness */
       display: block;
@@ -166,6 +181,10 @@
     .chat-header-subtitle {
       font-size: 12px;
       color: #999;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 150px;
     }
 
     .messages {
@@ -939,7 +958,9 @@
       </div>
       <div class="chat-header-info">
         <div class="chat-header-name"><%= group.name %></div>
-        <div class="chat-header-subtitle"><%= groupType === 'tribe' ? 'Tribe Chat' : 'Trip Chat' %></div>
+        <% if (group.description && group.description.trim()) { %>
+          <div class="chat-header-subtitle"><%= group.description %></div>
+        <% } %>
       </div>
     </div>
 
@@ -960,7 +981,7 @@
                 <% } else { %>
                   <div style="margin: 4px 0;">
                     <a href="/download/<%= msg.fileUrl.split('/').pop() %>?name=<%= encodeURIComponent(msg.fileName || 'attachment') %>" class="file-link" data-file-name="<%= msg.fileName || 'attachment' %>" data-file-url="<%= msg.fileUrl %>" style="color: #FF9800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
-                      <span>ðŸ“Ž</span><%= msg.fileName || 'attachment' %>
+                      <span>&#128206;</span><%= msg.fileName || 'attachment' %>
                     </a>
                   </div>
                 <% } %>
@@ -990,7 +1011,7 @@
         <% }); %>
       <% } else { %>
         <div class="empty-messages">
-          <div style="font-size: 60px; margin-bottom: 20px;">ðŸ’¬</div>
+          <div style="font-size: 60px; margin-bottom: 20px;">&#128172;</div>
           <p>No messages yet. Start the conversation!</p>
         </div>
       <% } %>
@@ -1018,10 +1039,10 @@
         <span class="modal-title" id="modalTitle">Photo</span>
         <div class="modal-buttons">
           <button class="modal-btn" id="downloadBtn" title="Download">
-            <span>â¬‡ï¸</span>
+            <span>&#11015;</span>
           </button>
           <button class="modal-btn" id="closeModal" title="Close">
-            <span>âœ•</span>
+            <span>&#10005;</span>
           </button>
         </div>
       </div>
@@ -1035,16 +1056,16 @@
   <div class="modal-overlay" id="attachSelectModal">
     <div class="modal-content">
       <div class="modal-header">
-        <span class="modal-title">ðŸ“Ž Select attachment</span>
+        <span class="modal-title">&#128206; Select attachment</span>
         <div class="modal-buttons">
           <button class="modal-btn" id="attachCancelBtn" title="Close">
-            <span>âœ•</span>
+            <span>&#10005;</span>
           </button>
         </div>
       </div>
       <div class="modal-body">
         <div style="width: 100%; text-align: center; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; gap: 20px;">
-          <div style="font-size: 48px; color: #FF9800;">ðŸ“</div>
+          <div style="font-size: 48px; color: #FF9800;">&#128193;</div>
           <label for="attachFileInput" style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%;">
             <div style="font-size: 16px; font-weight: 600; color: #333;">Choose a file</div>
             <input type="file" id="attachFileInput" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar" style="display: none;" />
@@ -1457,6 +1478,12 @@
     }
 
     function displayMessage(msg) {
+      // If this is the first message, remove the empty placeholder immediately.
+      const emptyState = messagesContainer && messagesContainer.querySelector
+        ? messagesContainer.querySelector('.empty-messages')
+        : null;
+      if (emptyState) emptyState.remove();
+
       const senderId = msg.senderId || (msg.sender ? msg.sender.id : null);
       const isSent = senderId === currentUserId;
       const messageDiv = document.createElement('div');
@@ -1492,7 +1519,7 @@
           const resolvedUrl = normalizeFileUrl(msg.fileUrl);
           contentHtml += `<img src="${resolvedUrl}" class="message-attachment" alt="${fileName}" style="max-width: 100%; max-height: 200px; border-radius: 8px; margin: 4px 0; cursor: pointer;" data-file-name="${fileName}" data-file-url="${msg.fileUrl}">`;
         } else {
-          contentHtml += `<div style="margin: 4px 0;"><a href="#" class="file-link" data-file-name="${fileName}" data-file-url="${msg.fileUrl}" style="color: #FF9800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><span>ðŸ“Ž</span>${escapeHtml(fileName)}</a></div>`;
+          contentHtml += `<div style="margin: 4px 0;"><a href="#" class="file-link" data-file-name="${fileName}" data-file-url="${msg.fileUrl}" style="color: #FF9800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><span>&#128206;</span>${escapeHtml(fileName)}</a></div>`;
         }
       }
 
@@ -1570,7 +1597,7 @@
         const doc = document.createElement('div');
         doc.style.textAlign = 'center';
         doc.style.padding = '40px 20px';
-        doc.innerHTML = `<div style="font-size: 60px; margin-bottom: 20px;">ðŸ“„</div><p style="color: #666; font-size: 16px;">${escapeHtml(fileName)}</p><p style="color: #999; font-size: 14px;">Click Download to save this file</p>`;
+        doc.innerHTML = `<div style="font-size: 60px; margin-bottom: 20px;">&#128196;</div><p style="color: #666; font-size: 16px;">${escapeHtml(fileName)}</p><p style="color: #999; font-size: 14px;">Click Download to save this file</p>`;
         modalBody.appendChild(doc);
       }
       

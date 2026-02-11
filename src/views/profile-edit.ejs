@@ -776,45 +776,49 @@
             
             <div class="profile-form">
               <div class="form-group one-line">
-                <label for="name">Name </label>
+                <label for="name">Name</label>
                 <input type="text" id="name" name="name" value="<%= user.name %>" required>
               </div>
               <div class="form-group one-line">
-                <label for="email">Email </label>
+                <label for="email">Email</label>
                 <input type="email" id="email" name="email" value="<%= user.email %>" disabled>
                 <% if (user.isEmailVerified) { %>
                   <span class="verified-icon">✓</span>
                 <% } %>
               </div>
+              <div class="form-group address-card">
+                <label for="description">Description (Max 30 characters)</label>
+                <textarea id="description" name="description" placeholder="Tell us about yourself..." rows="1" maxlength="30" style="width:100%; padding:8px; border: 1px solid #ddd; border-radius: 4px; font-family: Arial, sans-serif; min-height: 32px; resize: none;"><%= user.description || '' %></textarea>
+              </div>
               <div class="form-group one-line">
-                <label for="phoneNumber">Phone </label>
+                <label for="phoneNumber">Phone</label>
                 <input type="tel" id="phoneNumber" name="phoneNumber" value="<%= user.phoneNumber || '' %>" placeholder="+1234567890" pattern="[\+]?[0-9]{10,15}" disabled>
               </div>
               <div class="form-group one-line">
-                <label for="dateOfBirth">DOB </label>
+                <label for="dateOfBirth">Dob</label>
                 <input type="date" id="dateOfBirth" name="dateOfBirth" value="<%= user.dateOfBirth || '' %>">
               </div>
               <div class="form-group address-card">
-                <label for="addressLine1">Address </label>
+                <label for="addressLine1">Address</label>
                 <div class="address-inputs">
                   <input type="text" id="addressLine1" name="addressLine1" value="<%= user.addressLine1 || '' %>" placeholder="Line 1">
                   <input type="text" id="addressLine2" name="addressLine2" value="<%= user.addressLine2 || '' %>" placeholder="Line 2">
                 </div>
               </div>
               <div class="form-group one-line">
-                <label for="city">City </label>
+                <label for="city">City</label>
                 <input type="text" id="city" name="city" value="<%= user.city || '' %>" placeholder="City">
               </div>
               <div class="form-group one-line">
-                <label for="state">State </label>
+                <label for="state">State</label>
                 <input type="text" id="state" name="state" value="<%= user.state || '' %>" placeholder="State">
               </div>
               <div class="form-group one-line">
-                <label for="pincode">Pincode </label>
+                <label for="pincode">Pincode</label>
                 <input type="text" id="pincode" name="pincode" value="<%= user.pincode || '' %>" placeholder="Pincode">
               </div>
               <div class="form-group one-line">
-                <label for="username">Username </label>
+                <label for="username">Username</label>
                 <input type="text" id="username" name="username" value="<%= user.email.split('@')[0] %>" disabled placeholder="Auto-generated from email">
               </div>
             </div>
@@ -824,28 +828,28 @@
             <h2 class="profile-section-title">Privacy Settings</h2>
             <div class="profile-form">
               <div class="form-group one-line">
-                <label for="privacyPhoto">Photo </label>
+                <label for="privacyPhoto">Photo</label>
                 <select id="privacyPhoto" name="privacyPhoto">
                   <option value="Public" <%= typeof user.privacyPhoto === 'undefined' || user.privacyPhoto === null || !user.privacyPhoto ? 'selected' : '' %>>Public</option>
                   <option value="Private" <%= user.privacyPhoto ? 'selected' : '' %>>Private</option>
                 </select>
               </div>
               <div class="form-group one-line">
-                <label for="privacyItinerary">Itinerary </label>
+                <label for="privacyItinerary">Itinerary</label>
                 <select id="privacyItinerary" name="privacyItinerary">
                   <option value="Public" <%= typeof user.privacyItinerary === 'undefined' || user.privacyItinerary === null || !user.privacyItinerary ? 'selected' : '' %>>Public</option>
                   <option value="Private" <%= user.privacyItinerary ? 'selected' : '' %>>Private</option>
                 </select>
               </div>
               <div class="form-group one-line">
-                <label for="privacyComments">Comments </label>
+                <label for="privacyComments">Comments</label>
                 <select id="privacyComments" name="privacyComments">
                   <option value="Public" <%= typeof user.privacyComments === 'undefined' || user.privacyComments === null || !user.privacyComments ? 'selected' : '' %>>Public</option>
                   <option value="Private" <%= user.privacyComments ? 'selected' : '' %>>Private</option>
                 </select>
               </div>
               <div class="form-group one-line">
-                <label for="privacyUserListing">User Listing </label>
+                <label for=\"privacyUserListing\">User listing</label>
                 <select id="privacyUserListing" name="privacyUserListing">
                   <option value="Public" <%= typeof user.privacyUserListing === 'undefined' || user.privacyUserListing === null || !user.privacyUserListing ? 'selected' : '' %>>Public</option>
                   <option value="Private" <%= user.privacyUserListing ? 'selected' : '' %>>Private</option>
@@ -922,6 +926,7 @@
         formData.append('privacyItinerary', document.getElementById('privacyItinerary').value);
         formData.append('privacyComments', document.getElementById('privacyComments').value);
         formData.append('privacyUserListing', document.getElementById('privacyUserListing').value);
+        formData.append('description', document.getElementById('description').value);
         
         if (profilePhotoInput.files.length > 0) {
           formData.append('profilePhoto', profilePhotoInput.files[0]);
@@ -957,6 +962,8 @@
         loadingSpinner.classList.remove('show');
       }
     }
+
+    // Character counter for description field removed - no longer displayed
   </script>
 </body>
 </html>

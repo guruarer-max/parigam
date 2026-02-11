@@ -401,7 +401,8 @@
         <div class="member">
           <div class="member-avatar">
             <% if (tribe.creator.profilePhotoUrl) { %>
-              <img src="<%= tribe.creator.profilePhotoUrl %>" alt="<%= tribe.creator.name %>" onerror="this.src='/api/profile-photo/<%= tribe.creator.id %>'; this.onerror=null;">
+              <img src="<%= tribe.creator.profilePhotoUrl %>" alt="<%= tribe.creator.name %>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+              <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= tribe.creator.name.charAt(0).toUpperCase() %></div>
             <% } else { %>
               <%= tribe.creator.name.charAt(0).toUpperCase() %>
             <% } %>
@@ -413,7 +414,8 @@
         <div class="member">
           <div class="member-avatar">
             <% if (member.user.profilePhotoUrl) { %>
-              <img src="<%= member.user.profilePhotoUrl %>" alt="<%= member.user.name %>" onerror="this.src='/api/profile-photo/<%= member.user.id %>'; this.onerror=null;">
+              <img src="<%= member.user.profilePhotoUrl %>" alt="<%= member.user.name %>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+              <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= member.user.name.charAt(0).toUpperCase() %></div>
             <% } else { %>
               <%= member.user.name.charAt(0).toUpperCase() %>
             <% } %>
@@ -442,7 +444,7 @@
                 <% if(currentUserId === media.uploadedBy) { %>
                 <form action="/delete-tribe-media/<%= tribe.id %>" method="POST" style="display: inline;" onclick="event.stopPropagation();">
                   <input type="hidden" name="mediaKey" value="<%= media.fileKey %>">
-                  <button type="submit" class="delete-media-btn" title="Delete media">Ã—</button>
+                  <button type="submit" class="delete-media-btn" title="Delete media">&times;</button>
                 </form>
                 <% } %>
               </div>
@@ -458,10 +460,10 @@
         <div class="fab-button-wrapper">
           <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
           <div class="fab-menu" id="fabMenu">
-            <a href="/add-member/<%= tribe.id %>" class="fab-menu-item">ðŸ‘¥ Add Member</a>
-            <a href="/upload-media/<%= tribe.id %>" class="fab-menu-item">ðŸ“¸ Upload Media</a>
-            <a href="/tribe-expenses/<%= tribe.id %>" class="fab-menu-item">ðŸ’° Enter Expense</a>
-            <a href="/tribe-tracking/<%= tribe.id %>" class="fab-menu-item">ðŸ“ Track</a>
+            <a href="/add-member/<%= tribe.id %>" class="fab-menu-item">&#128101; Add Member</a>
+            <a href="/upload-media/<%= tribe.id %>" class="fab-menu-item">&#128248; Upload Media</a>
+            <a href="/tribe-expenses/<%= tribe.id %>" class="fab-menu-item">&#128176; Enter Expense</a>
+            <a href="/tribe-tracking/<%= tribe.id %>" class="fab-menu-item">&#128205; Track</a>
           </div>
         </div>
       </div>

@@ -341,10 +341,13 @@
       max-width: 100%;
     }
 
-    .chat-item-email {
+    .chat-item-subtitle {
       font-size: 12px;
       color: #999;
-      display: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: calc(100% - 10px);
     }
 
     .empty-state {
@@ -458,8 +461,8 @@
     </div>
     <div class="filter-buttons">
       <button class="filter-btn active" onclick="setFilter('friends')">Friends<span class="filter-badge-count" id="friends-badge">0</span></button>
-      <button class="filter-btn" onclick="setFilter('tribe')">Tribe<span class="filter-badge-count" id="tribe-badge">0</span></button>
-      <button class="filter-btn" onclick="setFilter('trip')">Trip<span class="filter-badge-count" id="trip-badge">0</span></button>
+      <button class="filter-btn" onclick="setFilter('tribe')">Tribes<span class="filter-badge-count" id="tribe-badge">0</span></button>
+      <button class="filter-btn" onclick="setFilter('trip')">Trips<span class="filter-badge-count" id="trip-badge">0</span></button>
     </div>
     <div class="chat-list">
       <div class="chat-list-items">
@@ -469,20 +472,27 @@
             <% friends.forEach(u => { %>
               <div class="chat-item" onclick="startChat(<%= u.id %>)" data-user-id="<%= u.id %>" data-chat-id="<%= u.id %>">
                 <div class="chat-item-avatar">
-                  <%= u.name.charAt(0).toUpperCase() %>
+                  <% if (u.profilePhotoUrl) { %>
+                    <img src="<%= u.profilePhotoUrl %>" alt="<%= u.name %>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= u.name.charAt(0).toUpperCase() %></div>
+                  <% } else { %>
+                    <%= u.name.charAt(0).toUpperCase() %>
+                  <% } %>
                   <div class="notification-dot"></div>
                   <div class="unread-badge" data-badge-for="<%= u.id %>">0</div>
                 </div>
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= u.name %><span class="name-unread-badge" data-badge-for="<%= u.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="<%= u.id %>"></div>
-                  <div class="chat-item-email"><%= u.email %></div>
+                  <% if (u.description && u.description.trim()) { %>
+                    <div class="chat-item-subtitle"><%= u.description %></div>
+                  <% } %>
                 </div>
               </div>
             <% }); %>
           <% } else { %>
             <div class="empty-state">
-              <div class="empty-state-icon">ðŸ‘¥</div>
+              <div class="empty-state-icon">&#128101;</div>
               <p>No friends yet</p>
             </div>
           <% } %>
@@ -501,13 +511,15 @@
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= g.name %><span class="name-unread-badge" data-badge-for="tribe_<%= g.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="tribe_<%= g.id %>"></div>
-                  <div class="chat-item-email">ðŸ˜ï¸ Tribe</div>
+                  <% if (g.description && g.description.trim()) { %>
+                    <div class="chat-item-subtitle"><%= g.description %></div>
+                  <% } %>
                 </div>
               </div>
             <% }); %>
           <% } else { %>
             <div class="empty-state">
-              <div class="empty-state-icon">ðŸ˜ï¸</div>
+              <div class="empty-state-icon">&#127970;</div>
               <p>No tribes yet</p>
             </div>
           <% } %>
@@ -526,13 +538,15 @@
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= g.name %><span class="name-unread-badge" data-badge-for="trip_<%= g.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="trip_<%= g.id %>"></div>
-                  <div class="chat-item-email">âœˆï¸ Trip</div>
+                  <% if (g.description && g.description.trim()) { %>
+                    <div class="chat-item-subtitle"><%= g.description %></div>
+                  <% } %>
                 </div>
               </div>
             <% }); %>
           <% } else { %>
             <div class="empty-state">
-              <div class="empty-state-icon">âœˆï¸</div>
+              <div class="empty-state-icon">&#9992;</div>
               <p>No trips yet</p>
             </div>
           <% } %>
@@ -699,7 +713,7 @@
         }
       }
       
-      console.log('ðŸ”” Filter badges updated:', {friendCount, tribeCount, tripCount});
+      console.log('[CHAT] Filter badges updated:', {friendCount, tribeCount, tripCount});
     }
 
     function getLastTimestamp(chatId, lastMessages) {
@@ -727,7 +741,7 @@
       
       // Force repaint
       section.offsetHeight;
-      console.log('ðŸ“‹ Sorted section:', sectionId);
+      console.log('[CHAT] Sorted section:', sectionId);
     }
 
     function updateChatPreviews() {
@@ -749,7 +763,7 @@
     // Initialize chat previews from localStorage on page load and when returning to page
     function initializeChatPreviews() {
       const lastMessages = getLastMessages();
-      console.log('ðŸ“‹ Initializing chat previews from localStorage:', Object.keys(lastMessages).length, 'messages');
+      console.log('[CHAT] Initializing chat previews from localStorage:', Object.keys(lastMessages).length, 'messages');
       Object.keys(lastMessages).forEach(chatId => {
         const entry = lastMessages[chatId];
         if (entry && entry.content && entry.content.trim()) {
@@ -757,22 +771,22 @@
           if (preview) {
             preview.textContent = entry.content;
             preview.style.display = 'block';
-            console.log('âœ… Set preview for', chatId, ':', entry.content.substring(0, 50));
+            console.log('[CHAT] Set preview for', chatId, ':', entry.content.substring(0, 50));
           } else {
-            console.warn('âš ï¸ No preview element found for', chatId);
+            console.warn('[CHAT] No preview element found for', chatId);
           }
         }
       });
     }
 
     window.sortChatList = function() {
-      console.log('ðŸ”„ Sorting all chat sections');
+      console.log('[CHAT] Sorting all chat sections');
       sortSection('friends-section');
       sortSection('tribe-section');
       sortSection('trip-section');
       updateChatPreviews();
       updateUnreadBadges();
-      console.log('âœ… All sections sorted');
+      console.log('[CHAT] All sections sorted');
     };
 
     // Expose updateFilterBadges globally for header.ejs to call
@@ -797,7 +811,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
-      console.log('ðŸ“„ DOMContentLoaded: Initializing chat page');
+      console.log('[CHAT] DOMContentLoaded: Initializing chat page');
       // Wait a bit to ensure all elements are rendered
       await new Promise(resolve => setTimeout(resolve, 100));
       await loadLastMessages();
@@ -814,21 +828,21 @@
         );
         if (filterButton) {
           filterButton.click();
-          console.log('âœ… Opened with filter:', openFilter);
+          console.log('[CHAT] Opened with filter:', openFilter);
         }
       }
-            console.log('âœ… Chat page initialization complete');
+            console.log('[CHAT] Chat page initialization complete');
     });
 
     // Reload and refresh previews when user returns to the tab
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
-        console.log('ðŸ‘ï¸ User returned to chat tab - refreshing data');
+        console.log('[CHAT] User returned to chat tab - refreshing data');
         loadLastMessages().then(() => {
           initializeChatPreviews();
           updateUnreadBadges();
           window.sortChatList();
-          console.log('âœ… Chat data refreshed on tab return');
+          console.log('[CHAT] Chat data refreshed on tab return');
         });
       }
     });

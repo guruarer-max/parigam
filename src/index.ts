@@ -1765,6 +1765,7 @@ async function main() {
           where: { userId, tribeId: groupIdNum } 
         });
         const isCreator = group.creatorId === userId;
+        console.log(`[/chat/group/tribe] userId=${userId}, tribe.creatorId=${group.creatorId}, isMember=${!!membership}, isCreator=${isCreator}`);
         if (!membership && !isCreator) {
           return res.status(403).render('error', { message: 'You are not a member of this tribe' });
         }

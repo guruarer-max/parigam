@@ -1760,11 +1760,12 @@ async function main() {
           return res.status(404).render('error', { message: 'Tribe not found' });
         }
         
-        // Check if user is a member
+        // Check if user is a member OR is the creator
         const membership = await tribeMemberRepo.findOne({ 
           where: { userId, tribeId: groupIdNum } 
         });
-        if (!membership) {
+        const isCreator = group.creatorId === userId;
+        if (!membership && !isCreator) {
           return res.status(403).render('error', { message: 'You are not a member of this tribe' });
         }
         
@@ -1781,12 +1782,13 @@ async function main() {
           return res.status(404).render('error', { message: 'Trip not found' });
         }
         
-        // Check if user is a member of the tribe
+        // Check if user is a member of the tribe OR is the creator of the tribe
         if (group.tribe) {
           const membership = await tribeMemberRepo.findOne({ 
             where: { userId, tribeId: group.tribe.id } 
           });
-          if (!membership) {
+          const isCreator = group.tribe.creatorId === userId;
+          if (!membership && !isCreator) {
             return res.status(403).render('error', { message: 'You are not a member of this trip\'s tribe' });
           }
         }
@@ -4368,12 +4370,17 @@ async function main() {
       tribe.name = name;
       const savedTribe = await tribeRepo.save(tribe);
       
-      // Add creator as a member of the newly created tribe
-      const creatorMember = new TribeMember();
-      creatorMember.tribeId = savedTribe.id;
-      creatorMember.userId = currentUser.id;
-      creatorMember.user = currentUser;
-      await tribeMemberRepo.save(creatorMember);
+      // Add creator as a member of the newly created tribe (check for duplicates)
+      const existingCreatorMembership = await tribeMemberRepo.findOne({
+        where: { tribeId: savedTribe.id, userId: currentUser.id }
+      });
+      if (!existingCreatorMembership) {
+        const creatorMember = new TribeMember();
+        creatorMember.tribeId = savedTribe.id;
+        creatorMember.userId = currentUser.id;
+        creatorMember.user = currentUser;
+        await tribeMemberRepo.save(creatorMember);
+      }
       
       res.redirect('/page1');
       return;
@@ -4406,12 +4413,17 @@ async function main() {
       tribe.creatorId = currentUser.id;
       const savedTribe = await tribeRepo.save(tribe);
       
-      // Add creator as a member of the tribe
-      const creatorMember = new TribeMember();
-      creatorMember.tribeId = savedTribe.id;
-      creatorMember.userId = currentUser.id;
-      creatorMember.user = currentUser;
-      await tribeMemberRepo.save(creatorMember);
+      // Add creator as a member of the tribe (check for duplicates)
+      const existingCreatorMembership = await tribeMemberRepo.findOne({
+        where: { tribeId: savedTribe.id, userId: currentUser.id }
+      });
+      if (!existingCreatorMembership) {
+        const creatorMember = new TribeMember();
+        creatorMember.tribeId = savedTribe.id;
+        creatorMember.userId = currentUser.id;
+        creatorMember.user = currentUser;
+        await tribeMemberRepo.save(creatorMember);
+      }
       
       // Add members to tribe
       if (members) {

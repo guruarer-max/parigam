@@ -484,9 +484,6 @@
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= u.name %><span class="name-unread-badge" data-badge-for="<%= u.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="<%= u.id %>"></div>
-                  <% if (u.description && u.description.trim()) { %>
-                    <div class="chat-item-subtitle"><%= u.description %></div>
-                  <% } %>
                 </div>
               </div>
             <% }); %>
@@ -511,9 +508,6 @@
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= g.name %><span class="name-unread-badge" data-badge-for="tribe_<%= g.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="tribe_<%= g.id %>"></div>
-                  <% if (g.description && g.description.trim()) { %>
-                    <div class="chat-item-subtitle"><%= g.description %></div>
-                  <% } %>
                 </div>
               </div>
             <% }); %>
@@ -538,9 +532,6 @@
                 <div class="chat-item-content">
                   <div class="chat-item-name"><%= g.name %><span class="name-unread-badge" data-badge-for="trip_<%= g.id %>">0</span></div>
                   <div class="chat-item-preview" data-preview-for="trip_<%= g.id %>"></div>
-                  <% if (g.description && g.description.trim()) { %>
-                    <div class="chat-item-subtitle"><%= g.description %></div>
-                  <% } %>
                 </div>
               </div>
             <% }); %>

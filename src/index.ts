@@ -4365,6 +4365,18 @@ async function main() {
     if (!tribe) {
       tribe = new Tribe();
       tribe.creatorId = currentUser.id;
+      tribe.name = name;
+      const savedTribe = await tribeRepo.save(tribe);
+      
+      // Add creator as a member of the newly created tribe
+      const creatorMember = new TribeMember();
+      creatorMember.tribeId = savedTribe.id;
+      creatorMember.userId = currentUser.id;
+      creatorMember.user = currentUser;
+      await tribeMemberRepo.save(creatorMember);
+      
+      res.redirect('/page1');
+      return;
     }
     tribe.name = name;
     await tribeRepo.save(tribe);
@@ -4393,6 +4405,13 @@ async function main() {
       tribe.description = tribeDescription ? tribeDescription.trim() : null;
       tribe.creatorId = currentUser.id;
       const savedTribe = await tribeRepo.save(tribe);
+      
+      // Add creator as a member of the tribe
+      const creatorMember = new TribeMember();
+      creatorMember.tribeId = savedTribe.id;
+      creatorMember.userId = currentUser.id;
+      creatorMember.user = currentUser;
+      await tribeMemberRepo.save(creatorMember);
       
       // Add members to tribe
       if (members) {

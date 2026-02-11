@@ -1766,6 +1766,16 @@ async function main() {
         });
         const isCreator = group.creatorId === userId;
         console.log(`[/chat/group/tribe] userId=${userId}, tribe.creatorId=${group.creatorId}, isMember=${!!membership}, isCreator=${isCreator}`);
+        
+        // If user is creator but not yet a member, add them
+        if (isCreator && !membership) {
+          const newMember = new TribeMember();
+          newMember.tribeId = groupIdNum;
+          newMember.userId = userId;
+          await tribeMemberRepo.save(newMember);
+          console.log(`[/chat/group/tribe] Auto-added creator ${userId} to tribe ${groupIdNum}`);
+        }
+        
         if (!membership && !isCreator) {
           return res.status(403).render('error', { message: 'You are not a member of this tribe' });
         }
@@ -1789,6 +1799,16 @@ async function main() {
             where: { userId, tribeId: group.tribe.id } 
           });
           const isCreator = group.tribe.creatorId === userId;
+          
+          // If user is creator but not yet a member, add them
+          if (isCreator && !membership) {
+            const newMember = new TribeMember();
+            newMember.tribeId = group.tribe.id;
+            newMember.userId = userId;
+            await tribeMemberRepo.save(newMember);
+            console.log(`[/chat/group/trip] Auto-added tribe creator ${userId} to tribe ${group.tribe.id}`);
+          }
+          
           if (!membership && !isCreator) {
             return res.status(403).render('error', { message: 'You are not a member of this trip\'s tribe' });
           }

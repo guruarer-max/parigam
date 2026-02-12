@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.sqlite
 *.log
+.env
+service-account-key.json

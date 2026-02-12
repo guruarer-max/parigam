@@ -904,7 +904,12 @@
         <div class="profile-hero-left">
           <div class="profile-avatar" id="profileAvatar">
             <% if (user.profilePhotoUrl) { %>
-              <img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" id="avatarImg" onerror="handleImageError('<%= user.id %>')">
+              <%
+                let profilePhotoSrc = user.profilePhotoUrl.startsWith('http') ? user.profilePhotoUrl : `/api/profile-photo/${user.id}`;
+                const separator = profilePhotoSrc.includes('?') ? '&' : '?';
+                profilePhotoSrc += `${separator}t=${Date.now()}`;
+              %>
+              <img src="<%= profilePhotoSrc %>" alt="<%= user.name %>" id="avatarImg" onerror="handleImageError('<%= user.id %>')">
             <% } else { %>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="avatarSvg">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -989,8 +994,6 @@
       </div>
 
       <div class="profile-body">
-        <div class="success-message" id="successMessage"></div>
-
         <div class="profile-section">
           <h2 class="profile-section-title">Address</h2>
           <div class="profile-info-grid">
@@ -1156,10 +1159,17 @@
           body: formData
         });
 
-        const data = await response.json();
+        const contentType = response.headers.get('content-type') || '';
+        const bodyText = await response.text();
+        let data = null;
 
-        if (response.ok) {
-          showSuccess('Profile updated successfully!');
+        if (contentType.includes('application/json')) {
+          data = bodyText ? JSON.parse(bodyText) : {};
+        } else {
+          data = { success: false, message: 'Unexpected response from server.' };
+        }
+
+        if (response.ok && data.success !== false) {
           originalData.name = name;
           originalData.phone = phone;
           
@@ -1173,19 +1183,12 @@
             setTimeout(() => window.location.reload(), 1500);
           }
         } else {
-          alert('Error: ' + (data.message || 'Failed to update profile'));
+          alert('Error: ' + (data.message || `Failed to update profile (status ${response.status})`));
         }
       } catch (error) {
         console.error('Error:', error);
         alert('Error updating profile');
       }
-    }
-
-    function showSuccess(message) {
-      const msgDiv = document.getElementById('successMessage');
-      msgDiv.textContent = '✓ ' + message;
-      msgDiv.classList.add('show');
-      setTimeout(() => msgDiv.classList.remove('show'), 3000);
     }
 
     // Character counter for description field

@@ -5,26 +5,180 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
-    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; }
-    h1 { color: #333; text-align: center; width: 100%; margin-top: 20px; }
-    .content { max-width: 600px; width: 100%; background: white; padding: 30px; border-radius: 8px; border: 2px solid #ddd; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 30px; }
-    form { margin-bottom: 20px; }
-    label { display: block; margin-bottom: 10px; font-weight: 500; color: #333; }
-    input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 15px; box-sizing: border-box; font-size: 14px; }
-    input:focus, select:focus { outline: none; border-color: #FF9800; box-shadow: 0 0 5px rgba(255, 152, 0, 0.3); }
-    .checkbox-group { margin-bottom: 20px; }
-    .checkbox-group > label:first-of-type { display: block; margin-bottom: 10px; }
-    .checkbox-group label { display: inline-block; margin-right: 15px; margin-bottom: 8px; font-weight: normal; }
-    .checkbox-group input { width: auto; margin-right: 5px; }
-    button { background: #FF9800; color: white; border: none; padding: 12px 30px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; transition: background-color 0.3s; width: 100%; }
-    button:hover { background: #F57C00; }
-    .button-section { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; width: 100%; }
-    .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; font-size: 14px; font-weight: 500; color: white; }
-    .btn-secondary { background-color: #2196F3; }
-    .btn-secondary:hover { background-color: #1976D2; }
-    .btn-back { background-color: #757575; }
-    .btn-back:hover { background-color: #616161; }
+    body { 
+      font-family: Arial, sans-serif; 
+      background-color: #f0f0f0; 
+      margin: 0 !important; 
+      padding: 0 !important; 
+      display: flex; 
+      flex-direction: column; 
+      height: 100vh;
+      overflow: hidden;
+    }
+    
+    main { 
+      flex: 1;
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      justify-content: flex-start; 
+      padding: 6px;
+      margin-top: 70px;
+      margin-bottom: 60px;
+      height: calc(100vh - 130px);
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    
+    h1 { 
+      color: #333; 
+      text-align: center; 
+      width: 100%; 
+      margin: 0;
+      padding: 3px 0;
+      font-size: 19.36px;
+      flex-shrink: 0;
+    }
+    
+    .content { 
+      max-width: 70%;
+      width: 70%; 
+      background: white; 
+      padding: 10.56px; 
+      border-radius: 8px; 
+      border: 2px solid #FF9800; 
+      box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+      margin: 0 auto;
+      margin-bottom: 4px;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    
+    form { 
+      margin: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5.28px;
+    }
+    
+    label { 
+      display: block; 
+      margin: 0;
+      margin-bottom: 3.96px;
+      font-weight: 500; 
+      color: #333; 
+      font-size: 15.84px;
+    }
+    
+    input, select { 
+      width: 100%; 
+      padding: 5.28px; 
+      border: 1px solid #ccc; 
+      border-radius: 3px; 
+      margin-bottom: 5.28px; 
+      box-sizing: border-box; 
+      font-size: 15.84px; 
+    }
+    
+    input:focus, select:focus { 
+      outline: none; 
+      border-color: #FF9800; 
+      box-shadow: 0 0 3px rgba(255, 152, 0, 0.3); 
+    }
+    
+    .checkbox-group { 
+      margin-bottom: 5.28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7.92px;
+    }
+    
+    .checkbox-group > label:first-of-type { 
+      display: block; 
+      width: 100%;
+      margin-bottom: 2.64px; 
+      font-weight: 500;
+      font-size: 15.84px;
+    }
+    
+    .checkbox-group label { 
+      display: inline-flex;
+      align-items: center;
+      margin: 0;
+      margin-bottom: 0;
+      font-weight: normal; 
+      font-size: 14.52px;
+    }
+    
+    .checkbox-group input { 
+      width: auto; 
+      margin: 0;
+      margin-right: 3.96px;
+      padding: 2.64px;
+    }
+    
+    button { 
+      background: #FF9800; 
+      color: white; 
+      border: none; 
+      padding: 7.92px 26.4px; 
+      border-radius: 3px; 
+      cursor: pointer; 
+      font-size: 15.84px; 
+      font-weight: 500; 
+      transition: background-color 0.3s; 
+      width: 100%;
+      margin-top: 5.28px;
+    }
+    
+    button:hover { 
+      background: #F57C00; 
+    }
+    
+    .button-section { 
+      display: flex; 
+      gap: 7.92px; 
+      justify-content: center; 
+      flex-wrap: wrap; 
+      width: 100%;
+      flex-shrink: 0;
+      padding-bottom: 2.64px;
+    }
+    
+    .btn { 
+      padding: 7.92px 18.48px; 
+      border: none; 
+      border-radius: 3px; 
+      cursor: pointer; 
+      text-decoration: none; 
+      display: inline-block; 
+      transition: background-color 0.3s; 
+      font-size: 14.52px; 
+      font-weight: 500; 
+      color: white; 
+    }
+    
+    .btn-secondary { 
+      background-color: #2196F3; 
+    }
+    
+    .btn-secondary:hover { 
+      background-color: #1976D2; 
+    }
+    
+    .btn-back { 
+      background-color: #757575; 
+    }
+    
+    .btn-back:hover { 
+      background-color: #616161; 
+    }
   </style>
 </head>
 <body>
@@ -58,7 +212,7 @@
       </form>
     </div>
     <div class="button-section">
-      <a href="/expense-list/<%= tribe.id %>" class="btn btn-secondary">View Expense List</a>
+      <a href="/expense-list/<%= tribe.id %>" class="btn btn-secondary">View Expense</a>
       <a href="/edit-tribe/<%= tribe.id %>" class="btn btn-back">Back to Tribe</a>
     </div>
   </main>

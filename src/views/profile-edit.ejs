@@ -755,9 +755,9 @@
                 <circle cx="12" cy="7" r="4"></circle>
               </svg>
             <% } %>
-            <div class="profile-avatar-upload" onclick="document.getElementById('profilePhotoInput').click()">
+            <div class="profile-avatar-upload">
               📷 Change Photo
-              <input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/gif" onchange="previewProfilePhoto(event)">
+              <input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/gif">
             </div>
           </div>
         </div>
@@ -767,7 +767,6 @@
       </div>
 
       <div class="profile-body">
-        <div class="success-message" id="successMessage"></div>
         <div class="error-message" id="errorMessage"></div>
 
         <form id="profileForm" onsubmit="updateProfile(event)">
@@ -849,7 +848,7 @@
                 </select>
               </div>
               <div class="form-group one-line">
-                <label for=\"privacyUserListing\">User listing</label>
+                <label for="privacyUserListing">User listing</label>
                 <select id="privacyUserListing" name="privacyUserListing">
                   <option value="Public" <%= typeof user.privacyUserListing === 'undefined' || user.privacyUserListing === null || !user.privacyUserListing ? 'selected' : '' %>>Public</option>
                   <option value="Private" <%= user.privacyUserListing ? 'selected' : '' %>>Private</option>
@@ -873,43 +872,57 @@
   <script>
     function previewProfilePhoto(event) {
       const file = event.target.files[0];
-      if (!file) return;
+      if (!file) {
+        return;
+      }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const avatar = document.getElementById('profileAvatar');
-        const img = avatar.querySelector('img');
-        
-        if (img) {
-          img.src = e.target.result;
-        } else {
-          const newImg = document.createElement('img');
-          newImg.src = e.target.result;
-          newImg.alt = '<%= user.name %>';
-          
-          const svg = avatar.querySelector('svg');
-          if (svg) svg.remove();
-          
-          avatar.insertBefore(newImg, avatar.querySelector('.profile-avatar-upload'));
-        }
+      const avatar = document.getElementById('profileAvatar');
+      const img = avatar.querySelector('img');
+      const objectUrl = URL.createObjectURL(file);
+
+      const handleLoadError = () => {
+        URL.revokeObjectURL(objectUrl);
       };
-      reader.readAsDataURL(file);
+
+      if (img) {
+        img.onload = () => URL.revokeObjectURL(objectUrl);
+        img.onerror = handleLoadError;
+        img.src = objectUrl;
+      } else {
+        const newImg = document.createElement('img');
+        newImg.src = objectUrl;
+        newImg.alt = '<%= user.name %>';
+        newImg.onload = () => URL.revokeObjectURL(objectUrl);
+        newImg.onerror = handleLoadError;
+
+        const svg = avatar.querySelector('svg');
+        if (svg) svg.remove();
+
+        avatar.insertBefore(newImg, avatar.querySelector('.profile-avatar-upload'));
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-       // Debug script removed
+      const input = document.getElementById('profilePhotoInput');
+      const trigger = document.querySelector('.profile-avatar-upload');
+
+      if (!input || !trigger) {
+        return;
+      }
+
+      trigger.addEventListener('click', () => input.click());
+      input.addEventListener('change', previewProfilePhoto);
     });
+
 
     async function updateProfile(event) {
       event.preventDefault();
       
       const loadingSpinner = document.getElementById('loadingSpinner');
-      const successMessage = document.getElementById('successMessage');
       const errorMessage = document.getElementById('errorMessage');
       const profilePhotoInput = document.getElementById('profilePhotoInput');
       
       loadingSpinner.classList.add('show');
-      successMessage.classList.remove('show');
       errorMessage.classList.remove('show');
 
       try {
@@ -937,21 +950,25 @@
           body: formData
         });
 
-        const data = await response.json();
-        
-        if (data.success) {
-          successMessage.textContent = data.message || 'Profile updated successfully!';
-          successMessage.classList.add('show');
-          
+        const contentType = response.headers.get('content-type') || '';
+        const bodyText = await response.text();
+        let data = null;
+
+        if (contentType.includes('application/json')) {
+          data = bodyText ? JSON.parse(bodyText) : {};
+        } else {
+          data = { success: false, message: 'Unexpected response from server.' };
+        }
+
+        if (response.ok && data.success) {
           // Reset file input
           profilePhotoInput.value = '';
           
-          // Redirect to profile after 2 seconds
-          setTimeout(() => {
-            window.location.href = '/profile';
-          }, 2000);
+          // Redirect to profile
+          window.location.href = '/profile';
         } else {
-          errorMessage.textContent = data.message || 'Error updating profile';
+          const message = data.message || `Error updating profile (status ${response.status}).`;
+          errorMessage.textContent = message;
           errorMessage.classList.add('show');
         }
       } catch (error) {

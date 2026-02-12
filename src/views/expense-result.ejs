@@ -5,16 +5,130 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
-    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px 20px 100px 20px; width: 100%; box-sizing: border-box; }
-    h1 { color: #333; text-align: center; width: 100%; }
-    .content { max-width: 800px; width: 90%; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; border: 3px solid #FF9800; box-shadow: 0 0 10px rgba(0,0,0,0.1); box-sizing: border-box; }
-    .expense-details { margin-bottom: 20px; }
-    .participants { margin-top: 20px; }
-    .participant { padding: 10px; border-bottom: 1px solid #ddd; }
-    .participant:last-child { border-bottom: none; }
-    a { display: inline-block; padding: 10px 20px; margin-top: 20px; background: #666; color: white; text-decoration: none; border-radius: 4px; font-size: 1em; font-weight: bold; }
-    a:hover { background: #555; text-decoration: none; }
+    body { 
+      font-family: Arial, sans-serif; 
+      background-color: #f0f0f0; 
+      margin: 0 !important; 
+      padding: 0 !important; 
+      display: flex; 
+      flex-direction: column; 
+      height: 100vh;
+      overflow: hidden;
+    }
+    
+    main { 
+      flex: 1 !important;
+      display: flex !important; 
+      flex-direction: column !important; 
+      align-items: center !important; 
+      justify-content: center !important; 
+      padding: 6px;
+      margin-top: 70px;
+      margin-bottom: 60px;
+      height: calc(100vh - 130px);
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    
+    h1 { 
+      color: #333; 
+      text-align: center; 
+      width: 100% !important; 
+      margin: 0 !important;
+      padding: 3px 0;
+      font-size: 19.36px;
+      flex-shrink: 0;
+      margin-bottom: 10px !important;
+    }
+    
+    .content { 
+      max-width: 70%;
+      width: 70% !important; 
+      background: white; 
+      padding: 10.56px; 
+      border-radius: 8px; 
+      border: 3px solid #FF9800; 
+      box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+      margin: 10px auto !important;
+      flex: 0 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    
+    .expense-details { 
+      margin-bottom: 0;
+      margin: 0 auto !important;
+      width: 36%;
+    }
+    
+    .expense-details p {
+      margin: 5.28px 0;
+      font-size: 14.52px;
+    }
+    
+    .participants { 
+      margin-top: 0;
+      margin: 0 auto !important;
+      width: 36%;
+    }
+    
+    .participants h3 {
+      margin: 0 0 5.28px 0;
+      font-size: 15.84px;
+    }
+    
+    .participant { 
+      padding: 5.28px; 
+      border-bottom: none;
+      font-size: 14.52px;
+    }
+    
+    .button-section {
+      display: flex;
+      gap: 7.92px;
+      justify-content: center;
+      flex-wrap: nowrap;
+      width: 50%;
+      flex-shrink: 0;
+      padding-bottom: 2.64px;
+      margin-top: 10px !important;
+      align-items: stretch;
+    }
+    
+    a { 
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 7.92px 15px !important; 
+      background: #FF9800 !important; 
+      color: white !important; 
+      text-decoration: none !important; 
+      border-radius: 4px !important; 
+      font-size: 14.52px !important; 
+      font-weight: 500 !important;
+      border: none !important;
+      cursor: pointer !important;
+      transition: background-color 0.3s;
+      flex: 1 !important;
+      min-width: fit-content !important;
+    }
+    
+    a:hover { 
+      background: #F57C00 !important;
+      text-decoration: none !important; 
+    }
+    
+    a.back-button {
+      background: #FF9800 !important;
+    }
+    
+    a.back-button:hover {
+      background: #F57C00 !important;
+    }
   </style>
 </head>
 <body>
@@ -52,14 +166,17 @@
         <% }); %>
       </div>
     </div>
-    <% if (tripId) { %>
-      <a href="/trip-expense-list/<%= tripId %>">View Expense List</a>
-      <a href="/trip-expenses/<%= tripId %>">Enter Another Expense</a>
-    <% } else { %>
-      <a href="/expense-list/<%= tribeId %>">View Expense List</a>
-      <a href="/page3/<%= tribeId %>">Enter Another Expense</a>
-    <% } %>
-    <a href="/menu" class="back-button">Back to Menu</a>
+    <div class="button-section">
+      <% if (tripId) { %>
+        <a href="/trip-expense-list/<%= tripId %>">View Expense List</a>
+        <a href="/trip-expenses/<%= tripId %>">Enter Another Expense</a>
+        <a href="/edit-tribe/<%= tribeId %>" class="back-button">Back to Tribe</a>
+      <% } else { %>
+        <a href="/expense-list/<%= tribeId %>">View Expense List</a>
+        <a href="/page3/<%= tribeId %>">Enter Another Expense</a>
+        <a href="/edit-tribe/<%= tribeId %>" class="back-button">Back to Tribe</a>
+      <% } %>
+    </div>
   </main>
   <%- include('footer.ejs') %>
 </body>

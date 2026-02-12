@@ -16,6 +16,7 @@
     "node_modules",
     "dist",
     "android",
-    "*.config.ts"
+    "*.config.ts",
+    "migrate-profile-photos.ts"
   ]
 }

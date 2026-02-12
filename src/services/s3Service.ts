@@ -1,14 +1,58 @@
+import { Storage } from '@google-cloud/storage';
 import fs from 'fs';
-import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
-import zlib from 'zlib';
-import sharp from 'sharp';
 
-const uploadDir = process.env.UPLOAD_DIR || './uploads';
+const projectId = process.env.GCP_PROJECT_ID || 'parigamauth';
+const bucketName = process.env.GCS_BUCKET_NAME || 'parigam-profile-photos';
 
-// Ensure upload directory exists
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
+let storage: Storage;
+let bucket: any;
+
+// Initialize Google Cloud Storage
+try {
+  let storageConfig: any = { projectId: projectId };
+  
+  const secretFilePath = '/run/secrets/firebase-service-account';
+  const credentialEnv = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+
+  try {
+    if (fs.existsSync(secretFilePath)) {
+      // If you mounted the secret as a file, point the SDK to that file.
+      storageConfig.keyFilename = secretFilePath;
+      console.log('GCS auth: using mounted secret file');
+    } else if (credentialEnv && credentialEnv.trim()) {
+      // If you injected the secret as an env var (typical `--set-secrets VAR=secret:ver`),
+      // the env var contains the *JSON contents*, not a path.
+      const trimmed = credentialEnv.trim();
+
+      if (trimmed.startsWith('{')) {
+        storageConfig.credentials = JSON.parse(trimmed);
+        console.log('GCS auth: using credentials from env JSON');
+      } else if (fs.existsSync(trimmed)) {
+        storageConfig.keyFilename = trimmed;
+        console.log('GCS auth: using key file path from env');
+      } else {
+        // Last attempt: sometimes env values have whitespace/prefixes; try JSON parse anyway.
+        try {
+          storageConfig.credentials = JSON.parse(trimmed);
+          console.log('GCS auth: using credentials from env JSON');
+        } catch {
+          console.warn('GCS auth: GOOGLE_APPLICATION_CREDENTIALS is set but is neither valid JSON nor an existing file path; falling back to default credentials');
+        }
+      }
+    } else {
+      // Default credentials (recommended on Cloud Run if service account is configured)
+      console.log('GCS auth: using default application credentials');
+    }
+  } catch (checkError) {
+    console.warn('GCS auth: error determining credential source; falling back to default credentials', checkError);
+  }
+  
+  storage = new Storage(storageConfig);
+  bucket = storage.bucket(bucketName);
+  console.log('GCS initialized successfully');
+} catch (error) {
+  console.error('Error initializing Google Cloud Storage:', error);
 }
 
 export interface UploadedFile {
@@ -17,133 +61,61 @@ export interface UploadedFile {
   fileType: string;
 }
 
-// Compress buffer using gzip
-async function compressBuffer(buffer: Buffer): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    zlib.gzip(buffer, (err, compressed) => {
-      if (err) reject(err);
-      else resolve(compressed);
-    });
-  });
-}
-
-// Decompress buffer using gzip
-async function decompressBuffer(buffer: Buffer): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    zlib.gunzip(buffer, (err, decompressed) => {
-      if (err) reject(err);
-      else resolve(decompressed);
-    });
-  });
-}
-
-// Compress image using sharp
-async function compressImage(buffer: Buffer, fileType: string): Promise<Buffer> {
-  try {
-    let compressed = sharp(buffer);
-    
-    if (fileType.includes('jpeg') || fileType.includes('jpg')) {
-      compressed = compressed.jpeg({ quality: 80, progressive: true });
-    } else if (fileType.includes('png')) {
-      compressed = compressed.png({ quality: 80 });
-    } else if (fileType.includes('webp')) {
-      compressed = compressed.webp({ quality: 80 });
-    }
-    
-    return await compressed.toBuffer();
-  } catch (error) {
-    console.error('Error compressing image:', error);
-    return buffer; // Return original if compression fails
-  }
-}
-
 export async function uploadFileToS3(fileBuffer: Buffer, fileName: string, fileType: string): Promise<UploadedFile> {
   const uniqueFileName = `${uuidv4()}-${fileName}`;
   
   try {
-    let processedBuffer = fileBuffer;
-
-    // Compress images with sharp
-    if (fileType.startsWith('image/')) {
-      processedBuffer = await compressImage(fileBuffer, fileType);
+    // Use Google Cloud Storage instead of local files
+    if (!bucket) {
+      throw new Error('GCS bucket not initialized. Check credentials and project configuration.');
     }
-
-    // Apply gzip compression to all files
-    const compressedBuffer = await compressBuffer(processedBuffer);
     
-    // Try to save to disk (works in local dev)
-    try {
-      const compressedFileName = `${uniqueFileName}.gz`;
-      const filePath = path.join(uploadDir, compressedFileName);
-      fs.writeFileSync(filePath, compressedBuffer);
-      
-      // Return with .gz extension
-      const relativeUrl = `/uploads/${compressedFileName}`;
-      return {
-        key: compressedFileName,
-        url: relativeUrl,
-        fileType: fileType
-      };
-    } catch (fsError) {
-      // Cloud Run or permission issues - save without .gz extension
-      console.warn('Could not write .gz file, saving as plain file:', fsError instanceof Error ? fsError.message : String(fsError));
-      
-      const filePath = path.join(uploadDir, uniqueFileName);
-      fs.writeFileSync(filePath, compressedBuffer);
-      
-      const relativeUrl = `/uploads/${uniqueFileName}`;
-      return {
-        key: uniqueFileName,
-        url: relativeUrl,
-        fileType: fileType
-      };
-    }
+    const file = bucket.file(uniqueFileName);
+    
+    // Upload with metadata - NO COMPRESSION for full resolution
+    await file.save(fileBuffer, {
+      metadata: {
+        contentType: fileType,
+        cacheControl: 'public, max-age=31536000'
+      }
+    });
+    
+    // Return the public URL
+    const publicUrl = `https://storage.googleapis.com/${bucketName}/${uniqueFileName}`;
+    console.log('File uploaded successfully:', uniqueFileName, 'URL:', publicUrl);
+    
+    return {
+      key: uniqueFileName,
+      url: publicUrl,
+      fileType: fileType
+    };
   } catch (error) {
-    console.error('Error uploading file:', error);
-    throw new Error('Failed to upload file');
+    console.error('Error uploading file to GCS:', error);
+    console.error('Bucket name:', bucketName);
+    console.error('Project ID:', projectId);
+    console.error('Error details:', error instanceof Error ? error.message : String(error));
+    throw new Error(`Failed to upload file: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 
 export async function deleteFileFromS3(fileKey: string): Promise<void> {
-  const filePath = path.join(uploadDir, fileKey);
-
   try {
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    }
+    const file = bucket.file(fileKey);
+    await file.delete();
   } catch (error) {
-    console.error('Error deleting file locally:', error);
+    console.error('Error deleting file from GCS:', error);
     throw new Error('Failed to delete file');
   }
 }
 
-// Serve compressed file and decompress on the fly
+// Serve file from GCS (profile photos are public URLs now, so this is a fallback)
 export async function getDecompressedFile(fileKey: string): Promise<Buffer> {
-  const filePath = path.join(uploadDir, fileKey);
-
   try {
-    if (!fs.existsSync(filePath)) {
-      // Try without .gz extension as fallback
-      const uncompressedPath = filePath.replace('.gz', '');
-      if (fs.existsSync(uncompressedPath)) {
-        return fs.readFileSync(uncompressedPath);
-      }
-      throw new Error(`File not found: ${fileKey}`);
-    }
-
-    const compressedBuffer = fs.readFileSync(filePath);
-    
-    // Check if file is actually gzip compressed
-    if (compressedBuffer.length < 2 || compressedBuffer[0] !== 0x1f || compressedBuffer[1] !== 0x8b) {
-      // Not a gzip file, return as-is
-      return compressedBuffer;
-    }
-
-    const decompressedBuffer = await decompressBuffer(compressedBuffer);
-    return decompressedBuffer;
+    const file = bucket.file(fileKey);
+    const [fileBuffer] = await file.download();
+    return fileBuffer;
   } catch (error) {
-    // Return empty buffer instead of throwing for better error handling
-    console.warn(`Warning - Could not serve file ${fileKey}:`, error instanceof Error ? error.message : String(error));
+    console.warn(`Warning - Could not download file ${fileKey} from GCS:`, error instanceof Error ? error.message : String(error));
     return Buffer.from('');
   }
 }

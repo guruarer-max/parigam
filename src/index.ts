@@ -4940,6 +4940,55 @@ async function main() {
     res.status(404).json({ success: false, message: 'Member not found' });
   });
 
+  app.post('/remove-tribal-member', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ success: false, message: 'Not logged in' });
+    }
+    const { memberId, tribeId } = req.body;
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.status(403).json({ success: false, message: 'User not found' });
+    }
+    
+    const tribe = await tribeRepo.findOne({ where: { id: parseInt(tribeId) } });
+    if (!tribe || tribe.creatorId !== currentUser.id) {
+      return res.status(403).json({ success: false, message: 'Not authorized to remove members' });
+    }
+    
+    const userIdNum = parseInt(memberId);
+    const memberToRemove = await tribeMemberRepo.findOne({ where: { tribeId: tribe.id, userId: userIdNum } });
+    
+    if (memberToRemove) {
+      await tribeMemberRepo.remove(memberToRemove);
+      
+      // Remove this user from all trip participants in this tribe
+      const tripsInTribe = await tripRepo.find({ where: { tribeId: tribe.id } });
+      
+      let tripsUpdated = 0;
+      for (const trip of tripsInTribe) {
+        if (trip.participants) {
+          try {
+            const participantIds: number[] = JSON.parse(trip.participants);
+            const updatedParticipants = participantIds.filter(id => id !== userIdNum);
+            
+            if (updatedParticipants.length !== participantIds.length) {
+              trip.participants = JSON.stringify(updatedParticipants);
+              await tripRepo.save(trip);
+              tripsUpdated++;
+              console.log(`[/remove-tribal-member] Removed user ${userIdNum} from trip ${trip.id} participants`);
+            }
+          } catch (e) {
+            console.warn(`[/remove-tribal-member] Failed to parse participants for trip ${trip.id}:`, e);
+          }
+        }
+      }
+      
+      console.log(`[/remove-tribal-member] Removed user ${userIdNum} from tribe ${tribe.id}, cleaned up ${tripsUpdated} trips`);
+      return res.status(200).json({ success: true, message: 'Member removed', tripsUpdated });
+    }
+    res.status(404).json({ success: false, message: 'Member not found' });
+  });
+
   app.post('/add-to-tribe', async (req, res) => {
     if (!req.session.loggedIn) {
       return res.json({ success: false, message: 'Not logged in' });

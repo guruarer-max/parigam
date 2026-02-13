@@ -30,7 +30,7 @@
           gap: 8px;
           margin: 0 auto;
           width: 100%;
-          max-width: 312px;
+          max-width: 375px;
           padding: 12px 20px;
           border: 2px solid #FF5722;
           border-radius: 4px;
@@ -98,6 +98,30 @@
           gap: 8px;
         }
         .tribe-member-card .user-name {
+          margin: 0;
+          flex: 1 1 auto;
+          min-width: 0;
+          text-align: left;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .tribe-member-card .delete-btn {
+          background: #f44336;
+          color: white;
+          border: none;
+          padding: 6px 10px;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 12px;
+          font-weight: 600;
+          flex-shrink: 0;
+          transition: background-color 0.2s;
+          white-space: nowrap;
+        }
+        .tribe-member-card .delete-btn:hover {
+          background: #d32f2f;
+        }
           margin: 0;
           flex: 1 1 auto;
           min-width: 0;
@@ -861,6 +885,9 @@
                     <% if (member.isCreator) { %> <span style="color: #666; font-size: 12px;">(Creator)</span><% } %>
                   </span>
                 </div>
+                <% if (currentUserId && currentUserId === tribe.creator.id && member.id !== tribe.creator.id) { %>
+                <button class="delete-btn" onclick="deleteTribalMember(<%= member.id %>, <%= tribe.id %>, event)">Delete</button>
+                <% } %>
               </div>
             </div>
           <% }); %>
@@ -1019,6 +1046,36 @@
 
     function closeUserModal() {
       document.getElementById('userDetailsModal').classList.remove('active');
+    }
+
+    function deleteTribalMember(memberId, tribeId, event) {
+      event.preventDefault();
+      event.stopPropagation();
+      
+      if (confirm('Are you sure you want to remove this member from the tribe? Associated trips will be marked as deleted for this user.')) {
+        fetch(`/remove-tribal-member`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            memberId: memberId,
+            tribeId: tribeId
+          })
+        })
+        .then(response => {
+          if (response.ok) {
+            // Reload the page to reflect changes
+            window.location.reload();
+          } else {
+            alert('Failed to remove member. Please try again.');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('An error occurred while removing the member.');
+        });
+      }
     }
 
     // Close modal when clicking outside

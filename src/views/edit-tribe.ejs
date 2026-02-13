@@ -28,10 +28,11 @@
           display: flex;
           flex-direction: column;
           gap: 8px;
-          margin: 0 0 0 0;
+          margin: 0 auto;
           width: 100%;
-          border: 2px solid #FF9800;
-          padding: 12px;
+          max-width: 260px;
+          padding: 0;
+          border: none;
           margin-bottom: auto;
         }
         .tribe-members-row {
@@ -44,45 +45,32 @@
         }
         .tribe-member-card {
           background: #fff;
-          border-radius: 6px;
-          box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+          border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
           display: flex;
           flex-direction: row;
           align-items: center;
-          gap: 12px;
-          padding: 10px 12px;
-          min-width: 0;
           width: 100%;
-          height: auto;
+          height: 52px;
+          min-height: 52px;
+          padding: 0;
+          border: none;
           cursor: pointer;
-          transition: box-shadow 0.2s, background-color 0.2s;
-          border: 1px solid #eee;
+          transition: transform 0.2s, box-shadow 0.2s;
         }
         .tribe-member-card:hover {
-          box-shadow: 0 2px 8px rgba(255, 152, 0, 0.15);
-          background-color: #fffbf7;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
-        .tribe-member-card .delete-member-btn {
-          background: #d32f2f;
-          color: white;
-          border: none;
-          padding: 6px 10px;
-          border-radius: 4px;
-          cursor: pointer;
-          font-size: 12px;
-          font-weight: 600;
-          margin-left: auto;
-          flex-shrink: 0;
-          transition: background-color 0.2s;
-          white-space: nowrap;
+        .tribe-member-card .user-profile-section {
+          padding: 6px 8px;
+          width: auto;
+          flex: 0 0 auto;
         }
-        .tribe-member-card .delete-member-btn:hover {
-          background: #b71c1c;
-        }
-        .tribe-member-avatar {
-          width: 32px;
-          height: 32px;
-          border-radius: 50%;
+        .tribe-member-card .user-profile-pic {
+          width: 28px;
+          height: 28px;
+          border-radius: 8px;
           background: #FF9800;
           color: white;
           display: flex;
@@ -92,19 +80,30 @@
           flex-shrink: 0;
           overflow: hidden;
         }
-        .tribe-member-avatar img {
+        .tribe-member-card .user-profile-pic img {
           width: 100%;
           height: 100%;
           object-fit: cover;
         }
-        .tribe-member-name {
-          font-size: 1em;
-          color: #333;
-          margin-left: 4px;
+        .tribe-member-card .user-info {
+          padding: 0 8px 0 0;
+          width: auto;
+          flex: 1 1 auto;
+          min-width: 0;
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .tribe-member-card .user-name {
+          margin: 0;
+          flex: 1 1 auto;
+          min-width: 0;
+          text-align: left;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
-          flex: 1 1 auto;
         }
         .tribe-clickable-name {
           cursor: pointer;
@@ -114,6 +113,8 @@
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+          display: inline-flex;
+          align-items: center;
         }
         .tribe-clickable-name:hover {
           text-decoration: underline;
@@ -378,6 +379,7 @@
       background: white;
       display: flex;
       flex-direction: column;
+      width: 100%;
     }
     
     /* Floating Action Button */
@@ -555,8 +557,8 @@
 
       .fab-menu {
         flex-direction: column-reverse !important;
-        gap: 6px !important;
-        padding: 8px 6px !important;
+        gap: 0px !important;
+        padding: 0px !important;
         min-width: auto !important;
       }
 
@@ -600,7 +602,7 @@
       margin-top: auto;
       margin-bottom: 0;
       flex-wrap: wrap;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
       width: 100%;
       padding: 12px 20px;
@@ -608,6 +610,14 @@
       border-top: 2px solid #FF9800;
       background: #f9f9f9;
       position: relative;
+    }
+
+    .action-section .btn {
+      flex: 1 1 0;
+      min-width: 140px;
+      max-width: 180px;
+      height: 40px;
+      justify-content: center;
     }
     
     .action-section .fab-container {
@@ -820,34 +830,35 @@
         <div class="tribe-members-row">
           <% allMembers.slice(i, i+6).forEach(member => { %>
             <div class="tribe-member-card">
-              <div class="tribe-member-avatar">
-                <% if (member.profilePhotoUrl) { %>
-                  <img src="<%= member.profilePhotoUrl %>" alt="<%= member.name %>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-                  <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= member.name.charAt(0).toUpperCase() %></div>
-                <% } else { %>
-                  <%= member.name.charAt(0).toUpperCase() %>
-                <% } %>
+              <div class="user-profile-section">
+                <div class="user-profile-pic">
+                  <% if (member.profilePhotoUrl) { %>
+                    <img src="<%= member.profilePhotoUrl %>" alt="<%= member.name %>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= member.name.charAt(0).toUpperCase() %></div>
+                  <% } else { %>
+                    <%= member.name.charAt(0).toUpperCase() %>
+                  <% } %>
+                </div>
               </div>
-              <div class="tribe-member-name">
-                <span class="tribe-clickable-name" onclick="openUserModal(this)"
-                  data-name="<%= member.name %>"
-                  data-photo="<%= member.profilePhotoUrl || '' %>"
-                  data-joined="<%= member.createdAt ? formatDateDDMMYYYY(member.createdAt) : '' %>"
-                  data-description="<%= member.description || '' %>"
-                  data-city="<%= member.city || '' %>"
-                  data-state="<%= member.state || '' %>"
-                  data-friends="<%= safeUserStats[member.id] ? safeUserStats[member.id].friendsCount : 0 %>"
-                  data-trips-completed="<%= safeUserStats[member.id] ? safeUserStats[member.id].tripsCount : 0 %>"
-                  data-active-trips="<%= safeUserStats[member.id] ? safeUserStats[member.id].activeTripsCount : 0 %>"
-                  data-tribes="<%= safeUserStats[member.id] ? safeUserStats[member.id].tribesCount : 0 %>"
-                  data-member-id="<%= member.id %>"
-                >
-                  <%= member.name %><span class="info-icon">ⓘ</span>
-                  <% if (member.isCreator) { %> <span style="color: #666; font-size: 12px;">(Creator)</span><% } %>
-                </span>
-                <% if (!member.isCreator) { %>
-                <button class="delete-member-btn" onclick="deleteMember(<%= member.id %>, event)" title="Delete member">Delete</button>
-                <% } %>
+              <div class="user-info">
+                <div class="user-name">
+                  <span class="tribe-clickable-name" onclick="openUserModal(this)"
+                    data-name="<%= member.name %>"
+                    data-photo="<%= member.profilePhotoUrl || '' %>"
+                    data-joined="<%= member.createdAt ? formatDateDDMMYYYY(member.createdAt) : '' %>"
+                    data-description="<%= member.description || '' %>"
+                    data-city="<%= member.city || '' %>"
+                    data-state="<%= member.state || '' %>"
+                    data-friends="<%= safeUserStats[member.id] ? safeUserStats[member.id].friendsCount : 0 %>"
+                    data-trips-completed="<%= safeUserStats[member.id] ? safeUserStats[member.id].tripsCount : 0 %>"
+                    data-active-trips="<%= safeUserStats[member.id] ? safeUserStats[member.id].activeTripsCount : 0 %>"
+                    data-tribes="<%= safeUserStats[member.id] ? safeUserStats[member.id].tribesCount : 0 %>"
+                    data-member-id="<%= member.id %>"
+                  >
+                    <%= member.name %><span class="info-icon">ⓘ</span>
+                    <% if (member.isCreator) { %> <span style="color: #666; font-size: 12px;">(Creator)</span><% } %>
+                  </span>
+                </div>
               </div>
             </div>
           <% }); %>
@@ -1007,36 +1018,6 @@
 
     function closeUserModal() {
       document.getElementById('userDetailsModal').classList.remove('active');
-    }
-
-    function deleteMember(memberId, event) {
-      event.preventDefault();
-      event.stopPropagation();
-      
-      if (confirm('Are you sure you want to remove this member from the tribe?')) {
-        // Send POST request to remove member
-        fetch(`/remove-from-tribe/${memberId}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            tribeId: <%= tribe.id %>
-          })
-        })
-        .then(response => {
-          if (response.ok) {
-            // Reload the page to reflect changes
-            window.location.reload();
-          } else {
-            alert('Failed to remove member. Please try again.');
-          }
-        })
-        .catch(error => {
-          console.error('Error:', error);
-          alert('An error occurred while removing the member.');
-        });
-      }
     }
 
     // Close modal when clicking outside

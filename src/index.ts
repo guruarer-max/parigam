@@ -4487,7 +4487,7 @@ async function main() {
     }
 
     const tribeId = parseInt(req.params.id);
-    const tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['creator', 'media'] });
+    const tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['creator'] });
     if (!tribe) {
       return res.redirect('/tribes');
     }

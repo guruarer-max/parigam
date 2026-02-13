@@ -1184,7 +1184,7 @@ html.debug-enabled .message {
 .layout-debug-panel {
   position: fixed;
   bottom: 70px;
-  right: 10px;
+  left: 10px;
   background: rgba(0, 0, 0, 0.95);
   color: #00ff00;
   padding: 12px;

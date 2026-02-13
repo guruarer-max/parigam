@@ -4477,6 +4477,43 @@ async function main() {
     res.render('upload-media', { tribe });
   });
 
+  app.get('/upload-tribe-media/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+
+    const tribeId = parseInt(req.params.id);
+    const tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['creator', 'media'] });
+    if (!tribe) {
+      return res.redirect('/tribes');
+    }
+
+    // Check if current user is the creator or a member
+    const isMember = await tribeMemberRepo.findOne({ where: { userId: currentUser.id, tribeId: tribeId } });
+    const isCreator = tribe.creatorId === currentUser.id;
+    
+    if (!isCreator && !isMember) {
+      return res.redirect('/tribes');
+    }
+
+    // Get tribe media with uploader information
+    const tribeMedia = await tribeMediaRepo.find({ 
+      where: { tribeId: tribeId },
+      relations: ['uploader'],
+      order: { uploadedAt: 'DESC' }
+    });
+
+    res.render('upload-tribe-media', { 
+      tribe, 
+      tribeMedia: tribeMedia || [],
+      currentUserId: currentUser.id
+    });
+  });
+
   app.get('/tribe-details/:id', async (req, res) => {
     if (!req.session.loggedIn) {
       return res.redirect('/');
@@ -5395,7 +5432,57 @@ async function main() {
     }
   });
 
-  app.post('/upload-tribe-media/:id', upload.array('media', 10), async (req: any, res) => {
+  app.post('/upload-tribe-media/:id', upload.single('mediaFile'), async (req: any, res) => {
+    if (!req.session.loggedIn) {
+      return res.status(401).json({ success: false, message: 'Not authenticated' });
+    }
+
+    try {
+      const tribeId = parseInt(req.params.id);
+      const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+      
+      if (!currentUser) {
+        return res.status(401).json({ success: false, message: 'User not found' });
+      }
+
+      // Check if user is the tribe creator or a member
+      const tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['members'] });
+      if (!tribe) {
+        return res.status(404).json({ success: false, message: 'Tribe not found' });
+      }
+      
+      const isCreator = tribe.creatorId === currentUser.id;
+      const isMember = tribe.members && tribe.members.some(m => m.userId === currentUser.id);
+      
+      if (!isCreator && !isMember) {
+        return res.status(403).json({ success: false, message: 'Not authorized to upload to this tribe' });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ success: false, message: 'No file provided' });
+      }
+
+      // Upload file to S3
+      const uploadedFile = await uploadFileToS3(req.file.buffer, req.file.originalname, req.file.mimetype);
+      
+      const tribeMedia = new TribeMedia();
+      tribeMedia.tribeId = tribeId;
+      tribeMedia.uploadedBy = currentUser.id;
+      tribeMedia.fileKey = uploadedFile.key;
+      tribeMedia.fileUrl = uploadedFile.url;
+      tribeMedia.fileType = uploadedFile.fileType;
+      
+      await tribeMediaRepo.save(tribeMedia);
+
+      res.json({ success: true, message: 'File uploaded successfully', file: tribeMedia });
+    } catch (error: any) {
+      console.error('Upload error:', error);
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
+
+  // Legacy multi-file upload route (kept for backward compatibility)
+  app.post('/upload-tribe-media-multi/:id', upload.array('media', 10), async (req: any, res) => {
     if (!req.session.loggedIn) {
       return res.status(401).json({ success: false, message: 'Not authenticated' });
     }

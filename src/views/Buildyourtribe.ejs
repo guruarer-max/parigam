@@ -215,6 +215,11 @@
     <div class="user-header">
       <h1>Build Your Tribe</h1>
     </div>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div style="max-width: 90%; margin: 0 auto 20px auto; padding: 15px; background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 4px; text-align: center; font-weight: bold;">
+        <%= error %>
+      </div>
+    <% } %>
     <div class="content-container">
     <% if (!tribe) { %>
       <form id="createTribeForm" action="/create-tribe-with-members" method="POST">

@@ -6,17 +6,28 @@
   <link rel="stylesheet" href="/views/styles.css">
   <style>
     body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; max-width: 800px; margin: 0 auto; width: 100%; padding: 20px; }
-    h1 { color: #333; text-align: center; margin-top: 20px; }
-    .content { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-top: 20px; }
-    .form-group { margin-bottom: 20px; }
+    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    h1 { color: #333; text-align: center; width: 100%; margin: 0 0 10px 0; }
+    .content { max-width: 80%; width: 80%; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); overflow-x: auto; margin: 0 auto 20px auto; display: flex; flex-direction: column; align-items: center; }
+    form { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .form-group { margin: 0 auto 5px auto; padding: 10px; width: 100%; max-width: 500px; }
     label { display: block; margin-bottom: 5px; font-weight: bold; }
-    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-    textarea { resize: vertical; min-height: 80px; }
-    .members-list { border: 1px solid #ccc; border-radius: 4px; padding: 10px; max-height: 300px; overflow-y: auto; }
-    .member-item { padding: 8px; border-bottom: 1px solid #eee; }
+    input[type="text"], input[type="date"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+    input[type="date"]:disabled { background-color: #f5f5f5; color: #999; cursor: not-allowed; }
+    .members-list { border: 1px solid #ccc; border-radius: 4px; padding: 0; max-height: 300px; overflow-y: auto; width: 100%; max-width: 500px; margin: 0 auto; }
+    .member-item { display: flex; align-items: center; padding: 4px 3px; border-bottom: 1px solid #eee; height: 44px; gap: 2px; }
     .member-item:last-child { border-bottom: none; }
-    button { background: #FF9800; color: white; border: none; padding: 12px 30px; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    .member-avatar { width: 32px; height: 32px; border-radius: 50%; background: #FF9800; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; flex-shrink: 0; overflow: hidden; }
+    .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .member-info { flex: 1; display: flex; align-items: center; gap: 2px; }
+    .member-info label { margin: 0; font-weight: normal; }
+    .button-section { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; width: 25%; margin: 0 auto; }
+    .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: background-color 0.3s; font-size: 14px; font-weight: 500; color: white; flex: 1; min-height: 44px; }
+    .btn-primary { background-color: #FF9800; }
+    .btn-primary:hover { background-color: #F57C00; }
+    .btn-secondary { background-color: #2196F3; }
+    .btn-secondary:hover { background-color: #1976D2; }
+    button { background: #FF9800; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; flex: 1; min-height: 44px; }
     button:hover { background: #F57C00; }
   </style>
 </head>
@@ -24,8 +35,13 @@
   <%- include('header.ejs') %>
   <main>
     <h1>Create Trip for <%= tribe.name %></h1>
+    <% if (errorMessage) { %>
+      <div style="max-width: 80%; width: 80%; margin: 0 auto 20px auto; padding: 15px; background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 4px; text-align: center; font-weight: bold;">
+        <%= errorMessage %>
+      </div>
+    <% } %>
     <div class="content">
-      <form action="/create-trip/<%= tribe.id %>" method="POST">
+      <form id="trip-form" action="/create-trip/<%= tribe.id %>" method="POST">
         <div class="form-group">
           <label for="name">Trip Name: *</label>
           <input type="text" id="name" name="name" placeholder="Enter trip name" required>
@@ -33,7 +49,7 @@
 
         <div class="form-group">
           <label for="description">Description:</label>
-          <textarea id="description" name="description" placeholder="Enter trip description (optional)"></textarea>
+          <input type="text" id="description" name="description" placeholder="Enter trip description (optional)">
         </div>
 
         <div class="form-group">
@@ -62,40 +78,54 @@
             <% members.forEach(member => { %>
               <div class="member-item">
                 <input type="checkbox" id="member_<%= member.id %>" name="participants" value="<%= member.id %>" <%= member.id === tribe.creatorId ? 'checked' : '' %>>
-                <label for="member_<%= member.id %>" style="display: inline; margin: 0; cursor: pointer; font-weight: normal;">
-                  <%= member.name %> <%= member.id === tribe.creatorId ? '(Creator)' : '' %>
-                </label>
+                <div class="member-avatar">
+                  <% if (member.profilePhotoUrl) { %>
+                    <img src="<%= member.profilePhotoUrl %>" alt="<%= member.name %>" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= member.name.charAt(0).toUpperCase() %></div>
+                  <% } else { %>
+                    <%= member.name.charAt(0).toUpperCase() %>
+                  <% } %>
+                </div>
+                <div class="member-info">
+                  <label for="member_<%= member.id %>" style="cursor: pointer;">
+                    <%= member.name %> <%= member.id === tribe.creatorId ? '(Creator)' : '' %>
+                  </label>
+                </div>
               </div>
             <% }); %>
           </div>
         </div>
-
-        <div style="text-align: center; margin-top: 30px;">
-          <button type="submit">Create Trip</button>
-        </div>
       </form>
     </div>
-    <div style="text-align: center; margin-top: 20px;">
-      <a href="/tribe-trips/<%= tribe.id %>" class="btn">Cancel</a>
+    <div class="button-section">
+      <button type="submit" form="trip-form" class="btn btn-primary">Create Trip</button>
+      <a href="/tribe-trips/<%= tribe.id %>" class="btn btn-secondary">Cancel</a>
     </div>
   </main>
   <%- include('footer.ejs') %>
 
   <script>
-    const form = document.querySelector('form');
+    const form = document.getElementById('trip-form');
     const startDateInput = document.getElementById('startDate');
     const endDateInput = document.getElementById('endDate');
 
     function getMinDate() {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
+      today.setDate(today.getDate() + 1); // Set to tomorrow for future dates only
       return today.toISOString().split('T')[0];
     }
 
-    // Set minimum date to today
+    // Set minimum date to tomorrow
     const minDate = getMinDate();
     startDateInput.setAttribute('min', minDate);
     endDateInput.setAttribute('min', minDate);
+    
+    // Disable end date input initially until start date is selected
+    endDateInput.disabled = true;
+    endDateInput.style.backgroundColor = '#f5f5f5';
+    endDateInput.style.color = '#999';
+    endDateInput.style.cursor = 'not-allowed';
 
     function validateDate(inputElement) {
       if (!inputElement.value) return true;
@@ -104,8 +134,8 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      if (selectedDate < today) {
-        alert('Cannot select past dates. Please choose a date from today onwards.');
+      if (selectedDate <= today) {
+        alert('Please select a future date only.');
         inputElement.value = '';
         return false;
       }
@@ -114,10 +144,49 @@
 
     startDateInput.addEventListener('change', function() {
       validateDate(this);
+      
+      // Enable end date input and update its minimum
+      if (this.value) {
+        endDateInput.disabled = false;
+        endDateInput.style.backgroundColor = 'white';
+        endDateInput.style.color = 'black';
+        endDateInput.style.cursor = 'auto';
+        endDateInput.setAttribute('min', this.value);
+        
+        // If end date is already set and is less than start date, reset it
+        if (endDateInput.value) {
+          const startDate = new Date(this.value);
+          const endDate = new Date(endDateInput.value);
+          if (endDate < startDate) {
+            endDateInput.value = '';
+            alert('End date must be equal to or after the start date. Please select a new end date.');
+          }
+        }
+      } else {
+        // Disable end date if start date is cleared
+        endDateInput.disabled = true;
+        endDateInput.value = '';
+        endDateInput.style.backgroundColor = '#f5f5f5';
+        endDateInput.style.color = '#999';
+        endDateInput.style.cursor = 'not-allowed';
+        endDateInput.setAttribute('min', minDate);
+      }
     });
 
     endDateInput.addEventListener('change', function() {
       validateDate(this);
+      
+      // Validate that end date is not less than start date
+      if (startDateInput.value && this.value) {
+        const startDate = new Date(startDateInput.value);
+        const endDate = new Date(this.value);
+        
+        if (endDate < startDate) {
+          alert('End date must be equal to or after the start date.');
+          this.value = '';
+          return false;
+        }
+      }
     });
 
     form.addEventListener('submit', function(e) {
@@ -128,6 +197,16 @@
       if (endDateInput.value && !validateDate(endDateInput)) {
         e.preventDefault();
         return false;
+      }
+      // Additional validation: end date should not be less than start date
+      if (startDateInput.value && endDateInput.value) {
+        const startDate = new Date(startDateInput.value);
+        const endDate = new Date(endDateInput.value);
+        if (endDate < startDate) {
+          alert('End date must be equal to or after the start date.');
+          e.preventDefault();
+          return false;
+        }
       }
     });
   </script>

@@ -3006,7 +3006,8 @@ async function main() {
     const users = await userRepo.find();
     const currentUserId = users.find(u => u.name === req.session.userName)?.id;
     const filteredUsers = users.filter(u => u.id !== currentUserId);
-    res.render('Buildyourtribe', { users: filteredUsers, tribe: null });
+    const errorMessage = req.query.error as string || '';
+    res.render('Buildyourtribe', { users: filteredUsers, tribe: null, error: errorMessage });
   });
 
   app.get('/page2', async (req, res) => {
@@ -3094,6 +3095,7 @@ async function main() {
     
     // Also add trips created by user
     const createdTrips = await tripRepo.find({ where: { creatorId: currentUser.id } });
+    console.log(`[/trips] allTrips count: ${allTrips.length}, createdTrips count: ${createdTrips.length}`);
     
     // Combine and remove duplicates
     const tripIdSet = new Set<number>();
@@ -3214,16 +3216,65 @@ async function main() {
 
     // Get all trips for this tribe (including deleted)
     console.log('Fetching trips for tribeId:', tribeId);
-    const trips = await tripRepo.find({ where: { tribeId: tribeId }, order: { startDate: 'ASC' } });
+    let trips = await tripRepo.find({ where: { tribeId: tribeId } });
     console.log('All trips for tribe:', trips.length, trips);
-    const activeTrips = trips; // Include all trips, deleted ones will be greyed out
-    console.log('Active trips:', activeTrips.length, activeTrips);
     
-    // Always ensure trips is an array
-    const tripsToRender = activeTrips || [];
-    console.log('Rendering with trips:', tripsToRender.length);
+    // Display all trips even if they don't have valid dates yet - user might still be editing them
     
-    res.render('tribe-trips', { tribe, trips: tripsToRender });
+    // Separate trips into categories
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const currentTrips: typeof trips = [];
+    const finishedTrips: typeof trips = [];
+    const deletedTrips: typeof trips = [];
+    
+    trips.forEach(trip => {
+      if (trip.isDeleted) {
+        deletedTrips.push(trip);
+      } else {
+        // If no valid end date, treat as current trip
+        if (!trip.endDate || trip.endDate.trim() === '') {
+          currentTrips.push(trip);
+        } else {
+          const endDate = new Date(trip.endDate);
+          if (isNaN(endDate.getTime())) {
+            // Invalid date, treat as current
+            currentTrips.push(trip);
+          } else {
+            endDate.setHours(0, 0, 0, 0);
+            if (endDate < today) {
+              finishedTrips.push(trip);
+            } else {
+              currentTrips.push(trip);
+            }
+          }
+        }
+      }
+    });
+    
+    // Sort current trips by start date (closest to today first)
+    currentTrips.sort((a, b) => {
+      const aStart = a.startDate && a.startDate.trim() ? new Date(a.startDate).getTime() : Number.MAX_VALUE;
+      const bStart = b.startDate && b.startDate.trim() ? new Date(b.startDate).getTime() : Number.MAX_VALUE;
+      return aStart - bStart;
+    });
+    
+    // Sort finished trips by end date (most recent first)
+    finishedTrips.sort((a, b) => {
+      return new Date(b.endDate).getTime() - new Date(a.endDate).getTime();
+    });
+    
+    // Sort deleted trips by creation date (most recent first)
+    deletedTrips.sort((a, b) => {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+    
+    // Combine in order: current, finished, deleted
+    const sortedTrips = [...currentTrips, ...finishedTrips, ...deletedTrips];
+    console.log('Sorted trips:', sortedTrips.length);
+    
+    res.render('tribe-trips', { tribe, trips: sortedTrips });
   });
 
   app.get('/create-trip/:id', async (req, res) => {
@@ -3269,8 +3320,9 @@ async function main() {
     }
 
     const members = Array.from(memberMap.values());
+    const errorMessage = req.query.error as string || '';
 
-    res.render('create-trip', { tribe, members });
+    res.render('create-trip', { tribe, members, errorMessage });
   });
 
   app.post('/create-trip/:id', async (req, res) => {
@@ -3288,6 +3340,25 @@ async function main() {
       
       console.log('Creating trip:', { name, tribeId, currentUserId: currentUser.id, participants });
       
+      // Validate trip name is not empty
+      if (!name || name.trim() === '') {
+        return res.redirect(`/create-trip/${tribeId}?error=${encodeURIComponent('Trip name is required')}`);
+      }
+      
+      // Check if a trip with the same name already exists in this tribe
+      const existingTrip = await tripRepo.findOne({
+        where: {
+          tribeId: tribeId,
+          name: name.trim(),
+          isDeleted: false
+        }
+      });
+      
+      if (existingTrip) {
+        const errorMsg = `A trip with the name "${name.trim()}" already exists in this tribe. Please choose a different name.`;
+        return res.redirect(`/create-trip/${tribeId}?error=${encodeURIComponent(errorMsg)}`);
+      }
+      
       // Parse participants (comes as array of user IDs)
       let participantIds = Array.isArray(participants) ? participants : (participants ? [participants] : []);
       
@@ -3302,7 +3373,7 @@ async function main() {
       console.log('Final participantIds:', participantIds);
       
       const trip = new Trip();
-      trip.name = name;
+      trip.name = name.trim();
       trip.description = description || '';
       trip.source = source;
       trip.destination = destination;
@@ -3560,16 +3631,27 @@ async function main() {
       return res.redirect('/tribes');
     }
 
-    // Parse participants
+    // Parse participants and include creator
     let participants: User[] = [];
+    
+    // Get the creator as the first participant
+    const creator = await userRepo.findOne({ where: { id: trip.creatorId } });
+    if (creator) {
+      participants.push(creator);
+    }
+    
+    // Add additional participants
     if (trip.participants) {
       try {
         const participantIds = JSON.parse(trip.participants);
-        participants = await userRepo.find({
-          where: participantIds.map((id: number) => ({ id }))
-        });
+        if (Array.isArray(participantIds) && participantIds.length > 0) {
+          const additionalParticipants = await userRepo.find({
+            where: participantIds.map((id: number) => ({ id }))
+          });
+          participants.push(...additionalParticipants);
+        }
       } catch (e) {
-        participants = [];
+        // If parsing fails, keep only the creator
       }
     }
 
@@ -4625,7 +4707,7 @@ async function main() {
     const { tribeName, tribeDescription, members } = req.body;
     
     if (!tribeName || tribeName.trim() === '') {
-      return res.redirect('/page1');
+      return res.redirect('/page1?error=' + encodeURIComponent('Tribe name is required'));
     }
     
     const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
@@ -4634,6 +4716,19 @@ async function main() {
     }
     
     try {
+      // Check if a tribe with the same name already exists for this user
+      const existingTribe = await tribeRepo.findOne({
+        where: {
+          creatorId: currentUser.id,
+          name: tribeName.trim()
+        }
+      });
+      
+      if (existingTribe) {
+        const errorMsg = `You already have a tribe named "${tribeName.trim()}". Please choose a different name.`;
+        return res.redirect('/page1?error=' + encodeURIComponent(errorMsg));
+      }
+      
       // Create tribe
       const tribe = new Tribe();
       tribe.name = tribeName.trim();
@@ -4679,6 +4774,11 @@ async function main() {
       return res.redirect('/');
     }
     const { name } = req.body;
+    
+    if (!name || name.trim() === '') {
+      return res.redirect('/edit-tribe?error=' + encodeURIComponent('Tribe name is required'));
+    }
+    
     const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
     if (!currentUser) {
       return res.redirect('/');
@@ -4687,7 +4787,22 @@ async function main() {
     if (!tribe) {
       return res.redirect('/page1');
     }
-    tribe.name = name;
+    
+    // Check if trying to rename to a name that already exists
+    const existingTribe = await tribeRepo.findOne({
+      where: {
+        creatorId: currentUser.id,
+        name: name.trim(),
+        id: Not(tribe.id)
+      }
+    });
+    
+    if (existingTribe) {
+      const errorMsg = `You already have a tribe named "${name.trim()}". Please choose a different name.`;
+      return res.redirect('/edit-tribe?error=' + encodeURIComponent(errorMsg));
+    }
+    
+    tribe.name = name.trim();
     await tribeRepo.save(tribe);
     res.redirect('/edit-tribe');
   });

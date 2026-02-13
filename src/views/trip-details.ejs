@@ -42,54 +42,56 @@
       padding: 20px;
     }
     
-    .content { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
-    .trip-header { margin-bottom: 30px; border-bottom: 2px solid #FF9800; padding-bottom: 20px; }
-    .trip-name { font-size: 2em; font-weight: bold; color: #333; margin: 0 0 10px 0; }
-    .trip-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px; }
-    .meta-item { padding: 10px; background: #f9f9f9; border-radius: 4px; }
-    .meta-label { font-weight: bold; color: #666; font-size: 0.9em; }
-    .meta-value { font-size: 1.1em; color: #333; margin-top: 5px; }
-    .section { margin: 30px 0; }
-    .section-title { font-size: 1.3em; font-weight: bold; color: #333; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-    .description { color: #666; font-size: 1em; line-height: 1.6; background: #f9f9f9; padding: 15px; border-radius: 4px; }
-    .participants-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-    .participant-item { padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9; position: relative; display: flex; align-items: center; gap: 10px; }
-    .participant-avatar { width: 40px; height: 40px; border-radius: 8px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
-    .participant-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .participant-name { font-weight: bold; color: #333; margin: 0; flex: 1; }
+    .content { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 20px; border: none; }
+    .trip-header { margin-bottom: 30px; border-bottom: 2px solid #FF9800; padding-bottom: 20px; padding-left: 0; border-left: none; margin-top: 0; padding-top: 0; }
+    .trip-name { font-size: 2em; font-weight: bold; color: #333; margin: 0 0 10px 0; padding: 0; border-radius: 4px; border: 2px dashed #2196F3; padding: 10px; margin-top: 0; }
+    .trip-meta { display: grid; grid-template-columns: 30% 70%; gap: 15px; margin-top: 15px; padding: 0; border-radius: 0; border: none; }
+    .meta-left-container { border: 2px dashed #9C27B0; padding: 15px; border-radius: 4px; display: flex; flex-direction: column; gap: 1px; }
+    .meta-right-container { border: 2px dashed #9C27B0; padding: 15px; border-radius: 4px; display: flex; flex-direction: column; gap: 1px; }
+    .meta-item { padding: 8px 12px; background: #f9f9f9; border-radius: 2px; border: 1px solid #00BCD4; display: flex; align-items: center; justify-content: space-between; height: 40px; }
+    .meta-label { font-weight: bold; color: #666; font-size: 0.85em; border-bottom: none; padding-bottom: 0; flex-shrink: 0; width: 40%; }
+    .meta-value { font-size: 1em; color: #333; margin-top: 0; padding: 0; border-radius: 2px; background: #FFF9C4; flex: 1; text-align: right; padding-right: 8px; }
+    .description-item { padding: 8px 12px; background: #f9f9f9; border-radius: 2px; border: 1px solid #00BCD4; border-left: 5px solid #3F51B5; display: flex; align-items: center; justify-content: space-between; height: 40px; }
+    .description-label { font-weight: bold; color: #666; font-size: 0.85em; flex-shrink: 0; width: 40%; }
+    .description-value { color: #555; font-size: 0.95em; line-height: 1.4; flex: 1; text-align: right; padding-right: 8px; background: #FFF9C4; border-radius: 2px; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .section { margin: 30px 0; padding: 15px; border-radius: 4px; border: 2px solid #E91E63; }
+    .section-title { font-size: 1.3em; font-weight: bold; color: #333; margin-bottom: 15px; border-bottom: 3px dashed #009688; padding-bottom: 10px; padding-top: 10px; background: #E8F5E9; padding: 10px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 10px; border-radius: 4px; border: 2px dotted #FF9800; }
+    .description { color: #666; font-size: 1em; line-height: 1.6; background: #f9f9f9; padding: 15px; border-radius: 4px; border-left: 5px solid #3F51B5; }
+    .participants-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; padding: 0; border-radius: 0; background: transparent; border: none; }
+    .participant-item { padding: 8px 12px; border: 1px solid #FFEB3B; border-radius: 2px; background: #f9f9f9; position: relative; display: flex; align-items: center; gap: 8px; height: 40px; flex-wrap: nowrap; flex-direction: column; justify-content: center; }
+    .participant-avatar { width: 32px; height: 32px; border-radius: 3px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; border: 2px solid #FF5722; font-size: 0.8em; }
+    .participant-avatar img { width: 100%; height: 100%; object-fit: cover; border: 1px solid #FF1744; }
+    .participant-name { font-weight: 600; color: #333; margin: 0; flex: 1; padding: 0 5px; border-radius: 2px; background: #E1F5FE; border-left: 2px solid #0288D1; font-size: 0.85em; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .remove-btn { position: absolute; top: 5px; right: 5px; background: #d32f2f; color: white; border: none; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-size: 11px; }
     .remove-btn:hover { background: #b71c1c; }
-    .empty-state { color: #999; text-align: center; padding: 20px; }
-    .action-buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
-    .btn { padding: 10px 20px; background: #FF9800; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 1em; white-space: nowrap; }
+    .empty-state { color: #999; text-align: center; padding: 20px; border-radius: 4px; background: #fafafa; }
+    .action-buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: nowrap; padding: 15px; border-radius: 4px; background: #FFFDE7; justify-content: center; align-items: center; border: 2px solid #FFC107; }
+    .btn { flex: 1; height: 50px; display: flex; align-items: center; justify-content: center; background: #FF9800; color: white; text-decoration: none; border-radius: 4px; border: 2px solid #FF6F00; cursor: pointer; font-size: 1em; white-space: nowrap; padding: 0 10px; }
     .btn:hover { background: #F57C00; }
-    .btn-secondary { background: #666; }
+    .btn-secondary { background: #666; border: 2px solid #424242; }
     .btn-secondary:hover { background: #555; }
-    .btn-danger { background: #d32f2f; }
+    .btn-danger { background: #d32f2f; border: 2px solid #B71C1C; }
     .btn-danger:hover { background: #b71c1c; }
-    .expense-item { padding: 15px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px; background: #f9f9f9; }
-    .expense-header { display: flex; justify-content: space-between; align-items: start; }
-    .expense-description { font-weight: bold; color: #333; font-size: 1.05em; }
-    .expense-details { font-size: 0.9em; color: #666; margin-top: 5px; }
-    .expense-amount { font-size: 1.3em; font-weight: bold; color: #FF9800; }
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 20px; padding: 10px; }
-    .media-item { position: relative; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s ease; width: 100%; height: auto; }
+    .expense-item { padding: 15px; border: 2px solid #4CAF50; border-radius: 4px; margin-bottom: 10px; background: #f9f9f9; }
+    .expense-header { display: flex; justify-content: space-between; align-items: start; border-bottom: 2px dotted #FF5722; padding-bottom: 10px; }
+    .expense-description { font-weight: bold; color: #333; font-size: 1.05em; background: #FFF3E0; padding: 5px; border-radius: 3px; }
+    .expense-details { font-size: 0.9em; color: #666; margin-top: 5px; background: #F1F8E9; padding: 5px; border-left: 3px solid #689F38; }
+    .expense-amount { font-size: 1.3em; font-weight: bold; color: #FF9800; background: #FFE0B2; padding: 8px; border-radius: 4px; border: 2px solid #FF6F00; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 20px; padding: 10px; border-radius: 4px; background: #FCE4EC; border: 2px dashed #9C27B0; }
+    .media-item { position: relative; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s ease; width: 100%; height: auto; border: 3px solid #E91E63; }
     .media-item:hover { transform: scale(1.05); }
-    .media-item img, .media-item video { width: 100%; height: 120px; object-fit: cover; display: block; }
+    .media-item img, .media-item video { width: 100%; height: 120px; object-fit: cover; display: block; border: 2px solid #C2185B; }
     .delete-btn { position: absolute; top: 5px; right: 5px; background: #d32f2f; color: white; border: none; padding: 2px 4px; border-radius: 3px; cursor: pointer; font-size: 9px; z-index: 10; font-weight: normal; }
     .delete-btn:hover { background: #b71c1c; }
-    .upload-form { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px; }
-    .upload-form label { display: block; margin-bottom: 10px; font-weight: bold; }
-    .upload-form input[type="file"] { padding: 8px; margin-bottom: 10px; }
+    .upload-form { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px; border: 1px solid #ddd; }
+    .upload-form label { display: block; margin-bottom: 10px; font-weight: bold; padding: 8px; border-radius: 3px; }
+    .upload-form input[type="file"] { padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 3px; background: white; }
     .submit-btn { background: #FF9800; color: white; padding: 10px 20px; font-size: 1em; font-weight: normal; border: none; border-radius: 4px; cursor: pointer; }
     .submit-btn:hover { background: #F57C00; }
-    .upload-form { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px; }
-    .upload-form label { display: block; margin-bottom: 10px; font-weight: bold; }
-    .upload-form input[type="file"] { padding: 8px; margin-bottom: 10px; }
-    .message { padding: 10px; margin: 10px 0; border-radius: 4px; }
-    .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-    .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .message { padding: 10px; margin: 10px 0; border-radius: 4px; border: 1px solid #ddd; }
+    .success { background: #d4edda; color: #155724; border: 1px solid #28a745; }
+    .error { background: #f8d7da; color: #721c24; border: 1px solid #dc3545; }
     .lightbox-modal {
       display: none;
       position: fixed;
@@ -100,6 +102,7 @@
       height: 100%;
       background-color: rgba(0, 0, 0, 0.9);
       animation: fadeIn 0.3s ease;
+      border: 3px solid #FF00FF;
     }
     .lightbox-modal.active {
       display: flex;
@@ -115,6 +118,8 @@
       max-width: 90%;
       max-height: 90vh;
       animation: slideIn 0.3s ease;
+      border: 3px solid #00FF00;
+      border-radius: 8px;
     }
     @keyframes slideIn {
       from { transform: scale(0.8); opacity: 0; }
@@ -125,6 +130,7 @@
       height: auto;
       max-height: 85vh;
       border-radius: 8px;
+      border: 3px solid #00FF00;
     }
     .lightbox-close {
       position: absolute;
@@ -135,9 +141,14 @@
       font-weight: bold;
       cursor: pointer;
       transition: color 0.3s ease;
+      background: #FF1744;
+      border: 3px solid #FFF;
+      border-radius: 4px;
+      padding: 5px;
     }
     .lightbox-close:hover {
-      color: #FF9800;
+      color: #FFD700;
+      background: #C41C3B;
     }
     .lightbox-nav {
       position: absolute;
@@ -149,6 +160,9 @@
       user-select: none;
       transition: color 0.3s ease;
       padding: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 3px solid #FFD700;
+      border-radius: 4px;
     }
     .lightbox-prev {
       left: 10px;
@@ -157,13 +171,18 @@
       right: 10px;
     }
     .lightbox-nav:hover {
-      color: #FF9800;
+      color: #FFD700;
+      background: rgba(0, 0, 0, 0.9);
     }
     .lightbox-info {
       color: white;
       text-align: center;
       margin-top: 10px;
       font-size: 14px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 10px;
+      border: 2px solid #00BCD4;
+      border-radius: 4px;
     }
 
     .user-header {
@@ -183,7 +202,7 @@
       position: relative;
       display: flex;
       justify-content: flex-end;
-      align-items: flex-start;
+      align-items: flex-end;
       margin-top: 20px;
       padding-right: 10px;
       border: 3px solid #FF6B6B;
@@ -192,7 +211,7 @@
     .fab-button-wrapper {
       position: relative;
       display: flex;
-      flex-direction: column-reverse;
+      flex-direction: column;
       align-items: center;
       gap: 10px;
       border: 3px solid #4ECDC4;
@@ -202,13 +221,14 @@
       display: none;
       flex-direction: column;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-top: 10px;
       background: white;
       border-radius: 6px;
       padding: 8px 6px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.2);
       min-width: 200px;
       z-index: 9999;
+      order: -1;
     }
 
     .fab-menu.open {
@@ -382,56 +402,60 @@
       <div class="trip-header">
         <h1 style="margin: 0; color: #FF9800;"><%= trip.name %></h1>
         <div class="trip-meta">
-          <div class="meta-item">
-            <div class="meta-label">Source Location</div>
-            <div class="meta-value"><%= trip.source || 'Not specified' %></div>
+          <!-- Left Container: Trip Details and Description -->
+          <div class="meta-left-container">
+            <div class="meta-item">
+              <div class="meta-label">Source Location</div>
+              <div class="meta-value"><%= trip.source || 'N/A' %></div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">Destination</div>
+              <div class="meta-value"><%= trip.destination || 'N/A' %></div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">Tribe</div>
+              <div class="meta-value"><%= trip.tribe.name %></div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">Start Date</div>
+              <div class="meta-value"><%= trip.startDate ? new Date(trip.startDate).toLocaleDateString() : 'N/A' %></div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">End Date</div>
+              <div class="meta-value"><%= trip.endDate ? new Date(trip.endDate).toLocaleDateString() : 'N/A' %></div>
+            </div>
+            <% if (trip.description) { %>
+            <div class="description-item">
+              <div class="description-label">Description</div>
+              <div class="description-value" title="<%= trip.description %>"><%= trip.description %></div>
+            </div>
+            <% } %>
           </div>
-          <div class="meta-item">
-            <div class="meta-label">Destination</div>
-            <div class="meta-value"><%= trip.destination || 'Not specified' %></div>
-          </div>
-          <div class="meta-item">
-            <div class="meta-label">Tribe</div>
-            <div class="meta-value"><%= trip.tribe.name %></div>
-          </div>
-          <div class="meta-item">
-            <div class="meta-label">Start Date</div>
-            <div class="meta-value"><%= trip.startDate ? new Date(trip.startDate).toLocaleDateString() : 'Not set' %></div>
-          </div>
-          <div class="meta-item">
-            <div class="meta-label">End Date</div>
-            <div class="meta-value"><%= trip.endDate ? new Date(trip.endDate).toLocaleDateString() : 'Not set' %></div>
+
+          <!-- Right Container: Participants List -->
+          <div class="meta-right-container">
+            <% if (participants && participants.length > 0) { %>
+              <div class="participants-list">
+                <% participants.forEach((participant, index) => { %>
+                  <div class="participant-item">
+                    <div class="participant-avatar">
+                      <% if (participant.profilePhotoUrl) { %>
+                        <img src="<%= participant.profilePhotoUrl %>" alt="<%= participant.name %>" onerror="this.src='/api/profile-photo/<%= participant.id %>'; this.onerror=null;">
+                      <% } else { %>
+                        <%= participant.name.charAt(0).toUpperCase() %>
+                      <% } %>
+                    </div>
+                    <div class="participant-name" title="<%= participant.name %><%= index === 0 ? ' (Creator)' : '' %>">
+                      <%= participant.name %><% if (index === 0) { %> *<% } %>
+                    </div>
+                  </div>
+                <% }); %>
+              </div>
+            <% } else { %>
+              <div class="empty-state">No participants</div>
+            <% } %>
           </div>
         </div>
-      </div>
-
-      <% if (trip.description) { %>
-      <div class="section">
-        <div class="section-title">Description</div>
-        <div class="description"><%= trip.description %></div>
-      </div>
-      <% } %>
-
-      <div class="section">
-        <div class="section-title" style="margin: 0;">Trip Participants</div>
-        <% if (participants && participants.length > 0) { %>
-          <div class="participants-list">
-            <% participants.forEach(participant => { %>
-              <div class="participant-item">
-                <div class="participant-avatar">
-                  <% if (participant.profilePhotoUrl) { %>
-                    <img src="<%= participant.profilePhotoUrl %>" alt="<%= participant.name %>" onerror="this.src='/api/profile-photo/<%= participant.id %>'; this.onerror=null;">
-                  <% } else { %>
-                    <%= participant.name.charAt(0).toUpperCase() %>
-                  <% } %>
-                </div>
-                <div class="participant-name"><%= participant.name %></div>
-              </div>
-            <% }); %>
-          </div>
-        <% } else { %>
-          <div class="empty-state">No participants added to this trip yet.</div>
-        <% } %>
       </div>
 
       <div class="section">
@@ -465,32 +489,30 @@
           <div class="empty-state">No media uploaded yet.</div>
         <% } %>
       </div>
-    </div>
 
-    <div class="content">
-      <div class="fab-container">
-        <div class="fab-button-wrapper">
-          <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
-          <div class="fab-menu" id="fabMenu">
-            <a href="/trip-expenses/<%= trip.id %>" class="fab-menu-item">💰 Enter Expense</a>
-            <button class="fab-menu-item" onclick="document.getElementById('mediaInput').click(); closeFabMenu();" style="border: none; background: white; cursor: pointer; display: flex; align-items: center; gap: 8px;">📸 Upload Media</button>
-            <a href="/trip-tracking/<%= trip.id %>" class="fab-menu-item">📍 Track</a>
-            <a href="/set-location?trip=<%= trip.id %>" class="fab-menu-item">📍 Set Location</a>
+      <div style="display: flex; justify-content: center; align-items: center; margin-top: 30px; gap: 10px; width: 100%; flex-wrap: wrap;">
+        <div class="action-buttons">
+          <a href="/tribe-trips/<%= trip.tribeId %>" class="btn btn-secondary">Back to Trips</a>
+          <a href="/edit-trip/<%= trip.id %>" class="btn">Edit Trip</a>
+          <a href="/trip-expense-list/<%= trip.id %>" class="btn">View Expenses</a>
+          <button onclick="confirmDeleteTrip()" class="btn btn-danger">Delete Trip</button>
+        </div>
+
+        <div class="fab-container">
+          <div class="fab-button-wrapper">
+            <div class="fab-menu" id="fabMenu">
+              <a href="/trip-expenses/<%= trip.id %>" class="fab-menu-item">💰 Enter Expense</a>
+              <button class="fab-menu-item" onclick="document.getElementById('mediaInput').click(); closeFabMenu();" style="border: none; background: white; cursor: pointer; display: flex; align-items: center; gap: 8px;">📸 Upload Media</button>
+              <a href="/trip-tracking/<%= trip.id %>" class="fab-menu-item">📍 Track</a>
+              <a href="/set-location?trip=<%= trip.id %>" class="fab-menu-item">📍 Set Location</a>
+            </div>
+            <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
           </div>
         </div>
       </div>
 
       <input type="file" id="mediaInput" multiple accept="image/*,video/*" style="display: none;">
       <div id="uploadMessage"></div>
-
-      <div class="action-buttons" style="justify-content: center; margin-top: 30px;">
-        <a href="/tribe-trips/<%= trip.tribeId %>" class="btn btn-secondary">Back to Trips</a>
-        <% if (trip.creatorId === currentUserId) { %>
-          <a href="/edit-trip/<%= trip.id %>" class="btn">Edit Trip</a>
-          <a href="/trip-expense-list/<%= trip.id %>" class="btn">View Expenses</a>
-          <button onclick="confirmDeleteTrip()" class="btn btn-danger">Delete Trip</button>
-        <% } %>
-      </div>
     </div>
   </main>
 
@@ -701,9 +723,16 @@
       }
     });
     
-    console.log('✅ trip-details.ejs loaded - CSS changes deployed');
-    console.log('Red background (#FF0000 with 0.1 opacity) on header');
-    console.log('Green background (#00FF00 with 0.05 opacity) on details container');
+    console.log('✅ trip-details.ejs loaded - DEBUG MODE ACTIVE');
+    console.log('Debug borders applied to all containers:');
+    console.log('- Orange-red dashed (#FF5722) on main content container');
+    console.log('- Green left border (#4CAF50) on trip header');
+    console.log('- Green dashed (#00FF00) on lightbox modal and content');
+    console.log('- Magenta (#FF00FF) on lightbox modal');
+    console.log('- Red (#FF6B6B) on FAB container');
+    console.log('- Teal (#4ECDC4) on FAB button wrapper');
+    console.log('Menu pops UPWARD - FAB menu uses flex-direction: column with order: -1');
+    console.log('Action buttons are equalized with flex: 1 and centered');
   </script>
 
   <%- include('footer.ejs') %>

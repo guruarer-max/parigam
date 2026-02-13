@@ -306,12 +306,36 @@
         </div>
       <% } else { %>
         <% trips.forEach(trip => { %>
-          <div class="trip-item <%= trip.isDeleted ? 'deleted' : (trip.endDate ? 'finished' : '') %>">
+          <% 
+            // Check if trip is finished (endDate in the past)
+            let isFinished = false;
+            if (trip.endDate) {
+              const endDate = new Date(trip.endDate);
+              endDate.setHours(0, 0, 0, 0);
+              const today = new Date();
+              today.setHours(0, 0, 0, 0);
+              isFinished = endDate < today;
+            }
+          %>
+          <div class="trip-item <%= trip.isDeleted ? 'deleted' : (isFinished ? 'finished' : '') %>">
             <div class="trip-info">
-              <h3><a href="/trip/<%= trip.id %>"><%= trip.name %></a></h3><% if(trip.isDeleted){%><span class="deleted-badge">DELETED</span><%} else if(trip.endDate) {%><span class="finished-badge">FINISHED</span><%}%>
-              <p><%= trip.location || 'Not specified' %></p>
+              <h3><a href="/trip/<%= trip.id %>"><%= trip.name %></a></h3><% if(trip.isDeleted){%><span class="deleted-badge">DELETED</span><%} else if(isFinished) {%><span class="finished-badge">FINISHED</span><%}%>
+              <% if (trip.location) { %><p><%= trip.location %></p><% } %>
               <p><% if (trip.startDate) { %><%= new Date(trip.startDate).toLocaleDateString() %><% } %><% if (trip.endDate && !trip.endDate.includes('1970')) { %> - <%= new Date(trip.endDate).toLocaleDateString() %><% } %></p>
-              <p>People: <%= trip.members ? trip.members.length : 0 %></p>
+              <% 
+                let participantCount = 1; // Creator
+                if (trip.participants) {
+                  try {
+                    const pList = JSON.parse(trip.participants);
+                    if (Array.isArray(pList)) {
+                      participantCount += pList.length;
+                    }
+                  } catch(e) {
+                    // Keep count as 1 (creator only)
+                  }
+                }
+              %>
+              <p>People: <%= participantCount %></p>
             </div>
           </div>
         <% }); %>

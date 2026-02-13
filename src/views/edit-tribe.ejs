@@ -30,6 +30,8 @@
           gap: 18px;
           margin: 0 0 0 0;
           width: 100%;
+          border: 2px solid #00CCFF;
+          padding: 12px;
         }
         .tribe-members-row {
           display: flex;
@@ -114,43 +116,74 @@
           flex-shrink: 0;
           line-height: 1;
         }
-    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; }
-    h1 {
-      color: #333;
-      text-align: left;
-      font-size: 1.5em;
-      font-weight: 600;
-      margin: 24px 0 12px 24px;
+    * { box-sizing: border-box; }
+    
+    html {
+      height: 100%;
+      width: 100%;
+      margin: 0;
       padding: 0;
-      letter-spacing: 0.01em;
+      overflow: hidden;
     }
-    h2 { color: #666; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 20px; }
-    .content { max-width: 800px; width: 100%; margin: 20px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); overflow: hidden; }
-        .content {
-          width: 100%;
-          margin: 0;
-          background: none;
-          padding: 0;
-          border-radius: 0;
-          box-shadow: none;
-          overflow: visible;
-        }
-    .members { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+
+    body { 
+      height: 100vh;
+      width: 100%;
+      margin: 0; 
+      padding: 0; 
+      display: flex; 
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #f0f0f0; 
+      font-family: Arial, sans-serif;
+      border: 3px solid #FF0000;
+    }
+    
+    h1 { color: #333; text-align: left; margin: 0; }
+    
+    /* Main container positioned between header and footer */
+    main { 
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+      padding: 0;
+      position: relative;
+      border: 3px solid #00FF00;
+    }
+    .user-header h1 {
+      margin: 0;
+      flex: 1;
+      font-size: 20px;
+      display: block;
+      text-align: left;
+    }
+    h2 { color: #666; margin-top: 30px; margin-left: 20px; border-top: 1px solid #ddd; padding-top: 20px; }
+    .content {
+      width: 100%;
+      margin: 0;
+      background: none;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
+    }
+    .members { margin-top: 20px; margin-left: 20px; margin-right: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
     .member { padding: 12px; border: 1px solid #ddd; border-radius: 8px; text-align: center; background: #f9f9f9; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .member-avatar { width: 50px; height: 50px; border-radius: 8px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
     .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .member-name { font-weight: 600; color: #333; margin: 0; }
     button { background: #FF9800; color: white; border: none; padding: 2px 4px; border-radius: 3px; cursor: pointer; font-size: 9px; font-weight: normal; transition: background-color 0.3s ease; }
     button:hover { background: #F57C00; }
-    .action-buttons { display: flex; gap: 2px; margin-top: 30px; flex-wrap: wrap; align-items: center; }
-    .btn { padding: 2px 4px; border: none; border-radius: 3px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; font-size: 9px; white-space: nowrap; font-weight: normal; background-color: #FF9800; color: white; flex-shrink: 0; }
+    .action-buttons { display: flex; gap: 12px; margin-top: 30px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; justify-content: center; }
+    .btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: background-color 0.3s; font-size: 12px; white-space: nowrap; font-weight: 600; background-color: #FF9800; color: white; flex-shrink: 0; border: 2px solid #FFB84D; }
     .btn:hover { background-color: #F57C00; }
     .btn-expense { background-color: #FF9800; color: white; }
     .btn-expense:hover { background-color: #F57C00; }
     .btn-track { background-color: #FF9800; color: white; }
     .btn-track:hover { background-color: #F57C00; }
-    .media-section { margin-top: 0; border-top: 1px solid #ddd; padding-top: 0; }
+    .media-section { margin-top: 0; border-top: 1px solid #ddd; padding-top: 0; padding-left: 20px; padding-right: 20px; border-left: 2px solid #9900FF; border-right: 2px solid #9900FF; }
     .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 20px; padding: 10px; }
     .media-item { position: relative; border-radius: 4px; overflow: visible; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s ease; width: 100%; }
     .media-item:hover { transform: scale(1.05); }
@@ -275,7 +308,7 @@
       gap: 15px;
       padding: 0 20px;
       background: white;
-      border: none;
+      border: 2px solid #0066FF;
       flex-shrink: 0;
       z-index: 10;
       width: 100%;
@@ -323,26 +356,34 @@
       min-height: 0;
       margin-top: 0;
       position: relative;
-      border: none;
+      border: 2px solid #FF6600;
       background: white;
     }
     
     /* Floating Action Button */
     .fab-container {
-      position: fixed;
-      bottom: 90px;
-      right: 20px;
-      left: auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 50px;
       height: 50px;
       z-index: 1000;
-      pointer-events: none;
+      pointer-events: auto;
       padding: 0;
       overflow: visible;
+      border: 2px solid #00FF00;
+      flex-shrink: 0;
     }
 
     .fab-container > * {
       pointer-events: auto;
+    }
+    
+    .fab-button-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     
     .fab-button-wrapper {
@@ -434,6 +475,7 @@
       outline: none;
       box-sizing: border-box;
       flex-shrink: 0;
+      border: 3px solid #00FFFF;
     }
     
     .fab-button:active,
@@ -525,12 +567,17 @@
     /* Action Buttons Section */
     .action-section {
       display: flex;
-      gap: 8px;
+      gap: 12px;
       margin-top: 30px;
-      flex-wrap: wrap;
+      margin-bottom: 20px;
+      flex-wrap: nowrap;
       justify-content: center;
       align-items: center;
       width: 100%;
+      padding: 0 20px;
+      box-sizing: border-box;
+      border: 2px solid #FF00FF;
+      position: relative;
     }
     
     .action-btn {
@@ -795,7 +842,7 @@
     </div>
 
     <!-- Action Buttons Section -->
-    <div class="action-section" style="margin-top: 30px; margin-bottom: 20px; justify-content: center; gap: 12px; flex-wrap: wrap;">
+    <div class="action-section">
       <a href="/remove-member/<%= tribe.id %>" class="btn">Delete Member</a>
       <a href="/expense-list/<%= tribe.id %>" class="btn">View Expenses</a>
       <a href="/tribe-trips/<%= tribe.id %>" class="btn">View Trips</a>

@@ -125,6 +125,11 @@
       opacity: 0.7; 
     }
     
+    .trip-item.finished {
+      background-color: #fff9e6;
+      opacity: 0.9;
+    }
+    
     .trip-info { 
       display: flex;
       flex-direction: column;
@@ -174,6 +179,16 @@
       font-size: 11px; 
       margin-left: 10px; 
       font-weight: normal; 
+    }
+    
+    .finished-badge {
+      background: #F39C12;
+      color: white;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-left: 10px;
+      font-weight: normal;
     }
     
     .trip-actions { 
@@ -278,13 +293,30 @@
                 <% } else { %>
                   <span><%= trip.name %></span>
                 <% } %>
-                <% if (trip.isDeleted) { %>
+                <% 
+                // Check if trip is finished (endDate in the past)
+                let isFinished = false;
+                if (trip.endDate) {
+                  const endDate = new Date(trip.endDate);
+                  endDate.setHours(0, 0, 0, 0);
+                  const today = new Date();
+                  today.setHours(0, 0, 0, 0);
+                  isFinished = endDate < today;
+                }
+              %>
+              <% if (trip.isDeleted) { %>
                   <span class="deleted-badge">DELETED</span>
-                <% } %>
+              <% } else if (isFinished) { %>
+                  <span class="finished-badge">FINISHED</span>
+              <% } %>
               </h3>
               
               <% if (trip.description) { %>
                 <p><strong>Description:</strong> <%= trip.description %></p>
+              <% } %>
+              
+              <% if (trip.source) { %>
+                <p><strong>Source:</strong> <%= trip.source %></p>
               <% } %>
               
               <% if (trip.destination) { %>
@@ -301,13 +333,15 @@
               <% } %>
               
               <% 
-                let participantCount = 1;
+                let participantCount = 1; // Always count the creator
                 if (trip.participants) {
                   try {
                     const pList = JSON.parse(trip.participants);
-                    participantCount = Array.isArray(pList) ? pList.length : 1;
+                    if (Array.isArray(pList)) {
+                      participantCount += pList.length; // Add additional participants
+                    }
                   } catch(e) {
-                    participantCount = 1;
+                    // If parsing fails, keep count as 1 (creator only)
                   }
                 }
               %>

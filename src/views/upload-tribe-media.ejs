@@ -6,41 +6,46 @@
   <title>Upload Tribe Media - Parigam</title>
   <link rel="stylesheet" href="/views/styles.css">
   <style>
-    /* Upload Media Form */
+    /* Upload Media Form - Compact */
     .upload-form-container {
       background: white;
-      padding: 20px;
+      padding: 12px;
       border-radius: 8px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .upload-form-container h2 {
-      margin: 0 0 20px 0;
-      color: #333;
-      font-size: 18px;
-      border-bottom: 2px solid #FF9800;
-      padding-bottom: 10px;
+      display: none;
     }
 
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .form-group label {
       display: block;
-      margin-bottom: 8px;
+      margin-bottom: 0;
       font-weight: 600;
       color: #333;
-      font-size: 14px;
+      font-size: 12px;
     }
 
     .form-group input[type="file"] {
       width: 100%;
-      padding: 10px;
+      padding: 8px;
       border: 2px solid #ddd;
       border-radius: 4px;
-      font-size: 14px;
+      font-size: 13px;
       box-sizing: border-box;
       cursor: pointer;
     }
@@ -53,14 +58,14 @@
       background: #FF9800;
       color: white;
       border: none;
-      padding: 12px 30px;
+      padding: 8px 20px;
       border-radius: 4px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.3s;
-      width: 100%;
-      min-height: 44px;
+      white-space: nowrap;
+      height: 36px;
     }
 
     .upload-button:hover {
@@ -73,11 +78,13 @@
     }
 
     .upload-status {
-      margin-top: 12px;
-      padding: 12px;
+      margin-top: 0;
+      padding: 8px;
       border-radius: 4px;
-      font-size: 14px;
+      font-size: 12px;
       display: none;
+      flex: 1;
+      min-width: 200px;
     }
 
     .upload-status.success {
@@ -104,6 +111,9 @@
     /* Media Grid */
     .media-grid-container {
       margin-top: 30px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 8px;
     }
 
     .media-grid-container h2 {
@@ -112,6 +122,10 @@
       font-size: 18px;
       border-bottom: 2px solid #FF9800;
       padding-bottom: 10px;
+      position: sticky;
+      top: 0;
+      background: #f9f9f9;
+      z-index: 5;
     }
 
     .media-grid {
@@ -346,19 +360,6 @@
     </div>
 
     <div class="tribe-members-section">
-      <!-- Upload Form -->
-      <div class="upload-form-container">
-        <h2>Upload New Media</h2>
-        <form id="mediaUploadForm" enctype="multipart/form-data">
-          <div class="form-group">
-            <label for="mediaFile">Select Photo or Video</label>
-            <input type="file" id="mediaFile" name="mediaFile" accept="image/*,video/*" required>
-          </div>
-          <button type="submit" class="upload-button">Upload Media</button>
-          <div id="uploadStatus" class="upload-status"></div>
-        </form>
-      </div>
-
       <!-- Media Gallery -->
       <div class="media-grid-container">
         <h2>Media (<span id="mediaCount"><%= tribeMedia ? tribeMedia.length : 0 %></span>)</h2>
@@ -388,6 +389,18 @@
             <p>No media uploaded yet. Upload your first photo or video!</p>
           </div>
         <% } %>
+      </div>
+
+      <!-- Upload Form -->
+      <div class="upload-form-container">
+        <form id="mediaUploadForm" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="mediaFile">Select Photo or Video</label>
+            <input type="file" id="mediaFile" name="mediaFile" accept="image/*,video/*" required>
+          </div>
+          <button type="submit" class="upload-button">Upload Media</button>
+          <div id="uploadStatus" class="upload-status"></div>
+        </form>
       </div>
     </div>
 

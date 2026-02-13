@@ -27,38 +27,57 @@
         .tribe-members-grid {
           display: flex;
           flex-direction: column;
-          gap: 18px;
+          gap: 8px;
           margin: 0 0 0 0;
           width: 100%;
-          border: 2px solid #00CCFF;
+          border: 2px solid #FF9800;
           padding: 12px;
+          margin-bottom: auto;
         }
         .tribe-members-row {
           display: flex;
-          flex-direction: row;
-          gap: 18px;
+          flex-direction: column;
+          gap: 8px;
           justify-content: flex-start;
-          align-items: center;
+          align-items: stretch;
           width: 100%;
         }
         .tribe-member-card {
           background: #fff;
-          border-radius: 8px;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+          border-radius: 6px;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.08);
           display: flex;
           flex-direction: row;
           align-items: center;
-          gap: 10px;
-          padding: 8px 14px;
+          gap: 12px;
+          padding: 10px 12px;
           min-width: 0;
           width: 100%;
-          max-width: 220px;
-          height: 52px;
+          height: auto;
           cursor: pointer;
-          transition: box-shadow 0.2s;
+          transition: box-shadow 0.2s, background-color 0.2s;
+          border: 1px solid #eee;
         }
         .tribe-member-card:hover {
-          box-shadow: 0 4px 16px rgba(0,0,0,0.13);
+          box-shadow: 0 2px 8px rgba(255, 152, 0, 0.15);
+          background-color: #fffbf7;
+        }
+        .tribe-member-card .delete-member-btn {
+          background: #d32f2f;
+          color: white;
+          border: none;
+          padding: 6px 10px;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 12px;
+          font-weight: 600;
+          margin-left: auto;
+          flex-shrink: 0;
+          transition: background-color 0.2s;
+          white-space: nowrap;
+        }
+        .tribe-member-card .delete-member-btn:hover {
+          background: #b71c1c;
         }
         .tribe-member-avatar {
           width: 32px;
@@ -183,7 +202,7 @@
     .btn-expense:hover { background-color: #F57C00; }
     .btn-track { background-color: #FF9800; color: white; }
     .btn-track:hover { background-color: #F57C00; }
-    .media-section { margin-top: 0; border-top: 1px solid #ddd; padding-top: 0; padding-left: 20px; padding-right: 20px; border-left: 2px solid #9900FF; border-right: 2px solid #9900FF; }
+    .media-section { display: none !important; }
     .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 20px; padding: 10px; }
     .media-item { position: relative; border-radius: 4px; overflow: visible; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s ease; width: 100%; }
     .media-item:hover { transform: scale(1.05); }
@@ -356,13 +375,14 @@
       min-height: 0;
       margin-top: 0;
       position: relative;
-      border: 2px solid #FF6600;
       background: white;
+      display: flex;
+      flex-direction: column;
     }
     
     /* Floating Action Button */
     .fab-container {
-      position: relative;
+      position: fixed;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -372,8 +392,9 @@
       pointer-events: auto;
       padding: 0;
       overflow: visible;
-      border: 2px solid #00FF00;
       flex-shrink: 0;
+      bottom: 90px;
+      right: 20px;
     }
 
     .fab-container > * {
@@ -400,10 +421,10 @@
       bottom: 160px;
       right: 20px;
       flex-direction: column-reverse;
-      gap: 6px;
+      gap: 0px;
       background: white;
       border-radius: 6px;
-      padding: 8px 6px;
+      padding: 0px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.2);
       z-index: 9999;
       overflow: visible;
@@ -418,34 +439,43 @@
       border: none;
       color: white;
       padding: 10px 16px;
-      border-radius: 6px;
+      border-radius: 0px;
       text-decoration: none;
       font-weight: 600;
-      font-size: 15px;
+      font-size: 13px;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      transition: all 0.3s ease;
+      box-shadow: none;
+      transition: all 0.2s ease;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .fab-menu-item:first-child {
+      border-radius: 6px 6px 0px 0px;
+    }
+    
+    .fab-menu-item:last-child {
+      border-radius: 0px 0px 6px 6px;
+      border-bottom: none;
     }
     
     .fab-menu-item:hover {
-      background: #FF9800;
+      background: #F57C00;
       color: white;
-      transform: translateX(-5px);
     }
     @media (max-width: 767px) {
       .fab-menu {
-        gap: 6px;
-        padding: 8px 6px;
+        gap: 0px;
+        padding: 0px;
       }
 
       .fab-menu-item {
         padding: 10px 16px !important;
-        font-size: 15px !important;
-        border-radius: 6px;
+        font-size: 13px !important;
+        border-radius: 0px !important;
         gap: 6px;
       }
     }
@@ -475,7 +505,6 @@
       outline: none;
       box-sizing: border-box;
       flex-shrink: 0;
-      border: 3px solid #00FFFF;
     }
     
     .fab-button:active,
@@ -567,17 +596,30 @@
     /* Action Buttons Section */
     .action-section {
       display: flex;
-      gap: 12px;
-      margin-top: 30px;
-      margin-bottom: 20px;
-      flex-wrap: nowrap;
-      justify-content: center;
+      gap: 8px;
+      margin-top: auto;
+      margin-bottom: 0;
+      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
       width: 100%;
-      padding: 0 20px;
+      padding: 12px 20px;
       box-sizing: border-box;
-      border: 2px solid #FF00FF;
+      border-top: 2px solid #FF9800;
+      background: #f9f9f9;
       position: relative;
+    }
+    
+    .action-section .fab-container {
+      position: relative !important;
+      display: flex !important;
+      right: auto !important;
+      bottom: auto !important;
+      margin-left: auto !important;
+      width: auto !important;
+      height: auto !important;
+      padding: 0 !important;
+      border: none !important;
     }
     
     .action-btn {
@@ -798,10 +840,14 @@
                   data-trips-completed="<%= safeUserStats[member.id] ? safeUserStats[member.id].tripsCount : 0 %>"
                   data-active-trips="<%= safeUserStats[member.id] ? safeUserStats[member.id].activeTripsCount : 0 %>"
                   data-tribes="<%= safeUserStats[member.id] ? safeUserStats[member.id].tribesCount : 0 %>"
+                  data-member-id="<%= member.id %>"
                 >
                   <%= member.name %><span class="info-icon">ⓘ</span>
                   <% if (member.isCreator) { %> <span style="color: #666; font-size: 12px;">(Creator)</span><% } %>
                 </span>
+                <% if (!member.isCreator) { %>
+                <button class="delete-member-btn" onclick="deleteMember(<%= member.id %>, event)" title="Delete member">Delete</button>
+                <% } %>
               </div>
             </div>
           <% }); %>
@@ -962,6 +1008,36 @@
 
     function closeUserModal() {
       document.getElementById('userDetailsModal').classList.remove('active');
+    }
+
+    function deleteMember(memberId, event) {
+      event.preventDefault();
+      event.stopPropagation();
+      
+      if (confirm('Are you sure you want to remove this member from the tribe?')) {
+        // Send POST request to remove member
+        fetch(`/remove-from-tribe/${memberId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            tribeId: <%= tribe.id %>
+          })
+        })
+        .then(response => {
+          if (response.ok) {
+            // Reload the page to reflect changes
+            window.location.reload();
+          } else {
+            alert('Failed to remove member. Please try again.');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('An error occurred while removing the member.');
+        });
+      }
     }
 
     // Close modal when clicking outside

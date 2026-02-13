@@ -321,7 +321,7 @@
             <div class="trip-info">
               <h3><a href="/trip/<%= trip.id %>"><%= trip.name %></a></h3><% if(trip.isDeleted){%><span class="deleted-badge">DELETED</span><%} else if(isFinished) {%><span class="finished-badge">FINISHED</span><%}%>
               <% if (trip.location) { %><p><%= trip.location %></p><% } %>
-              <p><% if (trip.startDate) { %><%= new Date(trip.startDate).toLocaleDateString() %><% } %><% if (trip.endDate && !trip.endDate.includes('1970')) { %> - <%= new Date(trip.endDate).toLocaleDateString() %><% } %></p>
+              <p><% if (trip.startDate) { %><%= formatDateDDMMYYYY(trip.startDate) %><% } %><% if (trip.endDate && !trip.endDate.includes('1970')) { %> - <%= formatDateDDMMYYYY(trip.endDate) %><% } %></p>
               <% 
                 let participantCount = 1; // Creator
                 if (trip.participants) {

@@ -790,7 +790,7 @@
                 <span class="tribe-clickable-name" onclick="openUserModal(this)"
                   data-name="<%= member.name %>"
                   data-photo="<%= member.profilePhotoUrl || '' %>"
-                  data-joined="<%= member.createdAt ? new Date(member.createdAt).toLocaleDateString() : '' %>"
+                  data-joined="<%= member.createdAt ? formatDateDDMMYYYY(member.createdAt) : '' %>"
                   data-description="<%= member.description || '' %>"
                   data-city="<%= member.city || '' %>"
                   data-state="<%= member.state || '' %>"

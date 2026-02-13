@@ -603,8 +603,12 @@
       const chatItems = currentSection.querySelectorAll('.chat-item');
       
       chatItems.forEach(item => {
-        const name = item.querySelector('.chat-item-name').textContent.toLowerCase();
-        const email = item.querySelector('.chat-item-email').textContent.toLowerCase();
+        const nameEl = item.querySelector('.chat-item-name');
+        if (!nameEl) return; // Skip empty state or items without name
+        
+        const name = nameEl.textContent.toLowerCase();
+        const emailEl = item.querySelector('.chat-item-email');
+        const email = emailEl ? emailEl.textContent.toLowerCase() : '';
         
         if (name.includes(searchTerm) || email.includes(searchTerm)) {
           item.style.display = 'flex';

@@ -326,9 +326,9 @@
               <% if (trip.startDate || trip.endDate) { %>
                 <p>
                   <strong>Dates:</strong> 
-                  <%= trip.startDate ? new Date(trip.startDate).toLocaleDateString() : 'N/A' %> 
+                  <%= trip.startDate ? formatDateDDMMYYYY(trip.startDate) : 'N/A' %> 
                   - 
-                  <%= trip.endDate ? new Date(trip.endDate).toLocaleDateString() : 'N/A' %>
+                  <%= trip.endDate ? formatDateDDMMYYYY(trip.endDate) : 'N/A' %>
                 </p>
               <% } %>
               

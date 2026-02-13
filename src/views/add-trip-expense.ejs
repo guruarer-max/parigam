@@ -60,7 +60,7 @@
 
         <div class="form-group">
           <label for="date">Date:</label>
-          <input type="date" id="date" name="date" value="<%= new Date().toISOString().split('T')[0] %>">
+          <input type="date" id="date" name="date" value="<%= formatDateYYYYMMDD(new Date()) %>">
           <p class="info-text">Leave blank for today's date</p>
         </div>
 

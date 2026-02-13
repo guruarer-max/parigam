@@ -1,3 +1,49 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * PARIGAM APPLICATION GLOBAL STYLESHEET
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * 
+ * DEFAULT PAGE LAYOUT STRUCTURE (Desktop & Mobile):
+ * 
+ * ┌─────────────────────────────────────────────────────┐
+ * │  .main-header (Full Width, Fixed Top, 70px)        │
+ * │  - Fixed at top of viewport                         │
+ * │  - Contains logo, app name, navigation icons        │
+ * │  - z-index: 1000                                    │
+ * ├─────────────────────────────────────────────────────┤
+ * │                                                     │
+ * │  body { width: 60% centered }                       │
+ * │  height: calc(100vh - 130px)                        │
+ * │  Contains: user-header, main (content), container  │
+ * │                                                     │
+ * ├─────────────────────────────────────────────────────┤
+ * │  .main-footer (Full Width, Fixed Bottom, 60px)     │
+ * │  - Fixed at bottom of viewport                      │
+ * │  - Footer text/navigation                           │
+ * │  - z-index: 999                                     │
+ * └─────────────────────────────────────────────────────┘
+ * 
+ * IMPORTANT FOR NEW PAGES:
+ * ✓ DO link rel="stylesheet" href="/views/styles.css" in <head>
+ * ✓ DO use HTML structure: <html><head><body><main>...</main></body></html>
+ * ✓ DO NOT add inline body { position, top, left, right, bottom } styles
+ * ✓ DO NOT override body width (except in @media queries)
+ * ✓ DO NOT add body padding (margins are used instead)
+ * ✓ DO NOT set body height to 100vh (use calc instead if needed)
+ * 
+ * CSS Variables Available:
+ * --header-height: 70px
+ * --footer-height: 60px
+ * --header-bg: #FF9800
+ * --footer-bg: #FF9800
+ * 
+ * Debug Outlines (Color-coded layout visualization):
+ * 🔴 body: RED dashed outline
+ * 🟢 main: GREEN dashed outline
+ * 🔵 .user-header: BLUE dashed outline
+ * 🟠 .tribes-container: ORANGE dashed outline
+ * 🟣 .tribe-item: PURPLE dashed outline
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
 /* Consistent Header and Footer Styles */
 
 :root {
@@ -10,18 +56,45 @@
   --footer-padding: 20px;
 }
 
+/* ========== DEFAULT PAGE LAYOUT - 60% CENTERED WITH DEBUG OUTLINES ========== */
+/* 
+ * This is the GLOBAL DEFAULT layout applied to ALL pages
+ * Any new page created will automatically use this layout
+ * Do not override these rules in page-specific styles
+ */
+
 /* Global mobile-first styles */
 html {
   margin: 0 !important;
   padding: 0 !important;
   width: 100% !important;
   overflow-x: hidden !important;
+  height: 100%;
 }
 
+/* 
+ * DEFAULT BODY LAYOUT (Desktop):
+ * - Width: 60% of viewport, centered horizontally
+ * - Height: Full viewport minus header (70px) and footer (60px)
+ * - Margins: Top (70px) and Bottom (60px) for fixed header/footer
+ * - Structure: Flex column containing user-header, main, and content
+ * 
+ * DEFAULT BODY LAYOUT (Mobile ≤768px):
+ * - Width: 100% (overridden in media query)
+ * - Height: Full viewport minus header (70px) and footer (60px)
+ * - Centered: Not needed on mobile (full width)
+ */
 body {
-  margin: 0 !important;
+  height: calc(100vh - var(--header-height) - var(--footer-height)) !important;
+  width: 60% !important;
+  margin: var(--header-height) auto var(--footer-height) auto !important;
   padding: 0 !important;
-  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background-color: #f0f0f0 !important;
+  font-family: Arial, sans-serif !important;
+  outline: none !important;
   overflow-x: hidden !important;
 }
 
@@ -229,17 +302,6 @@ html {
   padding: 0 !important;
 }
 
-body {
-  display: flex !important;
-  flex-direction: column !important;
-  min-height: 100vh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow-x: hidden !important;
-  padding-top: 70px !important;
-  padding-bottom: 60px !important;
-}
-
 body.chat-page {
   padding-bottom: var(--footer-height) !important;
 }
@@ -266,10 +328,141 @@ body.chat-page {
   }
 }
 
+/* 
+ * DEFAULT MAIN CONTAINER (Content Area):
+ * - Flex: 1 (takes remaining space after user-header)
+ * - Width: 100% of body (60% on desktop, 100% on mobile)
+ * - Flex-direction: column (stacks content vertically)
+ * - Overflow: hidden (scrolling handled by child containers)
+ * - Min-height: 0 (allows flex to shrink below content height)
+ */
 main {
   flex: 1 !important;
   width: 100% !important;
   overflow-x: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  position: relative !important;
+  outline: 5px dashed #00FF00 !important;  /* GREEN: Main container DEBUG */
+}
+
+/* DEFAULT: User header - 100% of body width with debug outline */
+.user-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: 0 20px;
+  background: white;
+  border: none;
+  flex-shrink: 0;
+  z-index: 10;
+  width: 100%;
+  margin: 0;
+  margin-top: -3px;
+  text-align: center;
+  height: auto;
+  min-height: 50px;
+  outline: 5px dashed #0066FF !important;  /* BLUE: User header */
+}
+
+/* DEFAULT: Tribes container - scrollable with debug outline */
+.tribes-container {
+  border-radius: 0;
+  padding-top: 0;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 12px;
+  flex: 1;
+  scroll-padding-top: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  margin-top: 0;
+  position: relative;
+  border: none;
+  background: white;
+  width: 100%;
+  outline: 5px dashed #FF6600 !important;  /* ORANGE: Tribes container */
+}
+
+/* DEFAULT: Generic container class with debug outline */
+.container {
+  width: 100% !important;
+  outline: 5px dashed #FF6600 !important;  /* ORANGE: Generic container */
+}
+
+/* DEFAULT: Tribe item - 50% width with debug outline */
+.tribe-item { 
+  display: flex; 
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px; 
+  background: white; 
+  border-radius: 8px; 
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+  margin: 12px 10px;
+  border: none;
+  width: calc(50% - 20px);
+  max-width: 50%;
+  outline: 3px dashed #9900FF !important;  /* PURPLE: Tribe items */
+}
+
+/* DEFAULT: Tribe info - nested info with debug outline */
+.tribe-info { 
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  gap: 6px;
+  outline: 3px dashed #00CCFF !important;  /* CYAN: Tribe info */
+}
+
+/* DEFAULT: Tribe actions - flex layout with debug outline */
+.tribe-actions { 
+  display: flex; 
+  gap: 10px;
+  outline: 3px dashed #00FF00 !important;  /* GREEN: Tribe actions */
+}
+
+/* DEFAULT: Empty state - full width with debug outline */
+.empty-state { 
+  text-align: center; 
+  padding: 40px 20px; 
+  color: #666;
+  outline: 5px dashed #FFB300 !important;  /* GOLD: Empty state */
+}
+
+/* DEFAULT: Generic content area with debug outline */
+.content, .page-content {
+  width: 100%;
+  outline: 5px dashed #9900FF !important;  /* PURPLE: Content area */
+}
+
+/* DEFAULT: Flex containers with debug outline */
+.flex-container {
+  display: flex !important;
+  width: 100%;
+  outline: 3px dashed #FF00FF !important;  /* MAGENTA: Flex container */
+}
+
+/* DEFAULT: Row containers with debug outline */
+.row {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  outline: 3px dashed #00FF00 !important;  /* GREEN: Row */
+}
+
+/* DEFAULT: Column containers with debug outline */
+.col {
+  display: flex;
+  flex-direction: column;
+  outline: 3px dashed #0066FF !important;  /* BLUE: Column */
 }
 
 /* Global Button Styles - Orange theme with centered text */
@@ -401,6 +594,11 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
 
 /* Mobile Responsive Styles */
 @media screen and (max-width: 768px) {
+  /* On mobile: make body full-width (override default 60% width) */
+  body {
+    width: 100% !important;
+  }
+  
   /* Keep header at top on mobile with logo and name only */
   .main-header {
     position: fixed !important;
@@ -461,10 +659,12 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
     flex-shrink: 0 !important;
   }
   
-  /* Add top and bottom padding to body */
+  /* Mobile: body takes 100% width, center spacing handled by margins */
   body {
-    padding-top: 70px !important;
-    padding-bottom: 70px !important;
+    width: 100% !important;
+    height: calc(100vh - var(--header-height) - var(--footer-height)) !important;
+    margin: var(--header-height) 0 var(--footer-height) 0 !important;
+    padding: 0 !important;
   }
   
   /* Adjust main content */
@@ -475,18 +675,17 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
 
   /* Chat page: lock layout so only messages scroll, header stays */
   body.chat-page {
-    display: block !important;
-    min-height: 100vh !important;
-    height: 100vh !important;
-    padding-top: 70px !important;
-    padding-bottom: var(--footer-height) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: calc(100vh - var(--header-height) - var(--footer-height)) !important;
+    margin: var(--header-height) 0 var(--footer-height) 0 !important;
+    padding: 0 !important;
     overflow: hidden !important;
   }
 
   body.chat-page main {
-    flex: none !important;
+    flex: 1 !important;
     width: 100% !important;
-    height: calc(100vh - 70px - 60px) !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
@@ -781,3 +980,281 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
   align-items: center;
   justify-content: center;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * LAYOUT DEBUG MODE - GLOBAL DEBUGGING UTILITIES
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * 
+ * HOW TO USE:
+ * 1. Open browser console (F12 or Ctrl+Shift+I)
+ * 2. Run: window.enableLayoutDebug()
+ * 3. All pages will show color-coded layout debug information
+ * 4. Run: window.disableLayoutDebug() to turn off
+ * 5. Run: window.getLayoutInfo() to log layout dimensions in console
+ * 
+ * DEBUG COLOR SCHEME:
+ * 🔴 Red (#FF6B6B)     - Main container
+ * 🟢 Green (#4ECDC4)   - Chat container / Primary content area
+ * 🟡 Yellow (#FFE66D)  - Headers / Section titles
+ * 🔵 Light Teal (#95E1D3) - Messages / Content area
+ * 🟠 Pink (#F38181)    - Input areas / Action areas
+ * 🟣 Purple (#AA96DA)  - Individual items / Messages
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* Debug mode style definitions */
+html.debug-enabled,
+html.debug-enabled * {
+  --debug-border-width: 2px;
+}
+
+/* Main layout elements debug styling */
+html.debug-enabled main {
+  outline: 3px dashed #FF6B6B !important;
+  outline-offset: -3px !important;
+  position: relative;
+}
+
+html.debug-enabled main::before {
+  content: 'MAIN: ' attr(data-debug);
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(255, 107, 107, 0.9);
+  color: white;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 2px;
+  z-index: 9999;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.debug-enabled body {
+  outline: 3px dashed #FF0000 !important;
+  outline-offset: -3px !important;
+  position: relative;
+}
+
+html.debug-enabled body::before {
+  content: 'BODY: W=' attr(data-width) ' H=' attr(data-height);
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(255, 0, 0, 0.9);
+  color: white;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 2px;
+  z-index: 9998;
+}
+
+html.debug-enabled .chat-container {
+  border: var(--debug-border-width) solid #4ECDC4 !important;
+  position: relative;
+}
+
+html.debug-enabled .chat-container::before {
+  content: 'CHAT CONTAINER';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(78, 205, 196, 0.9);
+  color: white;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 2px;
+  z-index: 9997;
+}
+
+html.debug-enabled .chat-header {
+  border: var(--debug-border-width) solid #FFE66D !important;
+  position: relative;
+}
+
+html.debug-enabled .chat-header::before {
+  content: 'CHAT HEADER H=50px';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(255, 230, 109, 0.9);
+  color: #333;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 2px;
+  z-index: 9997;
+}
+
+html.debug-enabled .messages {
+  border: var(--debug-border-width) solid #95E1D3 !important;
+  position: relative;
+}
+
+html.debug-enabled .messages::before {
+  content: 'MESSAGES (Flex: 1)';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(149, 225, 211, 0.9);
+  color: #333;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 2px;
+  z-index: 9997;
+}
+
+html.debug-enabled .input-area {
+  border: var(--debug-border-width) solid #F38181 !important;
+  position: relative;
+}
+
+html.debug-enabled .input-area::before {
+  content: 'INPUT AREA H=45px';
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  background: rgba(243, 129, 129, 0.9);
+  color: white;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 2px;
+  z-index: 9997;
+}
+
+html.debug-enabled .tabs {
+  border: var(--debug-border-width) dashed #00AA00 !important;
+  position: relative;
+}
+
+html.debug-enabled .tabs::before {
+  content: 'TABS / GREEN LINE';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(0, 170, 0, 0.9);
+  color: white;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 2px;
+  z-index: 9997;
+}
+
+html.debug-enabled .tab-header {
+  border: var(--debug-border-width) solid #FF6F00 !important;
+  position: relative;
+}
+
+html.debug-enabled .tab-header::before {
+  content: 'TAB HEADER';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(255, 111, 0, 0.9);
+  color: white;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 2px;
+  z-index: 9997;
+}
+
+html.debug-enabled .tab-list-container {
+  border: var(--debug-border-width) solid #00CCFF !important;
+  position: relative;
+}
+
+html.debug-enabled .tab-list-container::before {
+  content: 'TAB LIST (Flex: 1)';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: rgba(0, 204, 255, 0.9);
+  color: #333;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 2px;
+  z-index: 9997;
+}
+
+html.debug-enabled .message {
+  border: var(--debug-border-width) solid #AA96DA !important;
+}
+
+/* Debug information panel */
+.layout-debug-panel {
+  position: fixed;
+  bottom: 70px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.95);
+  color: #00ff00;
+  padding: 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  border-radius: 4px;
+  z-index: 10000;
+  max-width: 300px;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 2px solid #00ff00;
+  display: none;
+}
+
+.layout-debug-panel.active {
+  display: block;
+}
+
+.layout-debug-panel-title {
+  font-weight: bold;
+  color: #ffff00;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #00ff00;
+  padding-bottom: 4px;
+}
+
+.layout-debug-item {
+  margin: 4px 0;
+  padding: 2px;
+}
+
+.layout-debug-label {
+  color: #00ff00;
+  font-weight: bold;
+}
+
+.layout-debug-value {
+  color: #00ccff;
+}
+
+/* Scroll bar styling for debug panel */
+.layout-debug-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.layout-debug-panel::-webkit-scrollbar-track {
+  background: rgba(0, 255, 0, 0.1);
+}
+
+.layout-debug-panel::-webkit-scrollbar-thumb {
+  background: #00ff00;
+  border-radius: 3px;
+}
+
+.layout-debug-panel::-webkit-scrollbar-thumb:hover {
+  background: #00ddff;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * Layout Debug JavaScript API (Run in browser console)
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* Note: The following functions are initialized via inline script in layout-debug.js
+ * or can be injected when this stylesheet loads
+ * 
+ * Available Commands:
+ * - window.enableLayoutDebug()      : Enable debug borders and panel
+ * - window.disableLayoutDebug()     : Disable debug borders and panel  
+ * - window.toggleLayoutDebug()      : Toggle debug mode on/off
+ * - window.getLayoutInfo()          : Log detailed layout info to console
+ * - window.highlightElement(sel)    : Highlight specific element
+ * - window.clearHighlights()        : Clear element highlights
+ */

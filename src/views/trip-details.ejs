@@ -418,11 +418,11 @@
             </div>
             <div class="meta-item">
               <div class="meta-label">Start Date</div>
-              <div class="meta-value"><%= trip.startDate ? new Date(trip.startDate).toLocaleDateString() : 'N/A' %></div>
+              <div class="meta-value"><%= trip.startDate ? formatDateDDMMYYYY(trip.startDate) : 'N/A' %></div>
             </div>
             <div class="meta-item">
               <div class="meta-label">End Date</div>
-              <div class="meta-value"><%= trip.endDate ? new Date(trip.endDate).toLocaleDateString() : 'N/A' %></div>
+              <div class="meta-value"><%= trip.endDate ? formatDateDDMMYYYY(trip.endDate) : 'N/A' %></div>
             </div>
             <% if (trip.description) { %>
             <div class="description-item">

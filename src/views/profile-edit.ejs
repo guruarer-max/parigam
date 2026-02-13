@@ -20,15 +20,19 @@
       flex-direction: column;
       background-color: #f0f0f0;
       font-family: Arial, sans-serif;
-      min-height: 100vh;
     }
     
     main {
-      flex: 1;
+      flex: 1 1 auto;
       width: 100%;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 0;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      padding: 0 !important;
+      padding-bottom: var(--footer-height) !important;
+      margin: 0 !important;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .profile-container {
@@ -36,6 +40,8 @@
       margin: 0 auto;
       padding: 0;
       width: 100%;
+      display: flex;
+      flex-direction: column;
     }
 
     .profile-card {
@@ -373,6 +379,14 @@
       body {
         overflow-x: hidden;
         width: 100vw;
+        height: auto !important;
+        min-height: calc(100vh - var(--header-height)) !important;
+        overflow-y: auto !important;
+      }
+
+      main {
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
       }
 
       .profile-container {
@@ -737,6 +751,7 @@
 <body>
   <%- include('header', { loggedIn, userId }) %>
 
+  <main>
   <div class="profile-container">
     <div class="profile-card">
       <div class="profile-header">
@@ -795,7 +810,7 @@
               </div>
               <div class="form-group one-line">
                 <label for="dateOfBirth">Dob</label>
-                <input type="date" id="dateOfBirth" name="dateOfBirth" value="<%= user.dateOfBirth || '' %>">
+                <input type="date" id="dateOfBirth" name="dateOfBirth" value="<%= formatDateYYYYMMDD(user.dateOfBirth) %>" min="1960-01-01" autocomplete="bday">
               </div>
               <div class="form-group address-card">
                 <label for="addressLine1">Address</label>
@@ -866,8 +881,12 @@
             <span>Saving your changes...</span>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+  </main>
 
-    <%- include('footer') %>
+        <%- include('footer') %>
 
   <script>
     function previewProfilePhoto(event) {
@@ -914,13 +933,28 @@
       input.addEventListener('change', previewProfilePhoto);
     });
 
-
     async function updateProfile(event) {
       event.preventDefault();
       
       const loadingSpinner = document.getElementById('loadingSpinner');
       const errorMessage = document.getElementById('errorMessage');
       const profilePhotoInput = document.getElementById('profilePhotoInput');
+      const dobValue = document.getElementById('dateOfBirth').value;
+
+      if (dobValue) {
+        const parsedDob = new Date(dobValue);
+        if (Number.isNaN(parsedDob.getTime())) {
+          errorMessage.textContent = 'Invalid date.';
+          errorMessage.classList.add('show');
+          return;
+        }
+        const minDob = new Date(1960, 0, 1);
+        if (parsedDob < minDob) {
+          errorMessage.textContent = 'Date of birth must be on or after 01-01-1960.';
+          errorMessage.classList.add('show');
+          return;
+        }
+      }
       
       loadingSpinner.classList.add('show');
       errorMessage.classList.remove('show');
@@ -929,7 +963,7 @@
         const formData = new FormData();
         formData.append('name', document.getElementById('name').value);
         formData.append('phoneNumber', document.getElementById('phoneNumber').value);
-        formData.append('dateOfBirth', document.getElementById('dateOfBirth').value);
+        formData.append('dateOfBirth', dobValue);
         formData.append('addressLine1', document.getElementById('addressLine1').value);
         formData.append('addressLine2', document.getElementById('addressLine2').value);
         formData.append('city', document.getElementById('city').value);

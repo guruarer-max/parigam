@@ -33,9 +33,8 @@
       <% 
         const formatDate = (dateStr) => {
           const date = new Date(dateStr);
-          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
           const day = String(date.getDate()).padStart(2, '0');
-          const month = months[date.getMonth()];
+          const month = String(date.getMonth() + 1).padStart(2, '0');
           const year = date.getFullYear();
           return `${day}-${month}-${year}`;
         };

@@ -16,48 +16,51 @@
     }
 
     body { 
-      height: 100vh;
-      width: 100%;
-      margin: 0; 
+      height: calc(100vh - var(--header-height) - var(--footer-height)) !important;
+      width: 60% !important;
+      margin: var(--header-height) auto var(--footer-height) auto !important;
       padding: 0; 
-      display: flex; 
-      flex-direction: column;
-      overflow: hidden;
+      display: flex !important; 
+      flex-direction: column !important;
+      overflow: hidden !important;
       background-color: #f0f0f0; 
-      font-family: Arial, sans-serif;
+      font-family: Arial, sans-serif !important;
+      outline: 5px dashed #FF0000;
     }
     
     h1 { color: #333; text-align: left; margin: 0; }
     
     /* Main container positioned between header and footer */
     main { 
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      min-height: 0;
-      padding: 0;
-      position: relative;
+      flex: 1 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      position: relative !important;
+      outline: 5px dashed #00FF00;
+      width: 100% !important;
     }
     
     /* User info section */
     .user-header {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 15px;
-      padding: 0 20px;
-      background: white;
-      border: none;
-      flex-shrink: 0;
-      z-index: 10;
-      width: 100%;
-      margin: 0;
-      margin-top: -3px;
-      text-align: center;
-      height: auto;
-      min-height: 50px;
+      position: relative !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 15px !important;
+      padding: 0 20px !important;
+      background: white !important;
+      border: none !important;
+      flex-shrink: 0 !important;
+      z-index: 10 !important;
+      width: 100% !important;
+      margin: 0 !important;
+      text-align: center !important;
+      height: auto !important;
+      min-height: 50px !important;
+      outline: 5px dashed #0066FF;
     }
     
     .user-header img,
@@ -109,6 +112,8 @@
       position: relative;
       border: none;
       background: white;
+      width: 100%;
+      outline: 5px dashed #FF6600;
     }
     
     .tribe-item { 
@@ -121,10 +126,30 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
       margin: 12px 10px;
       border: none;
-      width: calc(100% - 20px);
+      width: calc(50% - 20px);
+      outline: 3px dashed #9900FF;
+      max-width: 50%;
     }
     
     .tribe-item:last-child { margin-bottom: 20px; }
+
+    @media (max-width: 768px) {
+      body {
+        width: 100% !important;
+        margin: var(--header-height) 0 var(--footer-height) 0 !important;
+      }
+
+      .tribes-container {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .tribe-item {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 12px 0;
+      }
+    }
     
     .tribe-item.deleted { 
       background-color: #f5f5f5; 
@@ -137,6 +162,7 @@
       align-items: flex-start;
       width: 100%;
       gap: 6px;
+      outline: 3px dashed #00CCFF;
     }
     
     .tribe-info h3 { 
@@ -184,7 +210,8 @@
     
     .tribe-actions { 
       display: flex; 
-      gap: 10px; 
+      gap: 10px;
+      outline: 3px dashed #00FF00;
     }
     
     .btn-chat { 
@@ -201,7 +228,8 @@
     .empty-state { 
       text-align: center; 
       padding: 40px 20px; 
-      color: #666; 
+      color: #666;
+      outline: 5px dashed #FFB300;
     }
     
     .empty-state p { 

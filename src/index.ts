@@ -21,25 +21,77 @@ import { Server as SocketIOServer } from 'socket.io';
 import { uploadFileToS3, deleteFileFromS3, getDecompressedFile } from './services/s3Service';
 import { generateOTP, sendEmailOTP, validateOTP, generateResetToken, sendPasswordResetEmail } from './services/emailService';
 
-function formatDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  const day = date.getDate().toString().padStart(2, '0');
-  const month = date.toLocaleString('en-US', { month: 'short' });
+const DATE_DDMMYYYY_REGEX = /^\d{2}-\d{2}-\d{4}$/;
+const DATE_YYYYMMDD_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseDateInput(dateStr: string): Date | null {
+  if (!dateStr) return null;
+  const trimmed = dateStr.trim();
+
+  let day: number;
+  let month: number;
+  let year: number;
+
+  if (DATE_DDMMYYYY_REGEX.test(trimmed)) {
+    const parts = trimmed.split('-').map(Number);
+    [day, month, year] = parts;
+  } else if (DATE_YYYYMMDD_REGEX.test(trimmed)) {
+    const parts = trimmed.split('-').map(Number);
+    [year, month, day] = parts;
+  } else {
+    const parsed = new Date(trimmed);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  const date = new Date(year, month - 1, day);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return date;
+}
+
+function formatDateDDMMYYYY(dateValue: string | Date | null | undefined): string {
+  if (!dateValue) return '';
+  const date = dateValue instanceof Date ? dateValue : parseDateInput(dateValue);
+  if (!date || Number.isNaN(date.getTime())) return '';
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
   const year = date.getFullYear();
   return `${day}-${month}-${year}`;
 }
 
+function formatDateYYYYMMDD(dateValue: string | Date | null | undefined): string {
+  if (!dateValue) return '';
+  const date = dateValue instanceof Date ? dateValue : parseDateInput(dateValue);
+  if (!date || Number.isNaN(date.getTime())) return '';
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${year}-${month}-${day}`;
+}
+
+function formatDate(dateStr: string): string {
+  return formatDateDDMMYYYY(dateStr);
+}
+
 function formatDateOfBirth(date: any): string {
   if (!date) return '';
-  // If it's already a string (from DATE column), return it as-is
-  if (typeof date === 'string') return date;
-  // If it's a Date object, convert to YYYY-MM-DD format
-  if (date instanceof Date) {
-    return date.toISOString().split('T')[0];
+  if (typeof date === 'string') {
+    return formatDateDDMMYYYY(date);
   }
-  // Fallback: try to convert to Date
+  if (date instanceof Date) {
+    return formatDateDDMMYYYY(date);
+  }
   try {
-    return new Date(date).toISOString().split('T')[0];
+    return formatDateDDMMYYYY(new Date(date));
   } catch {
     return '';
   }
@@ -67,6 +119,8 @@ app.use(session({
 }));
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '../src/views'));
+app.locals.formatDateDDMMYYYY = formatDateDDMMYYYY;
+app.locals.formatDateYYYYMMDD = formatDateYYYYMMDD;
 
 // Middleware to pass loggedIn status to all views
 app.use((req, res, next) => {
@@ -74,6 +128,8 @@ app.use((req, res, next) => {
   res.locals.userName = req.session.userName || null;
   res.locals.userId = req.session.userId || null;
   res.locals.profilePhotoUrl = req.session.profilePhotoUrl || null;
+  res.locals.formatDateDDMMYYYY = formatDateDDMMYYYY;
+  res.locals.formatDateYYYYMMDD = formatDateYYYYMMDD;
   // Check if Firebase is configured
   res.locals.firebaseEnabled = !!(process.env.FIREBASE_API_KEY && process.env.FIREBASE_AUTH_DOMAIN && process.env.FIREBASE_PROJECT_ID);
   next();
@@ -2343,13 +2399,7 @@ async function main() {
         allTrips = await tripRepo.find({ where: { tribeId: In(tribeIds) } });
       }
       
-      // Helper to parse DD-MM-YYYY format
-      const parseDate = (dateStr: string): Date | null => {
-        if (!dateStr) return null;
-        const [day, month, year] = dateStr.split('-').map(Number);
-        const date = new Date(year, month - 1, day);
-        return date;
-      };
+      const parseDate = (dateStr: string): Date | null => parseDateInput(dateStr);
       
       // Count completed trips (end date < today)
       const tripsCount = allTrips.filter(trip => {
@@ -2472,7 +2522,21 @@ async function main() {
       }
       // Update address and personal info
       if (dateOfBirth && dateOfBirth.trim()) {
-        user.dateOfBirth = new Date(dateOfBirth);
+        const parsedDob = parseDateInput(dateOfBirth);
+        if (!parsedDob) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid date.'
+          });
+        }
+        const minDob = new Date(1960, 0, 1);
+        if (parsedDob < minDob) {
+          return res.status(400).json({
+            success: false,
+            message: 'Date of birth must be on or after 01-01-1960.'
+          });
+        }
+        user.dateOfBirth = parsedDob;
       }
       if (addressLine1 && addressLine1.trim()) {
         user.addressLine1 = addressLine1.trim();
@@ -3372,13 +3436,23 @@ async function main() {
       
       console.log('Final participantIds:', participantIds);
       
+      const normalizedStartDate = startDate ? formatDateDDMMYYYY(startDate) : '';
+      const normalizedEndDate = endDate ? formatDateDDMMYYYY(endDate) : '';
+
+      if (startDate && !normalizedStartDate) {
+        return res.redirect(`/create-trip/${tribeId}?error=${encodeURIComponent('Invalid start date')}`);
+      }
+      if (endDate && !normalizedEndDate) {
+        return res.redirect(`/create-trip/${tribeId}?error=${encodeURIComponent('Invalid end date')}`);
+      }
+
       const trip = new Trip();
       trip.name = name.trim();
       trip.description = description || '';
       trip.source = source;
       trip.destination = destination;
-      trip.startDate = startDate;
-      trip.endDate = endDate;
+      trip.startDate = normalizedStartDate;
+      trip.endDate = normalizedEndDate;
       trip.tribeId = tribeId;
       trip.creatorId = currentUser.id;
       trip.participants = JSON.stringify(participantIds);
@@ -3490,12 +3564,22 @@ async function main() {
         participantIds.push(trip.creatorId);
       }
       
+      const normalizedStartDate = startDate ? formatDateDDMMYYYY(startDate) : '';
+      const normalizedEndDate = endDate ? formatDateDDMMYYYY(endDate) : '';
+
+      if (startDate && !normalizedStartDate) {
+        return res.redirect(`/edit-trip/${tripId}`);
+      }
+      if (endDate && !normalizedEndDate) {
+        return res.redirect(`/edit-trip/${tripId}`);
+      }
+
       trip.name = name;
       trip.description = description || '';
       trip.source = source;
       trip.destination = destination;
-      trip.startDate = startDate;
-      trip.endDate = endDate;
+      trip.startDate = normalizedStartDate;
+      trip.endDate = normalizedEndDate;
       trip.participants = JSON.stringify(participantIds);
       
       await tripRepo.save(trip);
@@ -4944,11 +5028,16 @@ async function main() {
       if (user) participants.push({ id, name: user.name, share: share.toFixed(2) });
     }
     
+    const normalizedDate = date ? formatDateDDMMYYYY(date) : '';
+    if (date && !normalizedDate) {
+      return res.status(400).send('Invalid date format');
+    }
+
     // Save expense
     const expense = new Expense();
     expense.description = description;
     expense.amount = parseFloat(amount);
-    expense.date = date; // Keep as string (YYYY-MM-DD format)
+    expense.date = normalizedDate;
     expense.tripId = parseInt(tripId);
     expense.payerId = parseInt(payerId);
     expense.participants = JSON.stringify(allParticipants); // Convert array to JSON string
@@ -4970,7 +5059,7 @@ async function main() {
       return res.status(500).send('Error saving trip expense: ' + error.message);
     }
     
-    res.render('expense-result', { description, amount, date: formatDate(date), participants, tripId: parseInt(tripId), tribeId: trip.tribeId, tripName: trip.name, tribeName: trip.tribe.name });
+    res.render('expense-result', { description, amount, date: formatDate(normalizedDate), participants, tripId: parseInt(tripId), tribeId: trip.tribeId, tripName: trip.name, tribeName: trip.tribe.name });
   });
 
   app.post('/calculate-expense', async (req, res) => {
@@ -5028,11 +5117,16 @@ async function main() {
       const user = await userRepo.findOne({ where: { id } });
       if (user) participants.push({ id, name: user.name, share: share.toFixed(2) });
     }
+    const normalizedDate = date ? formatDateDDMMYYYY(date) : '';
+    if (date && !normalizedDate) {
+      return res.status(400).send('Invalid date format');
+    }
+
     // Save expense
     const expense = new Expense();
     expense.description = description;
     expense.amount = parseFloat(amount);
-    expense.date = date; // Keep as string (YYYY-MM-DD format)
+    expense.date = normalizedDate;
     expense.tribeId = tribe.id;
     expense.payerId = payerIdNum;
     expense.participants = JSON.stringify(allParticipants); // Convert array to JSON string
@@ -5053,7 +5147,7 @@ async function main() {
       console.error('Error saving expense:', error.message);
       return res.status(500).send('Error saving expense: ' + error.message);
     }
-    res.render('expense-result', { description, amount, date: formatDate(date), participants, tripId: null, tribeId: tribe.id, tribeName: tribe.name });
+    res.render('expense-result', { description, amount, date: formatDate(normalizedDate), participants, tripId: null, tribeId: tribe.id, tribeName: tribe.name });
   });
 
   app.get('/expense-list/:tribeId?', async (req, res) => {

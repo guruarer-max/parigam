@@ -20,15 +20,19 @@
       flex-direction: column;
       background-color: #f0f0f0;
       font-family: Arial, sans-serif;
-      min-height: 100vh;
     }
 
     main {
-      flex: 1;
+      flex: 1 1 auto;
       width: 100%;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 0;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      padding: 0 !important;
+      padding-bottom: var(--footer-height) !important;
+      margin: 0 !important;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .profile-container {
@@ -36,6 +40,8 @@
       margin: 0 auto;
       padding: 0;
       width: 100%;
+      display: flex;
+      flex-direction: column;
     }
 
     .profile-card {
@@ -652,6 +658,17 @@
 
 
     @media (max-width: 768px) {
+      body {
+        height: auto !important;
+        min-height: calc(100vh - var(--header-height)) !important;
+        overflow-y: auto !important;
+      }
+
+      main {
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+
       .profile-container {
         margin: 70px 0 20px;
         padding: 0;
@@ -959,11 +976,7 @@
           <div class="profile-hero-info-item">
             <div class="profile-hero-label">Member Since</div>
             <div class="profile-hero-value">
-              <%= new Date(user.createdAt).toLocaleDateString('en-US', { 
-                year: 'numeric', 
-                month: 'short', 
-                day: 'numeric' 
-              }) %>
+              <%= formatDateDDMMYYYY(user.createdAt) %>
             </div>
           </div>
           <div class="profile-hero-info-item">
@@ -980,11 +993,7 @@
             <div class="profile-hero-label">Date of Birth</div>
             <div class="profile-hero-value">
               <% if (user.dateOfBirth) { %>
-                <%= new Date(user.dateOfBirth).toLocaleDateString('en-US', { 
-                  year: 'numeric', 
-                  month: 'short', 
-                  day: 'numeric' 
-                }) %>
+                <%= formatDateDDMMYYYY(user.dateOfBirth) %>
               <% } else { %>
                 Not provided
               <% } %>

@@ -7,91 +7,86 @@
   <style>
     * { box-sizing: border-box; }
     
-    html {
-      height: 100%;
-      width: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
+    :root {
+      --header-height: 70px !important;
     }
 
-    body { 
-      height: 100%;
-      width: 100%;
-      margin: 0; 
-      padding: 0; 
-      display: flex; 
-      flex-direction: column;
-      overflow: hidden;
-      background-color: #f0f0f0; 
-      font-family: Arial, sans-serif;
+    .content { background: transparent; border-radius: 0; padding: 0 !important; box-shadow: none; margin: 0 auto !important; border: none; display: flex; flex-direction: column; gap: 0; width: 100%; max-width: var(--max-width); flex: 1; }
+    .trip-details-container { border: 3px solid #7B1FA2; padding: 2px 8px 8px 8px; border-radius: 6px; display: flex; flex-direction: column; gap: 6px; background: #F3E5F5; width: 100%; flex: 1; height: 100%; min-height: 0; }
+    .trip-details-title { font-size: 1.2em; font-weight: bold; color: #4A148C; margin: 0; padding: 2px 0; text-align: center; }
+    .trip-details-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .trip-details-cell { padding: 4px 8px; background: #B3E5FC; border-radius: 4px; border: 2px solid #0277BD; display: flex; align-items: center; justify-content: space-between; min-height: 24px; font-size: 0.75em; margin: 0; }
+    .trip-details-cell--wide { grid-column: span 2; }
+    .trip-details-label { font-weight: bold; color: #01579B; font-size: 0.65em; flex-shrink: 0; width: 40%; }
+    .trip-details-value--wrap { text-align: left; border-left: none; white-space: normal; }
+    .section { margin: 0; padding: 10px; border-radius: 6px; border: 3px solid #4CAF50; background: #F1F8E9; margin-top: 0; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .section-title { font-size: 0.9em; font-weight: bold; color: #1B5E20; margin: 0 0 6px 0; border-bottom: 2px solid #4CAF50; padding: 6px; border-radius: 4px; background: #C8E6C9; display: none; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 12px; border-radius: 6px; border: 2px dotted #FF9800; background: #FFF9C4; }
+    .description { color: #1A237E; font-size: 1em; line-height: 1.6; background: #E8EAF6; padding: 15px; border-radius: 6px; border-left: 5px solid #3F51B5; border: 2px solid #3F51B5; }
+    .participants-list { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 6px; row-gap: 2px; padding: 10px; border-radius: 4px; background: #F0F4C3; border: 2px solid #F57F17; margin: 0; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; max-height: 100%; align-content: start; }
+    .participant-item { padding: 8px 10px; border: 2px solid #4CAF50; border-radius: 4px; background: #F1F8E9; position: relative; display: flex; align-items: center; gap: 8px; height: 40px; flex-wrap: nowrap; flex-direction: row; justify-content: flex-start; }
+    .participant-avatar { width: 24px; height: 24px; border-radius: 3px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; border: 1px solid #FF6F00; font-size: 0.65em; }
+    .participant-avatar img { width: 100%; height: 100%; object-fit: cover; border: none; }
+    .participant-name { font-weight: 600; color: #1B5E20; margin: 0; flex: 1; padding: 0 6px; border-radius: 2px; background: transparent; border: none; font-size: 0.85em; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .participant-remove-form { display: flex; align-items: center; justify-content: center; margin: 0; height: 100%; flex-shrink: 0; }
+    .participant-remove-form .remove-btn { 
+      background-color: #FF9800 !important;
+      color: white !important;
+      border: none !important;
+      padding: 0 12px !important;
+      margin: 0 !important;
+      border-radius: 4px !important;
+      cursor: pointer !important;
+      font-size: 10px !important;
+      font-weight: bold !important;
+      font-family: inherit !important;
+      width: auto !important;
+      min-width: 72px !important;
+      flex-shrink: 0 !important;
+      height: 31.5px !important;
+      min-height: 31.5px !important;
+      max-height: 31.5px !important;
+      line-height: 31.5px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      vertical-align: middle !important;
+      text-align: center !important;
+      text-transform: none !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
     }
-    
-    h1 { color: #333; text-align: center; margin: 0; }
-    
-    /* Main container positioned between header and footer */
-    main { 
-      position: absolute;
-      top: 70px;
-      left: 0;
-      right: 0;
-      bottom: 70px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      min-height: 0;
-      padding: 20px;
-    }
-    
-    .content { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 20px; border: none; }
-    .trip-header { margin-bottom: 30px; border-bottom: 2px solid #FF9800; padding-bottom: 20px; padding-left: 0; border-left: none; margin-top: 0; padding-top: 0; }
-    .trip-name { font-size: 2em; font-weight: bold; color: #333; margin: 0 0 10px 0; padding: 0; border-radius: 4px; border: 2px dashed #2196F3; padding: 10px; margin-top: 0; }
-    .trip-meta { display: grid; grid-template-columns: 30% 70%; gap: 15px; margin-top: 15px; padding: 0; border-radius: 0; border: none; }
-    .meta-left-container { border: 2px dashed #9C27B0; padding: 15px; border-radius: 4px; display: flex; flex-direction: column; gap: 1px; }
-    .meta-right-container { border: 2px dashed #9C27B0; padding: 15px; border-radius: 4px; display: flex; flex-direction: column; gap: 1px; }
-    .meta-item { padding: 8px 12px; background: #f9f9f9; border-radius: 2px; border: 1px solid #00BCD4; display: flex; align-items: center; justify-content: space-between; height: 40px; }
-    .meta-label { font-weight: bold; color: #666; font-size: 0.85em; border-bottom: none; padding-bottom: 0; flex-shrink: 0; width: 40%; }
-    .meta-value { font-size: 1em; color: #333; margin-top: 0; padding: 0; border-radius: 2px; background: #FFF9C4; flex: 1; text-align: right; padding-right: 8px; }
-    .description-item { padding: 8px 12px; background: #f9f9f9; border-radius: 2px; border: 1px solid #00BCD4; border-left: 5px solid #3F51B5; display: flex; align-items: center; justify-content: space-between; height: 40px; }
-    .description-label { font-weight: bold; color: #666; font-size: 0.85em; flex-shrink: 0; width: 40%; }
-    .description-value { color: #555; font-size: 0.95em; line-height: 1.4; flex: 1; text-align: right; padding-right: 8px; background: #FFF9C4; border-radius: 2px; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .section { margin: 30px 0; padding: 15px; border-radius: 4px; border: 2px solid #E91E63; }
-    .section-title { font-size: 1.3em; font-weight: bold; color: #333; margin-bottom: 15px; border-bottom: 3px dashed #009688; padding-bottom: 10px; padding-top: 10px; background: #E8F5E9; padding: 10px; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 10px; border-radius: 4px; border: 2px dotted #FF9800; }
-    .description { color: #666; font-size: 1em; line-height: 1.6; background: #f9f9f9; padding: 15px; border-radius: 4px; border-left: 5px solid #3F51B5; }
-    .participants-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; padding: 0; border-radius: 0; background: transparent; border: none; }
-    .participant-item { padding: 8px 12px; border: 1px solid #FFEB3B; border-radius: 2px; background: #f9f9f9; position: relative; display: flex; align-items: center; gap: 8px; height: 40px; flex-wrap: nowrap; flex-direction: column; justify-content: center; }
-    .participant-avatar { width: 32px; height: 32px; border-radius: 3px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; border: 2px solid #FF5722; font-size: 0.8em; }
-    .participant-avatar img { width: 100%; height: 100%; object-fit: cover; border: 1px solid #FF1744; }
-    .participant-name { font-weight: 600; color: #333; margin: 0; flex: 1; padding: 0 5px; border-radius: 2px; background: #E1F5FE; border-left: 2px solid #0288D1; font-size: 0.85em; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .remove-btn { position: absolute; top: 5px; right: 5px; background: #d32f2f; color: white; border: none; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-size: 11px; }
-    .remove-btn:hover { background: #b71c1c; }
-    .empty-state { color: #999; text-align: center; padding: 20px; border-radius: 4px; background: #fafafa; }
-    .action-buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: nowrap; padding: 15px; border-radius: 4px; background: #FFFDE7; justify-content: center; align-items: center; border: 2px solid #FFC107; }
-    .btn { flex: 1; height: 50px; display: flex; align-items: center; justify-content: center; background: #FF9800; color: white; text-decoration: none; border-radius: 4px; border: 2px solid #FF6F00; cursor: pointer; font-size: 1em; white-space: nowrap; padding: 0 10px; }
-    .btn:hover { background: #F57C00; }
-    .btn-secondary { background: #666; border: 2px solid #424242; }
-    .btn-secondary:hover { background: #555; }
-    .btn-danger { background: #d32f2f; border: 2px solid #B71C1C; }
-    .btn-danger:hover { background: #b71c1c; }
-    .expense-item { padding: 15px; border: 2px solid #4CAF50; border-radius: 4px; margin-bottom: 10px; background: #f9f9f9; }
+    .participant-remove-form .remove-btn:hover { background: #F57C00 !important; }
+    .empty-state { color: #5D4037; text-align: center; padding: 12px; border-radius: 4px; background: #EFEBE9; border: 2px dashed #795548; margin: 0; font-size: 0.9em; }
+    .action-buttons { display: flex; gap: 6px; flex-wrap: nowrap; padding: 6px; border-radius: 0; background: #F1F8E9; justify-content: center; align-items: center; border-top: 3px solid #558B2F; position: static; width: 100%; box-sizing: border-box; margin-top: 0; }
+    .btn { flex: 1; height: 40px; display: flex; align-items: center; justify-content: center; background: #FF9800; color: white; text-decoration: none; border-radius: 4px; border: 2px solid #FF6F00; cursor: pointer; font-size: 0.8em; white-space: nowrap; padding: 0; font-weight: bold; }
+    .btn:hover { background: #F57C00; border-color: #E65100; }
+    .btn-secondary { background: #2196F3; border: 2px solid #1565C0; color: white; }
+    .btn-secondary:hover { background: #1976D2; border-color: #0D47A1; }
+    .btn-danger { background: #d32f2f; border: 2px solid #B71C1C; color: white; }
+    .btn-danger:hover { background: #b71c1c; border-color: #7F0000; }
+    .expense-item { padding: 15px; border: 3px solid #4CAF50; border-radius: 6px; margin-bottom: 10px; background: #F1F8E9; }
     .expense-header { display: flex; justify-content: space-between; align-items: start; border-bottom: 2px dotted #FF5722; padding-bottom: 10px; }
-    .expense-description { font-weight: bold; color: #333; font-size: 1.05em; background: #FFF3E0; padding: 5px; border-radius: 3px; }
-    .expense-details { font-size: 0.9em; color: #666; margin-top: 5px; background: #F1F8E9; padding: 5px; border-left: 3px solid #689F38; }
-    .expense-amount { font-size: 1.3em; font-weight: bold; color: #FF9800; background: #FFE0B2; padding: 8px; border-radius: 4px; border: 2px solid #FF6F00; }
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 20px; padding: 10px; border-radius: 4px; background: #FCE4EC; border: 2px dashed #9C27B0; }
-    .media-item { position: relative; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s ease; width: 100%; height: auto; border: 3px solid #E91E63; }
-    .media-item:hover { transform: scale(1.05); }
-    .media-item img, .media-item video { width: 100%; height: 120px; object-fit: cover; display: block; border: 2px solid #C2185B; }
-    .delete-btn { position: absolute; top: 5px; right: 5px; background: #d32f2f; color: white; border: none; padding: 2px 4px; border-radius: 3px; cursor: pointer; font-size: 9px; z-index: 10; font-weight: normal; }
+    .expense-description { font-weight: bold; color: #1B5E20; font-size: 1.05em; background: #FFF3E0; padding: 8px; border-radius: 4px; border: 2px solid #FF9800; }
+    .expense-details { font-size: 0.9em; color: #1B5E20; margin-top: 5px; background: #F1F8E9; padding: 8px; border-left: 4px solid #689F38; border: 2px solid #558B2F; }
+    .expense-amount { font-size: 1.3em; font-weight: bold; color: #D84315; background: #FFCCBC; padding: 10px; border-radius: 6px; border: 3px solid #BF360C; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 20px; padding: 15px; border-radius: 8px; background: #F3E5F5; border: 3px dashed #7B1FA2; }
+    .media-item { position: relative; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.2); cursor: pointer; transition: transform 0.2s ease; width: 100%; height: auto; border: 3px solid #C2185B; background: #FFEBEE; }
+    .media-item:hover { transform: scale(1.08); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .media-item img, .media-item video { width: 100%; height: 120px; object-fit: cover; display: block; border: 2px solid #AD1457; }
+    .delete-btn { position: absolute; top: 5px; right: 5px; background: #d32f2f; color: white; border: 2px solid #B71C1C; padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 10px; z-index: 10; font-weight: bold; }
     .delete-btn:hover { background: #b71c1c; }
-    .upload-form { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px; border: 1px solid #ddd; }
-    .upload-form label { display: block; margin-bottom: 10px; font-weight: bold; padding: 8px; border-radius: 3px; }
-    .upload-form input[type="file"] { padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 3px; background: white; }
-    .submit-btn { background: #FF9800; color: white; padding: 10px 20px; font-size: 1em; font-weight: normal; border: none; border-radius: 4px; cursor: pointer; }
-    .submit-btn:hover { background: #F57C00; }
-    .message { padding: 10px; margin: 10px 0; border-radius: 4px; border: 1px solid #ddd; }
-    .success { background: #d4edda; color: #155724; border: 1px solid #28a745; }
-    .error { background: #f8d7da; color: #721c24; border: 1px solid #dc3545; }
+    .upload-form { background: #E3F2FD; padding: 15px; border-radius: 6px; margin-top: 15px; border: 3px solid #1565C0; }
+    .upload-form label { display: block; margin-bottom: 10px; font-weight: bold; padding: 8px; border-radius: 4px; background: #BBDEFB; border-left: 4px solid #1565C0; color: #0D47A1; }
+    .upload-form input[type="file"] { padding: 10px; margin-bottom: 10px; border: 2px solid #1565C0; border-radius: 4px; background: #F5F5F5; color: #0D47A1; font-weight: 500; }
+    .submit-btn { background: #FF9800; color: white; padding: 12px 20px; font-size: 1em; font-weight: bold; border: 2px solid #FF6F00; border-radius: 6px; cursor: pointer; }
+    .submit-btn:hover { background: #F57C00; border-color: #E65100; }
+    .message { padding: 12px; margin: 10px 0; border-radius: 6px; border: 2px solid #ddd; background: #F5F5F5; }
+    .success { background: #C8E6C9; color: #1B5E20; border: 2px solid #388E3C; font-weight: bold; }
+    .error { background: #FFCDD2; color: #B71C1C; border: 2px solid #d32f2f; font-weight: bold; }
     .lightbox-modal {
       display: none;
       position: fixed;
@@ -100,7 +95,7 @@
       top: 0;
       width: 100%;
       height: 100%;
-      background-color: rgba(0, 0, 0, 0.9);
+      background-color: rgba(0, 0, 0, 0.95);
       animation: fadeIn 0.3s ease;
       border: 3px solid #FF00FF;
     }
@@ -118,8 +113,10 @@
       max-width: 90%;
       max-height: 90vh;
       animation: slideIn 0.3s ease;
-      border: 3px solid #00FF00;
+      border: 4px solid #00FF00;
       border-radius: 8px;
+      background: #1A1A1A;
+      padding: 10px;
     }
     @keyframes slideIn {
       from { transform: scale(0.8); opacity: 0; }
@@ -143,8 +140,9 @@
       transition: color 0.3s ease;
       background: #FF1744;
       border: 3px solid #FFF;
-      border-radius: 4px;
-      padding: 5px;
+      border-radius: 6px;
+      padding: 5px 10px;
+      z-index: 1001;
     }
     .lightbox-close:hover {
       color: #FFD700;
@@ -159,10 +157,11 @@
       cursor: pointer;
       user-select: none;
       transition: color 0.3s ease;
-      padding: 10px;
-      background: rgba(0, 0, 0, 0.6);
+      padding: 10px 15px;
+      background: rgba(0, 0, 0, 0.8);
       border: 3px solid #FFD700;
-      border-radius: 4px;
+      border-radius: 6px;
+      font-weight: bold;
     }
     .lightbox-prev {
       left: 10px;
@@ -172,40 +171,40 @@
     }
     .lightbox-nav:hover {
       color: #FFD700;
-      background: rgba(0, 0, 0, 0.9);
+      background: rgba(0, 0, 0, 0.95);
+      border-color: #FFC107;
     }
     .lightbox-info {
       color: white;
       text-align: center;
       margin-top: 10px;
       font-size: 14px;
-      background: rgba(0, 0, 0, 0.7);
-      padding: 10px;
+      background: rgba(0, 0, 0, 0.9);
+      padding: 12px;
       border: 2px solid #00BCD4;
-      border-radius: 4px;
+      border-radius: 6px;
+      font-weight: bold;
     }
 
     .user-header {
-      border: 3px solid red;
-      margin-bottom: 100px;
-      background: rgba(255, 0, 0, 0.1);
+      margin-bottom: 20px;
+      background: white;
     }
 
     .trip-details-container {
-      border: 3px solid green;
-      background: rgba(0, 255, 0, 0.05);
-      margin-top: 20px;
+      margin-top: 0;
     }
 
     /* Floating Action Button */
     .fab-container {
-      position: relative;
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
       display: flex;
-      justify-content: flex-end;
+      flex-direction: column;
       align-items: flex-end;
-      margin-top: 20px;
-      padding-right: 10px;
-      border: 3px solid #FF6B6B;
+      gap: 10px;
+      z-index: 9999;
     }
 
     .fab-button-wrapper {
@@ -214,21 +213,21 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      border: 3px solid #4ECDC4;
     }
 
     .fab-menu {
       display: none;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 10px;
-      background: white;
-      border-radius: 6px;
-      padding: 8px 6px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      min-width: 200px;
+      flex-direction: column-reverse;
+      gap: 12px;
+      background: #E3F2FD;
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
       z-index: 9999;
-      order: -1;
+      position: absolute;
+      bottom: 70px;
+      right: 0;
+      border: 3px solid #1565C0;
     }
 
     .fab-menu.open {
@@ -236,16 +235,16 @@
     }
 
     .fab-menu-item {
-      background: #FF9800;
-      border: none;
-      color: white;
+      background: #BBDEFB;
+      border: 2px solid #1565C0;
+      color: #0D47A1;
       padding: 18px 24px;
       border-radius: 6px;
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 17px;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
       transition: all 0.3s ease;
       cursor: pointer;
       display: flex;
@@ -254,15 +253,20 @@
     }
 
     .fab-menu-item:hover {
-      background: #FF9800;
+      background: #2196F3;
       color: white;
-      transform: translateX(-5px);
+      border-color: #0D47A1;
+      transform: translateX(-8px);
     }
 
     @media (max-width: 767px) {
       .fab-menu {
         gap: 6px;
         padding: 8px 6px;
+      }
+
+      .trip-details-cell--wide {
+        grid-column: span 1;
       }
 
       .fab-menu-item {
@@ -281,9 +285,9 @@
       min-height: 50px;
       max-width: 50px;
       max-height: 50px;
-      background: white;
-      border: 2px solid #FF9800;
-      color: #FF9800;
+      background: #FFE0B2;
+      border: 3px solid #FF9800;
+      color: #F57C00;
       border-radius: 50%;
       cursor: pointer;
       display: flex;
@@ -292,9 +296,46 @@
       position: relative;
       padding: 0;
       margin: 0;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
       font-size: 32px;
-      font-weight: 300;
+      font-weight: bold;
+      line-height: 1;
+      outline: none;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
+
+    .fab-button:active,
+    .fab-button:focus,
+    .fab-button:focus-visible {
+      width: 50px !important;
+      height: 50px !important;
+      min-width: 50px !important;
+      min-height: 50px !important;
+      max-width: 50px !important;
+      max-height: 50px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      outline: none !important;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+      border: 3px solid #FF6F00 !important;
+    }
+
+    .fab-button:hover {
+      color: white;
+      background: #FF9800;
+      border-color: #FF6F00;
+      width: 50px;
+      height: 50px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .fab-button.open {
+      color: white;
+      background: #FF9800;
+      border-color: #FF6F00;
+    }
       line-height: 1;
       outline: none;
       box-sizing: border-box;
@@ -333,13 +374,13 @@
     @media (max-width: 767px) {
       .fab-container {
         position: fixed !important;
-        bottom: 90px !important;
+        bottom: 80px !important;
         right: 20px !important;
         left: auto !important;
-        width: 50px !important;
+        width: 56px !important;
         height: auto !important;
-        min-width: 50px !important;
-        max-width: 50px !important;
+        min-width: 56px !important;
+        max-width: 56px !important;
         padding: 0 !important;
         margin: 0 !important;
         display: flex !important;
@@ -347,7 +388,7 @@
         align-items: center !important;
         gap: 10px !important;
         z-index: 9999 !important;
-        pointer-events: none !important;
+        pointer-events: auto !important;
         overflow: visible !important;
       }
 
@@ -395,45 +436,56 @@
     }
   </style>
 </head>
-<body>
-  <%- include('header.ejs') %>
+<body class="trip-details-page">
+  <%- include('header.ejs', { showTripHeader: true, tripName: trip.name, editLink: '/edit-trip/' + trip.id }) %>
   <main>
     <div class="content">
-      <div class="trip-header">
-        <h1 style="margin: 0; color: #FF9800;"><%= trip.name %></h1>
-        <div class="trip-meta">
-          <!-- Left Container: Trip Details and Description -->
-          <div class="meta-left-container">
-            <div class="meta-item">
-              <div class="meta-label">Source Location</div>
-              <div class="meta-value"><%= trip.source || 'N/A' %></div>
+        <div class="trip-details-title">Trip Details</div>
+        <div class="trip-details-container">
+          <div class="trip-details-row">
+            <div class="trip-details-cell">
+              <div class="trip-details-label">Source</div>
+              <div class="trip-details-value"><%= trip.source || 'N/A' %></div>
             </div>
-            <div class="meta-item">
-              <div class="meta-label">Destination</div>
-              <div class="meta-value"><%= trip.destination || 'N/A' %></div>
+            <div class="trip-details-cell">
+              <div class="trip-details-label">Destination</div>
+              <div class="trip-details-value"><%= trip.destination || 'N/A' %></div>
             </div>
-            <div class="meta-item">
-              <div class="meta-label">Tribe</div>
-              <div class="meta-value"><%= trip.tribe.name %></div>
+            <div class="trip-details-cell">
+              <div class="trip-details-label">Members</div>
+              <div class="trip-details-value"><%= participants ? participants.length : 0 %></div>
             </div>
-            <div class="meta-item">
-              <div class="meta-label">Start Date</div>
-              <div class="meta-value"><%= trip.startDate ? formatDateDDMMYYYY(trip.startDate) : 'N/A' %></div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-label">End Date</div>
-              <div class="meta-value"><%= trip.endDate ? formatDateDDMMYYYY(trip.endDate) : 'N/A' %></div>
-            </div>
-            <% if (trip.description) { %>
-            <div class="description-item">
-              <div class="description-label">Description</div>
-              <div class="description-value" title="<%= trip.description %>"><%= trip.description %></div>
-            </div>
-            <% } %>
           </div>
 
-          <!-- Right Container: Participants List -->
-          <div class="meta-right-container">
+          <div class="trip-details-row">
+            <div class="trip-details-cell">
+              <div class="trip-details-label">From Date</div>
+              <div class="trip-details-value"><%= trip.startDate ? formatDateDDMMYYYY(trip.startDate) : 'N/A' %></div>
+            </div>
+            <div class="trip-details-cell">
+              <div class="trip-details-label">To Date</div>
+              <div class="trip-details-value"><%= trip.endDate ? formatDateDDMMYYYY(trip.endDate) : 'N/A' %></div>
+            </div>
+            <div class="trip-details-cell">
+              <div class="trip-details-label">Trip Creator</div>
+              <div class="trip-details-value"><%= participants && participants.length > 0 ? participants[0].name : 'N/A' %></div>
+            </div>
+          </div>
+
+          <div class="trip-details-row">
+            <div class="trip-details-cell">
+              <div class="trip-details-label">Trip Name</div>
+              <div class="trip-details-value"><%= trip.name || 'N/A' %></div>
+            </div>
+            <div class="trip-details-cell trip-details-cell--wide">
+              <div class="trip-details-label">Description</div>
+              <div class="trip-details-value trip-details-value--wrap" title="<%= trip.description || 'N/A' %>"><%= trip.description || 'N/A' %></div>
+            </div>
+          </div>
+
+          <!-- Participants Table Card -->
+          <div class="section">
+            <div class="section-title">Trip Participants</div>
             <% if (participants && participants.length > 0) { %>
               <div class="participants-list">
                 <% participants.forEach((participant, index) => { %>
@@ -445,9 +497,10 @@
                         <%= participant.name.charAt(0).toUpperCase() %>
                       <% } %>
                     </div>
-                    <div class="participant-name" title="<%= participant.name %><%= index === 0 ? ' (Creator)' : '' %>">
-                      <%= participant.name %><% if (index === 0) { %> *<% } %>
-                    </div>
+                    <div class="participant-name"><%= participant.name %><% if (index === 0) { %> (Creator)<% } %></div>
+                    <form action="/remove-trip-participant/<%= trip.id %>/<%= participant.id %>" method="POST" class="participant-remove-form" onsubmit="return confirm('Remove this participant from the trip?');">
+                      <button type="submit" class="remove-btn">Remove</button>
+                    </form>
                   </div>
                 <% }); %>
               </div>
@@ -455,66 +508,31 @@
               <div class="empty-state">No participants</div>
             <% } %>
           </div>
-        </div>
-      </div>
 
-      <div class="section">
-        <div class="section-title">Trip Media</div>
-
-        <% if (tripMedia && tripMedia.length > 0) { %>
-          <div class="media-grid">
-            <% tripMedia.forEach((media, index) => { %>
-              <div class="media-item" data-index="<%= index %>" onclick="openLightbox(<%= index %>)">
-                <% if (media.fileType && media.fileType.startsWith('image')) { %>
-                  <img src="<%= media.fileUrl %>" alt="Trip photo">
-                <% } else { %>
-                  <video style="width: 100%; height: 150px; display: block;" crossorigin="anonymous">
-                    <source src="<%= media.fileUrl %>" type="<%= media.fileType %>">
-                    Your browser does not support the video tag.
-                  </video>
-                <% } %>
-                <div style="padding: 8px; background: #f0f0f0; font-size: 12px; color: #666;">
-                  <div>Uploaded by: <%= media.uploader ? media.uploader.name : 'Unknown' %></div>
-                </div>
-                <% if(currentUserId === media.uploadedBy || trip.creatorId === currentUserId) { %>
-                  <form action="/delete-trip-media/<%= trip.id %>" method="POST" style="display: inline;" onclick="event.stopPropagation();">
-                    <input type="hidden" name="mediaKey" value="<%= media.fileKey %>">
-                    <button type="submit" class="delete-btn">Delete</button>
-                  </form>
-                <% } %>
-              </div>
-            <% }); %>
+          <div class="action-buttons">
+            <a href="/tribe-trips/<%= trip.tribeId %>" class="btn btn-secondary">Back to Trips</a>
+            <a href="/edit-trip/<%= trip.id %>" class="btn">Edit Trip</a>
+            <a href="/trip-expense-list/<%= trip.id %>" class="btn">View Expenses</a>
+            <button onclick="confirmDeleteTrip()" class="btn btn-danger">Delete Trip</button>
           </div>
-        <% } else { %>
-          <div class="empty-state">No media uploaded yet.</div>
-        <% } %>
-      </div>
-
-      <div style="display: flex; justify-content: center; align-items: center; margin-top: 30px; gap: 10px; width: 100%; flex-wrap: wrap;">
-        <div class="action-buttons">
-          <a href="/tribe-trips/<%= trip.tribeId %>" class="btn btn-secondary">Back to Trips</a>
-          <a href="/edit-trip/<%= trip.id %>" class="btn">Edit Trip</a>
-          <a href="/trip-expense-list/<%= trip.id %>" class="btn">View Expenses</a>
-          <button onclick="confirmDeleteTrip()" class="btn btn-danger">Delete Trip</button>
         </div>
+    </div>
+  </main>
 
-        <div class="fab-container">
-          <div class="fab-button-wrapper">
-            <div class="fab-menu" id="fabMenu">
-              <a href="/trip-expenses/<%= trip.id %>" class="fab-menu-item">💰 Enter Expense</a>
-              <button class="fab-menu-item" onclick="document.getElementById('mediaInput').click(); closeFabMenu();" style="border: none; background: white; cursor: pointer; display: flex; align-items: center; gap: 8px;">📸 Upload Media</button>
-              <a href="/trip-tracking/<%= trip.id %>" class="fab-menu-item">📍 Track</a>
-              <a href="/set-location?trip=<%= trip.id %>" class="fab-menu-item">📍 Set Location</a>
-            </div>
-            <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
+      <div class="fab-container">
+        <div class="fab-button-wrapper">
+          <div class="fab-menu" id="fabMenu">
+            <a href="/trip-tracking/<%= trip.id %>" class="fab-menu-item">📍 Track</a>
+            <a href="/set-location?trip=<%= trip.id %>" class="fab-menu-item">📍 Set Location</a>
+            <a href="/upload-trip-media/<%= trip.id %>" class="fab-menu-item">📸 Media</a>
+            <a href="/trip-expenses/<%= trip.id %>" class="fab-menu-item">💰 Enter Expense</a>
           </div>
+          <button class="fab-button" id="fabButton" onclick="toggleFabMenu()">+</button>
         </div>
       </div>
 
       <input type="file" id="mediaInput" multiple accept="image/*,video/*" style="display: none;">
       <div id="uploadMessage"></div>
-    </div>
-  </main>
 
   <div id="lightboxModal" class="lightbox-modal">
     <div class="lightbox-content">
@@ -721,6 +739,73 @@
       if (this.files.length > 0) {
         uploadMedia();
       }
+    });
+
+    function debugRemoveButtonSizing(contextLabel) {
+      const buttons = document.querySelectorAll('.remove-btn');
+      console.group(`[REMOVE BTN DEBUG] ${contextLabel} | found=${buttons.length}`);
+
+      if (!buttons.length) {
+        console.warn('[REMOVE BTN DEBUG] No .remove-btn elements found on page');
+        console.groupEnd();
+        return;
+      }
+
+      buttons.forEach((button, index) => {
+        const styles = window.getComputedStyle(button);
+        const rect = button.getBoundingClientRect();
+        const parent = button.closest('.participant-item');
+        const parentStyles = parent ? window.getComputedStyle(parent) : null;
+
+        const targetHeight = 11.2;
+        const actualHeight = rect.height;
+        const heightDelta = Number((actualHeight - targetHeight).toFixed(3));
+
+        console.log(`[REMOVE BTN DEBUG #${index + 1}]`, {
+          text: button.textContent ? button.textContent.trim() : '',
+          targetHeightPx: targetHeight,
+          actualHeightPx: actualHeight,
+          deltaFromTargetPx: heightDelta,
+          offsetHeightPx: button.offsetHeight,
+          clientHeightPx: button.clientHeight,
+          computed: {
+            height: styles.height,
+            minHeight: styles.minHeight,
+            maxHeight: styles.maxHeight,
+            paddingTop: styles.paddingTop,
+            paddingBottom: styles.paddingBottom,
+            borderTopWidth: styles.borderTopWidth,
+            borderBottomWidth: styles.borderBottomWidth,
+            boxSizing: styles.boxSizing,
+            lineHeight: styles.lineHeight,
+            fontSize: styles.fontSize,
+            display: styles.display,
+            alignItems: styles.alignItems,
+            appearance: styles.appearance,
+            webkitAppearance: styles.getPropertyValue('-webkit-appearance')
+          },
+          parent: parentStyles
+            ? {
+                height: parentStyles.height,
+                alignItems: parentStyles.alignItems,
+                display: parentStyles.display
+              }
+            : null
+        });
+      });
+
+      console.groupEnd();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      debugRemoveButtonSizing('DOMContentLoaded');
+      window.setTimeout(function() {
+        debugRemoveButtonSizing('Post-Render 300ms');
+      }, 300);
+    });
+
+    window.addEventListener('resize', function() {
+      debugRemoveButtonSizing('Window Resize');
     });
     
     console.log('✅ trip-details.ejs loaded - DEBUG MODE ACTIVE');

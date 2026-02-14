@@ -114,9 +114,9 @@ body {
   flex-shrink: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
-  min-height: 70px !important;
-  max-height: 70px !important;
-  width: 100% !important;
+  min-height: 25px !important;
+  height: 32px;
+  font-size: 1.1em;
 }
 
 .header-container {
@@ -167,6 +167,50 @@ body {
   white-space: nowrap !important;
   flex-shrink: 0 !important;
   letter-spacing: 1px !important;
+}
+
+.header-title-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 2px !important;
+  line-height: 1 !important;
+}
+
+.header-trip-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 11px !important;
+}
+
+.header-trip-name {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  max-width: 260px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.header-edit-btn {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: white !important;
+  text-decoration: none !important;
+  padding: 2px 6px !important;
+  background: rgba(255, 111, 0, 0.8) !important;
+  border-radius: 4px !important;
+  transition: background 0.2s ease !important;
+  white-space: nowrap !important;
+}
+
+.header-edit-btn:hover {
+  background: rgba(255, 111, 0, 1) !important;
+}
+
+.main-header.trip-details-header {
+  height: var(--header-height) !important;
 }
 
 .header-icon-link {
@@ -366,7 +410,10 @@ main {
   margin-top: -3px;
   text-align: center;
   height: auto;
-  min-height: 50px;
+  min-height: 25px;
+  height: 32px;
+  font-size: 1.1em;
+  padding: 0 10px;
   outline: 5px dashed #0066FF !important;  /* BLUE: User header */
 }
 
@@ -465,6 +512,24 @@ main {
   outline: 3px dashed #0066FF !important;  /* BLUE: Column */
 }
 
+@media (min-width: 768px) {
+  main,
+  .user-header,
+  .tribes-container,
+  .container,
+  .tribe-item,
+  .tribe-info,
+  .tribe-actions,
+  .empty-state,
+  .content,
+  .page-content,
+  .flex-container,
+  .row,
+  .col {
+    outline: none !important;
+  }
+}
+
 /* Global Button Styles - Orange theme with centered text */
 button, .btn, input[type="submit"], input[type="button"] {
   background-color: #FF9800 !important;
@@ -502,6 +567,105 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
 
 .back-button:hover {
   background-color: #F57C00 !important;
+}
+
+/* Global Action Button Styling - Center aligned text */
+.action-btn {
+  padding: 0 !important;
+  height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  background-color: #FF9800 !important;
+  color: white !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  transition: background-color 0.3s ease !important;
+  font-size: 14px !important;
+}
+
+.action-btn:hover {
+  background-color: #F57C00 !important;
+}
+
+/* Global Floating Action Button Styling */
+.fab-container {
+  position: fixed !important;
+  bottom: 80px !important;
+  right: 20px !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 10px !important;
+}
+
+.fab-button {
+  position: relative !important;
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 50% !important;
+  background-color: #FF9800 !important;
+  color: white !important;
+  border: none !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25) !important;
+  transition: all 0.3s ease !important;
+  font-size: 28px !important;
+  z-index: 10000 !important;
+}
+
+.fab-button:hover {
+  background-color: #F57C00 !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35) !important;
+  transform: scale(1.1) !important;
+}
+
+.fab-menu {
+  display: none !important;
+  flex-direction: column-reverse !important;
+  gap: 6px !important;
+  background: white !important;
+  border-radius: 6px !important;
+  padding: 8px 6px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+  position: absolute !important;
+  bottom: 70px !important;
+  right: 0 !important;
+  z-index: 9999 !important;
+}
+
+.fab-menu.open {
+  display: flex !important;
+}
+
+.fab-menu-item {
+  background: #FF9800 !important;
+  border: none !important;
+  outline: none !important;
+  color: white !important;
+  padding: 10px 16px !important;
+  border-radius: 6px !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+  transition: all 0.3s ease !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.fab-menu-item:hover {
+  background: #FF9800 !important;
+  color: white !important;
+  transform: translateX(-5px) !important;
 }
 
 /* Mobile Bottom Navigation - Hidden by default, shown on mobile */

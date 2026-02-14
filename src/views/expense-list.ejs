@@ -5,30 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
-    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; }
-    h1 { color: #333; text-align: center; width: 100%; margin-top: 20px; }
-    .content { max-width: 1000px; width: 100%; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); overflow-x: auto; margin-bottom: 30px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-    th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-    th { background-color: #FF9800; color: white; font-weight: bold; position: sticky; top: 0; }
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; }
+    main { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 10px; gap: 10px; box-sizing: border-box; }
+    h1 { color: #333; text-align: center; width: 100%; margin: 5px 0; font-size: 1.3em; font-weight: 600; }
+    .header-section { width: 100%; background: white; padding: 10px; border-radius: 8px; box-shadow: 0 0 8px rgba(0,0,0,0.1); box-sizing: border-box; }
+    .export-options { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+    .export-group { display: flex; gap: 8px; align-items: center; }
+    .file-name-input { padding: 6px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; width: 150px; }
+    .content { width: 100%; background: white; padding: 10px; border-radius: 8px; box-shadow: 0 0 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; max-height: calc(100vh - 280px); min-height: 200px; box-sizing: border-box; overflow: hidden; }
+    table { width: max-content; min-width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 12px; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; white-space: nowrap; }
+    th { background-color: #FF9800; color: white; font-weight: bold; position: sticky; top: 0; z-index: 10; }
     tr:nth-child(even) { background-color: #f9f9f9; }
     tr:hover { background-color: #f5f5f5; }
     .amount { text-align: right; }
     .member-share { text-align: center; }
-    .button-section { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; font-size: 14px; font-weight: 500; color: white; }
+    .button-section { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 3px; }
+    .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; font-size: 13px; font-weight: 500; color: white; }
     .btn-primary { background-color: #FF9800; }
     .btn-primary:hover { background-color: #F57C00; }
     .btn-secondary { background-color: #2196F3; }
     .btn-secondary:hover { background-color: #1976D2; }
-    .empty-message { text-align: center; color: #999; padding: 40px 20px; font-size: 16px; }
+    .btn-export { background-color: #4CAF50; padding: 8px 12px; font-size: 12px; }
+    .btn-export:hover { background-color: #45a049; }
+    .btn-small { padding: 6px 12px; font-size: 12px; }
+    .empty-message { text-align: center; color: #999; padding: 20px; font-size: 14px; }
+    .table-wrapper { flex: 1; width: 100%; box-sizing: border-box; overflow-x: auto; overflow-y: auto; min-height: 0; padding-right: 6px; }
   </style>
 </head>
 <body>
   <%- include('header.ejs') %>
   <main>
-    <h1>Expense List - <%= tribe.name %></h1>
+    <div class="header-section">
+      <h1>Expense List - <%= tribe.name %></h1>
+      <div class="export-options">
+        <div class="export-group">
+          <input type="text" id="fileName" class="file-name-input" placeholder="Enter file name" value="expenses">
+        </div>
+        <button onclick="exportToExcel()" class="btn btn-export btn-small">📊 Export XLS</button>
+        <button onclick="exportToPDF()" class="btn btn-export btn-small">📄 Export PDF</button>
+      </div>
+    </div>
     <div class="content">
       <% 
         const formatDate = (dateStr) => {
@@ -43,7 +60,8 @@
       <% if (expenses.length === 0) { %>
         <div class="empty-message">No expenses recorded yet.</div>
       <% } else { %>
-        <table>
+        <div class="table-wrapper">
+          <table>
           <thead>
             <tr>
               <th>Date</th>
@@ -74,7 +92,8 @@
               </tr>
             <% }); %>
           </tbody>
-        </table>
+          </table>
+        </div>
       <% } %>
     </div>
     <div class="button-section">
@@ -83,5 +102,131 @@
     </div>
   </main>
   <%- include('footer.ejs') %>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    function getFileName() {
+      const fileName = document.getElementById('fileName').value || 'expenses';
+      return fileName.replace(/[^a-z0-9_-]/gi, '_');
+    }
+
+    function getTribeInfo() {
+      const h1 = document.querySelector('h1');
+      const titleText = h1 ? h1.innerText : 'Expense List';
+      const tribeName = titleText.replace('Expense List - ', '');
+      const exportDate = new Date().toLocaleDateString('en-IN');
+      return { tribeName, exportDate, titleText };
+    }
+
+    function exportToExcel() {
+      const fileName = getFileName();
+      const table = document.querySelector('table');
+      
+      if (!table) {
+        alert('No data to export');
+        return;
+      }
+
+      const { tribeName, exportDate, titleText } = getTribeInfo();
+      
+      // Get header row
+      const headerRow = table.querySelector('thead tr');
+      const headers = Array.from(headerRow.querySelectorAll('th')).map(th => th.innerText);
+      const numColumns = headers.length;
+      
+      // Get body rows
+      const bodyRows = Array.from(table.querySelectorAll('tbody tr')).map(tr => 
+        Array.from(tr.querySelectorAll('td')).map(td => td.innerText)
+      );
+
+      // Create worksheet data with headers
+      const wsData = [
+        [titleText],
+        ['Tribe Name:', tribeName],
+        ['Export Date:', exportDate],
+        [],
+        headers,
+        ...bodyRows
+      ];
+
+      // Create workbook
+      try {
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        
+        // Set column widths dynamically based on actual column count
+        ws['!cols'] = Array(numColumns).fill({}).map((_, idx) => {
+          if (idx === 0) return { wch: 15 }; // Date
+          if (idx === 1) return { wch: 25 }; // Description
+          if (idx === 2) return { wch: 15 }; // Amount
+          if (idx === 3) return { wch: 15 }; // Paid By
+          return { wch: 12 }; // Member shares
+        });
+
+        // Set row height for header
+        ws['!rows'] = [
+          { hpx: 20 }, // Title row
+          { hpx: 15 }, // Tribe Name row
+          { hpx: 15 }, // Export Date row
+          { hpx: 5 },  // Empty row
+          { hpx: 20 }  // Header row
+        ];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Expenses');
+        
+        // Write file
+        XLSX.writeFile(wb, `${fileName}.xlsx`);
+      } catch (error) {
+        console.error('Excel export error:', error);
+        alert('Error exporting to Excel: ' + error.message);
+      }
+    }
+
+    function exportToPDF() {
+      const fileName = getFileName();
+      const { tribeName, exportDate, titleText } = getTribeInfo();
+      
+      // Create a container for PDF content
+      const pdfContainer = document.createElement('div');
+      pdfContainer.style.padding = '10px';
+      pdfContainer.style.fontFamily = 'Arial, sans-serif';
+      
+      // Add header info
+      const headerInfo = document.createElement('div');
+      headerInfo.innerHTML = `
+        <div style="margin-bottom: 15px;">
+          <h2 style="margin: 5px 0; font-size: 16px;">${titleText}</h2>
+          <p style="margin: 3px 0; font-size: 12px;"><strong>Tribe:</strong> ${tribeName}</p>
+          <p style="margin: 3px 0; font-size: 12px;"><strong>Export Date:</strong> ${exportDate}</p>
+        </div>
+      `;
+      pdfContainer.appendChild(headerInfo);
+      
+      // Add table
+      const contentElement = document.querySelector('.content');
+      if (contentElement) {
+        const tableClone = contentElement.cloneNode(true);
+        pdfContainer.appendChild(tableClone);
+      }
+
+      const opt = {
+        margin: 8,
+        filename: `${fileName}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { orientation: 'landscape', unit: 'mm', format: 'a4' }
+      };
+
+      html2pdf().set(opt).from(pdfContainer).save();
+    }
+
+    // Set default file name from tribe and date
+    window.addEventListener('load', function() {
+      const { tribeName } = getTribeInfo();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('fileName').value = `${tribeName}_expenses_${today}`;
+    });
+  </script>
 </body>
 </html>

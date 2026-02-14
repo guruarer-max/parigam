@@ -9,10 +9,10 @@
     /* Upload Media Form - Compact */
     .upload-form-container {
       background: white;
-      padding: 12px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      margin-top: 20px;
+      padding: 0 !important;
+      border-radius: 0;
+      box-shadow: none;
+      margin-top: 0 !important;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -75,6 +75,45 @@
       height: 36px;
     }
 
+    .upload-form-container .upload-button {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      line-height: 1 !important;
+      padding: 0 18px !important;
+      margin: 0 !important;
+      margin-left: 8px !important;
+    }
+
+    .upload-form-container .media-back-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      line-height: 1 !important;
+      margin-right: 4px !important;
+      margin-left: 8px !important;
+      padding: 0 18px !important;
+    }
+
+    .upload-form-container .upload-controls {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      margin-left: auto !important;
+      margin-right: 0 !important;
+      flex-shrink: 0 !important;
+    }
+
+    .upload-form-container #uploadStatus {
+      order: 3;
+      flex: 0 0 100%;
+      width: 100%;
+      margin: 4px 0 0 0 !important;
+      white-space: normal !important;
+    }
+
     .upload-button:hover {
       background: #F57C00;
     }
@@ -116,38 +155,102 @@
       display: block;
     }
 
-    /* Media Grid */
+    /* Media Grid - Split into 80/20 layout */
     .media-grid-container {
-      margin-top: 30px;
-      max-height: 400px;
-      overflow-y: auto;
-      padding-right: 8px;
+      margin-top: 0 !important;
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+      margin: 0 !important;
       border: 3px solid #00BCD4;
-      padding: 12px;
-      border-radius: 6px;
+      gap: 0;
     }
 
-    .media-grid-container h2 {
-      margin: 0 0 20px 0;
-      color: #333;
-      font-size: 18px;
-      border: 2px solid #E91E63;
-      padding: 10px;
+    /* Slideshow area - 80% */
+    .slideshow-area {
+      flex: 0 0 80%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slideshow-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .slideshow-media {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .slideshow-empty {
+      text-align: center;
+      color: #999;
+    }
+
+    /* Thumbnail reel wrapper - outer container */
+    .thumbnail-reel-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Scroll button hover effects */
+    .thumbnail-scroll-btn:hover {
+      background: #F57C00 !important;
+      box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+    }
+
+    .thumbnail-scroll-btn:active {
+      transform: translateY(-50%) scale(0.95) !important;
+    }
+
+    .thumbnail-item {
+      flex: 0 0 auto;
+      width: 80px;
+      height: 80px;
       border-radius: 4px;
-      position: sticky;
-      top: 0;
-      background: #fff3e0;
-      z-index: 5;
+      overflow: hidden;
+      cursor: pointer;
+      border: 3px solid #999;
+      background: #ddd;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .thumbnail-item.active {
+      border-color: #FF9800;
+      transform: scale(1.05);
+    }
+
+    .thumbnail-item:hover {
+      border-color: #FF9800;
+      transform: scale(1.05);
+    }
+
+    .thumbnail-item img,
+    .thumbnail-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Hide old grid layout */
+    .media-grid-container h2 {
+      display: none;
     }
 
     .media-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 12px;
-      padding: 0;
-      border: 2px solid #009688;
-      padding: 12px;
-      border-radius: 4px;
+      display: none;
     }
 
     .media-item {
@@ -160,6 +263,7 @@
       background: #f0f0f0;
       transition: transform 0.2s, box-shadow 0.2s;
       border: 2px solid #673AB7;
+      display: none;
     }
 
     .media-item:hover {
@@ -242,6 +346,17 @@
       border: 2px dashed #BDBDBD;
       border-radius: 8px;
       background: #FAFAFA;
+      display: none;
+    }
+
+    .slideshow-empty {
+      text-align: center;
+      color: #999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
     }
 
     .empty-state-icon {
@@ -393,20 +508,81 @@
 
     main {
       border: 2px solid #A52A2A;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    body {
+      padding: 0 !important;
+    }
+
+    /* Action button styling */
+    button.action-btn, .action-btn {
+      padding: 0 !important;
+      height: 28px !important;
+      line-height: 28px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 11px !important;
     }
   </style>
 </head>
 <body>
   <%- include('header.ejs') %>
-  <main>
-    <div class="user-header">
-      <h1><%= tribe.name %> - Media</h1>
-    </div>
+  <main style="height: 100vh; display: flex; flex-direction: column; margin: 0; padding: 0; background: none;">
+    <!-- Page header removed -->
+    <!-- Green scrollable container with 80/20 layout -->
+    <div class="media-grid-container">
+      <!-- Slideshow Area (80%) -->
+      <div class="slideshow-area">
+        <div class="slideshow-container">
+          <% if (tribeMedia && tribeMedia.length > 0) { %>
+            <% const firstMedia = tribeMedia[0]; %>
+            <% if (firstMedia.fileType && firstMedia.fileType.startsWith('image')) { %>
+              <img id="slideshowImage" class="slideshow-media" src="<%= firstMedia.fileUrl %>" alt="Current">
+            <% } else if (firstMedia.fileType && firstMedia.fileType.startsWith('video')) { %>
+              <video id="slideshowVideo" class="slideshow-media" controls>
+                <source src="<%= firstMedia.fileUrl %>" type="<%= firstMedia.fileType %>">
+              </video>
+            <% } %>
+          <% } else { %>
+            <div class="slideshow-empty">
+              <div style="font-size: 48px; margin-bottom: 16px;">📷</div>
+              <p>No media uploaded yet</p>
+            </div>
+          <% } %>
+        </div>
+      </div>
 
-    <div class="tribe-members-section">
-      <!-- Media Gallery -->
-      <div class="media-grid-container">
-        <h2>Media (<span id="mediaCount"><%= tribeMedia ? tribeMedia.length : 0 %></span>)</h2>
+      <!-- Thumbnail Reel (20%) with Scroll Controls -->
+      <div class="thumbnail-reel-wrapper" style="flex: 0 0 20%; display: flex; align-items: center; background: #f5f5f5; border-top: 2px solid #00BCD4; gap: 0; position: relative;">
+        <!-- Left Scroll Button -->
+        <button class="thumbnail-scroll-btn thumbnail-scroll-left" onclick="scrollThumbnails(-1)" style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); background: #FF9800; color: white; border: none; width: 36px; height: 36px; border-radius: 4px; cursor: pointer; font-size: 18px; padding: 0; display: flex; align-items: center; justify-content: center; z-index: 10; font-weight: bold;">❮</button>
+        
+        <!-- Thumbnail Container -->
+        <div class="thumbnail-reel" id="thumbnailReel" style="flex: 1; display: flex; gap: 8px; padding: 8px 44px 8px 44px; overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth;">
+          <% if (tribeMedia && tribeMedia.length > 0) { %>
+            <% tribeMedia.forEach((media, index) => { %>
+              <div class="thumbnail-item <%= index === 0 ? 'active' : '' %>" onclick="switchToMedia(<%= index %>)">
+                <% if (media.fileType && media.fileType.startsWith('image')) { %>
+                  <img src="<%= media.fileUrl %>" alt="Thumb <%= index %>">
+                <% } else if (media.fileType && media.fileType.startsWith('video')) { %>
+                  <video style="width: 100%; height: 100%; object-fit: cover;">
+                    <source src="<%= media.fileUrl %>" type="<%= media.fileType %>">
+                  </video>
+                <% } %>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+        
+        <!-- Right Scroll Button -->
+        <button class="thumbnail-scroll-btn thumbnail-scroll-right" onclick="scrollThumbnails(1)" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); background: #FF9800; color: white; border: none; width: 36px; height: 36px; border-radius: 4px; cursor: pointer; font-size: 18px; padding: 0; display: flex; align-items: center; justify-content: center; z-index: 10; font-weight: bold;">❯</button>
+      </div>
+
+      <!-- Hidden grid for old layout (keeping for reference) -->
+      <div style="display: none;">
         <% if (tribeMedia && tribeMedia.length > 0) { %>
           <div class="media-grid" id="mediaGrid">
             <% tribeMedia.forEach((media, index) => { %>
@@ -427,43 +603,22 @@
               </div>
             <% }); %>
           </div>
-        <% } else { %>
-          <div class="empty-state">
-            <div class="empty-state-icon">📷</div>
-            <p>No media uploaded yet. Upload your first photo or video!</p>
-          </div>
         <% } %>
       </div>
-
-      <!-- Upload Form -->
-      <div class="upload-form-container">
-        <form id="mediaUploadForm" enctype="multipart/form-data">
-          <div class="form-group">
-            <label for="mediaFile">Select Photo or Video</label>
-            <input type="file" id="mediaFile" name="mediaFile" accept="image/*,video/*" required>
-          </div>
-          <button type="submit" class="upload-button">Upload Media</button>
-          <div id="uploadStatus" class="upload-status"></div>
-        </form>
-      </div>
     </div>
-
-    <!-- Action Buttons Section -->
-    <div class="action-section">
-      <a href="/edit-tribe/<%= tribe.id %>" class="btn">Back to Tribe</a>
+    <!-- Upload Form (now above footer, outside green container) -->
+    <div class="upload-form-container" style="display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding: 0 12px 0 12px; min-height: 44px; height: 44px; margin: 0;">
+      <form id="mediaUploadForm" enctype="multipart/form-data" style="display: flex; align-items: center; gap: 10px; flex: 1 1 auto; margin: 0;">
+        <label for="mediaFile" style="margin: 0 8px 0 0; font-weight: 600; font-size: 13px; white-space: nowrap;">Select Photo(s) or Video(s)</label>
+        <input type="file" id="mediaFile" name="mediaFile" accept="image/*,video/*" multiple style="flex: 1 1 0; min-width: 0; height: 28px; font-size: 13px; padding: 4px 8px; margin: 0; border-radius: 4px; border: 2px solid #4CAF50;">
+      </form>
+      <div class="upload-controls">
+        <button type="submit" form="mediaUploadForm" class="upload-button" style="height: 32px; min-width: 100px; font-size: 13px; padding: 0 18px; margin: 0; align-self: center;">Upload Media</button>
+        <a href="/edit-tribe/<%= tribe.id %>" class="btn media-back-btn" style="height: 32px; min-width: 100px; font-size: 13px; margin: 0; align-self: center; display: flex; align-items: center; justify-content: center; background: #eee; border: 2px solid #FF9800; border-radius: 4px; text-decoration: none; color: #333; font-weight: 600;">Back to Tribe</a>
+      </div>
+      <div id="uploadStatus" style="display: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; white-space: nowrap;"></div>
     </div>
   </main>
-
-  <!-- Lightbox Modal -->
-  <div id="lightboxModal" class="lightbox-modal">
-    <div class="lightbox-content">
-      <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
-      <div id="lightboxMediaContainer"></div>
-      <div class="lightbox-counter">
-        <span id="lightboxCounter"></span>
-      </div>
-    </div>
-  </div>
 
   <%- include('footer.ejs') %>
 
@@ -480,6 +635,45 @@
     ];
 
     let currentMediaIndex = 0;
+
+    function scrollThumbnails(direction) {
+      const reel = document.getElementById('thumbnailReel');
+      if (!reel) return;
+      
+      const scrollAmount = 250; // Scroll distance in pixels
+      const newScrollLeft = reel.scrollLeft + (direction * scrollAmount);
+      reel.scrollLeft = newScrollLeft;
+    }
+
+    function switchToMedia(index) {
+      currentMediaIndex = index;
+      const media = mediaList[index];
+      const slideshowContainer = document.querySelector('.slideshow-container');
+      
+      // Update active thumbnail
+      document.querySelectorAll('.thumbnail-item').forEach((thumb, i) => {
+        thumb.classList.toggle('active', i === index);
+      });
+
+      // Update slideshow display
+      slideshowContainer.innerHTML = '';
+      if (media.type.startsWith('image')) {
+        const img = document.createElement('img');
+        img.src = media.url;
+        img.alt = 'Current';
+        img.className = 'slideshow-media';
+        slideshowContainer.appendChild(img);
+      } else if (media.type.startsWith('video')) {
+        const video = document.createElement('video');
+        video.className = 'slideshow-media';
+        video.controls = true;
+        const source = document.createElement('source');
+        source.src = media.url;
+        source.type = media.type;
+        video.appendChild(source);
+        slideshowContainer.appendChild(video);
+      }
+    }
 
     function openLightbox(index) {
       currentMediaIndex = index;
@@ -540,50 +734,83 @@
       });
     }
 
-    // Upload form handler
+    // Upload form handler - supports multiple file uploads
     document.getElementById('mediaUploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       
       const fileInput = document.getElementById('mediaFile');
-      const file = fileInput.files[0];
+      const files = fileInput.files;
       const statusDiv = document.getElementById('uploadStatus');
       
-      if (!file) {
-        statusDiv.textContent = 'Please select a file';
+      if (files.length === 0) {
+        statusDiv.textContent = 'Please select at least one file';
         statusDiv.className = 'upload-status error';
+        statusDiv.style.display = 'block';
         return;
       }
 
-      const formData = new FormData();
-      formData.append('mediaFile', file);
-      formData.append('tribeId', <%= tribe.id %>);
-
       const uploadBtn = document.querySelector('.upload-button');
       uploadBtn.disabled = true;
-      statusDiv.textContent = 'Uploading...';
+      statusDiv.style.display = 'block';
+      statusDiv.textContent = `Uploading ${files.length} file(s)...`;
       statusDiv.className = 'upload-status info';
+      statusDiv.style.background = '#d1ecf1';
+      statusDiv.style.color = '#0c5460';
+      statusDiv.style.border = '1px solid #bee5eb';
 
       try {
-        const response = await fetch('/upload-tribe-media/<%= tribe.id %>', {
-          method: 'POST',
-          body: formData
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-          statusDiv.textContent = 'Media uploaded successfully!';
+        let successCount = 0;
+        let failCount = 0;
+
+        // Upload files one by one
+        for (let i = 0; i < files.length; i++) {
+          const formData = new FormData();
+          formData.append('mediaFile', files[i]);
+          formData.append('tribeId', <%= tribe.id %>);
+
+          try {
+            const response = await fetch('/upload-tribe-media/<%= tribe.id %>', {
+              method: 'POST',
+              body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+              successCount++;
+            } else {
+              failCount++;
+              console.error(`File ${i + 1} failed: ${data.message}`);
+            }
+          } catch (fileError) {
+            failCount++;
+            console.error(`File ${i + 1} error:`, fileError);
+          }
+        }
+
+        // Show results
+        if (failCount === 0) {
+          statusDiv.textContent = `${successCount} file(s) uploaded successfully!`;
           statusDiv.className = 'upload-status success';
+          statusDiv.style.background = '#d4edda';
+          statusDiv.style.color = '#155724';
+          statusDiv.style.border = '1px solid #c3e6cb';
           fileInput.value = '';
-          setTimeout(() => location.reload(), 1500);
+          setTimeout(() => location.reload(), 2000);
         } else {
-          statusDiv.textContent = data.message || 'Upload failed';
+          statusDiv.textContent = `${successCount} uploaded, ${failCount} failed`;
           statusDiv.className = 'upload-status error';
+          statusDiv.style.background = '#f8d7da';
+          statusDiv.style.color = '#721c24';
+          statusDiv.style.border = '1px solid #f5c6cb';
         }
       } catch (error) {
-        console.error('Error:', error);
+        console.error('Upload error:', error);
         statusDiv.textContent = 'An error occurred during upload';
         statusDiv.className = 'upload-status error';
+        statusDiv.style.background = '#f8d7da';
+        statusDiv.style.color = '#721c24';
+        statusDiv.style.border = '1px solid #f5c6cb';
       } finally {
         uploadBtn.disabled = false;
       }

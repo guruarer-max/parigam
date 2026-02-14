@@ -253,15 +253,19 @@
     /* Floating Action Button */
     .fab-container {
       position: fixed;
-      bottom: 90px;
+      bottom: 80px;
       right: 20px;
       left: auto;
       width: 50px;
-      height: 50px;
-      z-index: 1000;
+      height: auto;
+      z-index: 9999;
       pointer-events: none;
       padding: 0;
       overflow: visible;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
     
     .fab-container > * {
@@ -284,9 +288,9 @@
     
     .fab-menu {
       display: none;
-      position: fixed;
-      bottom: 160px;
-      right: 20px;
+      position: absolute;
+      bottom: 70px;
+      right: 0;
       flex-direction: column-reverse;
       gap: 6px;
       background: white;
@@ -326,6 +330,11 @@
     }
 
     @media (max-width: 767px) {
+      .fab-container {
+        bottom: 80px !important;
+        right: 20px !important;
+      }
+
       .fab-menu {
         gap: 6px;
         padding: 8px 6px;
@@ -423,18 +432,22 @@
 
       .fab-container {
         position: fixed !important;
-        bottom: 90px !important;
+        bottom: 80px !important;
         right: 20px !important;
         left: auto !important;
-        width: 50px !important;
-        height: 50px !important;
-        min-width: 50px !important;
-        max-width: 50px !important;
+        width: 56px !important;
+        height: auto !important;
+        min-width: 56px !important;
+        max-width: 56px !important;
         padding: 0 !important;
         margin: 0 !important;
-        z-index: 1000 !important;
-        pointer-events: none !important;
+        z-index: 9999 !important;
+        pointer-events: auto !important;
         overflow: visible !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 10px !important;
       }
 
       .fab-container > * {

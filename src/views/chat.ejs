@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en" style="overflow: hidden !important; height: 100% !important;">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +13,7 @@
       width: 100%;
       margin: 0;
       padding: 0;
-      overflow: hidden;
+      overflow: auto;
     }
 
     body { 
@@ -47,6 +47,8 @@
       flex: 1;
       overflow: hidden;
       background: white;
+      min-height: 0;
+      height: 100%;
     }
 
     .chat-header {
@@ -126,10 +128,10 @@
 
     .chat-list {
       flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       padding: 0;
-      display: block;
       min-height: 0;
       background: white;
     }
@@ -158,6 +160,9 @@
       overflow-y: auto;
       overflow-x: hidden;
       min-height: 0;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-bottom: calc(var(--footer-height, 60px) + env(safe-area-inset-bottom, 0px) + 12px);
     }
 
     .chat-item {
@@ -382,6 +387,10 @@
     }
 
     @media (max-width: 767px) {
+      html {
+        overflow: auto;
+      }
+
       .chat-header {
         padding: 0 15px;
         min-height: 50px;
@@ -408,14 +417,19 @@
 
       .chat-list {
         flex: 1;
+        display: flex;
+        flex-direction: column;
         min-height: 0;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
+        overflow: hidden;
       }
 
       .chat-list-items {
         overflow-y: auto;
+        overflow-x: hidden;
         min-height: 0;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        padding-bottom: calc(var(--footer-height, 60px) + env(safe-area-inset-bottom, 0px) + 16px);
       }
 
       /* Hide notification dots on mobile chat items */
@@ -455,9 +469,9 @@
       <input type="text" class="search-box" id="searchInput" placeholder="Search...">
     </div>
     <div class="filter-buttons">
-      <button class="filter-btn active" onclick="setFilter('friends')">Friends<span class="filter-badge-count" id="friends-badge">0</span></button>
-      <button class="filter-btn" onclick="setFilter('tribe')">Tribes<span class="filter-badge-count" id="tribe-badge">0</span></button>
-      <button class="filter-btn" onclick="setFilter('trip')">Trips<span class="filter-badge-count" id="trip-badge">0</span></button>
+      <button class="filter-btn active" onclick="setFilter('friends', event)">Friends<span class="filter-badge-count" id="friends-badge">0</span></button>
+      <button class="filter-btn" onclick="setFilter('tribe', event)">Tribes<span class="filter-badge-count" id="tribe-badge">0</span></button>
+      <button class="filter-btn" onclick="setFilter('trip', event)">Trips<span class="filter-badge-count" id="trip-badge">0</span></button>
     </div>
     <div class="chat-list">
       <div class="chat-list-items">
@@ -567,14 +581,19 @@
     
     let currentFilter = 'friends';
 
-    function setFilter(filterType) {
+    function setFilter(filterType, clickEvent) {
       currentFilter = filterType;
 
       // Update button states
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.classList.remove('active');
       });
-      event.target.classList.add('active');
+      const activeButton = clickEvent && clickEvent.currentTarget
+        ? clickEvent.currentTarget
+        : document.querySelector(`.filter-btn[onclick*=\"${filterType}\"]`);
+      if (activeButton) {
+        activeButton.classList.add('active');
+      }
 
       // Hide all sections
       document.getElementById('friends-section').style.display = 'none';
@@ -583,6 +602,11 @@
 
       // Show selected section
       document.getElementById(filterType + '-section').style.display = 'block';
+
+      const listItems = document.querySelector('.chat-list-items');
+      if (listItems) {
+        listItems.scrollTop = 0;
+      }
 
       // Reset search
       document.getElementById('searchInput').value = '';

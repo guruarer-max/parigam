@@ -27,7 +27,7 @@
     justify-content: center;
   }
 </style>
-<header class="main-header">
+<header class="main-header<% if (typeof showTripHeader !== 'undefined' && showTripHeader && tripName) { %> trip-details-header<% } %>">
   <div class="header-container">
     <% if(loggedIn) { %>
     <div class="header-icons-left">
@@ -57,7 +57,19 @@
     <% } %>
     <div class="header-logo-section">
       <img src="/uploads/Parigam_Logo.jpeg" alt="Parigam Logo" class="header-logo" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%2290%22 fill=%22%23FF9800%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2248%22 fill=%22white%22 font-weight=%22bold%22%3EP%3C/text%3E%3C/svg%3E'">
-      <span class="header-name">Parigam</span>
+      <% if (typeof showTripHeader !== 'undefined' && showTripHeader && tripName) { %>
+        <div class="header-title-stack">
+          <span class="header-name">Parigam</span>
+          <div class="header-trip-info">
+            <span class="header-trip-name" title="<%= tripName %>"><%= tripName %></span>
+            <% if (editLink) { %>
+              <a href="<%= editLink %>" class="header-edit-btn" title="Edit trip">✎ Edit</a>
+            <% } %>
+          </div>
+        </div>
+      <% } else { %>
+        <span class="header-name">Parigam</span>
+      <% } %>
     </div>
     <% if(loggedIn) { %>
     <div class="header-icons-right">
@@ -132,6 +144,30 @@
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
+  (function() {
+    const noop = function() {};
+    console.log = noop;
+    console.info = noop;
+    console.warn = noop;
+    console.debug = noop;
+    console.error = noop;
+
+    const cleanupStyle = document.createElement('style');
+    cleanupStyle.id = 'global-debug-cleanup';
+    cleanupStyle.textContent = `
+      html, body, main, .user-header, .tribes-container, .container, .tribe-item {
+        outline: none !important;
+      }
+      .layout-debug-panel { display: none !important; }
+    `;
+    document.head.appendChild(cleanupStyle);
+
+    window.enableLayoutDebug = noop;
+    window.disableLayoutDebug = noop;
+    window.toggleLayoutDebug = noop;
+    window.getLayoutInfo = noop;
+  })();
+
   // Global notification system for chat badge
   (function() {
     if (typeof io === 'undefined') return;

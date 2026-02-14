@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Upload Trip Media - Parigam</title>
+  <link rel="stylesheet" href="/views/styles.css">
+  <style>
+    .upload-form-container {
+      background: white;
+      padding: 0 !important;
+      border-radius: 0;
+      box-shadow: none;
+      margin-top: 0 !important;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border: 3px solid #FF5722;
+    }
+
+    .upload-form-container h2 {
+      display: none;
+    }
+
+    .form-group {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 2px solid #2196F3;
+      padding: 8px;
+      border-radius: 4px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0;
+      font-weight: 600;
+      color: #333;
+      font-size: 12px;
+      border: 1px solid #9C27B0;
+      padding: 4px;
+      border-radius: 2px;
+    }
+
+    .form-group input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      border: 3px solid #4CAF50;
+      border-radius: 4px;
+      font-size: 13px;
+      box-sizing: border-box;
+      cursor: pointer;
+    }
+
+    .form-group input[type="file"]:hover {
+      border-color: #FF9800;
+    }
+
+    .upload-button {
+      background: #FF9800;
+      color: white;
+      border: 3px solid #FF6F00;
+      padding: 8px 20px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+      white-space: nowrap;
+      height: 36px;
+    }
+
+    .upload-form-container .upload-button {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      line-height: 1 !important;
+      padding: 0 18px !important;
+      margin: 0 !important;
+      margin-left: 8px !important;
+    }
+
+    .upload-form-container .media-back-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      line-height: 1 !important;
+      margin-right: 4px !important;
+      margin-left: 8px !important;
+      padding: 0 18px !important;
+    }
+
+    .upload-form-container .upload-controls {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      margin-left: auto !important;
+      margin-right: 0 !important;
+      flex-shrink: 0 !important;
+    }
+
+    .upload-form-container #uploadStatus {
+      order: 3;
+      flex: 0 0 100%;
+      width: 100%;
+      margin: 4px 0 0 0 !important;
+      white-space: normal !important;
+    }
+
+    .upload-button:hover {
+      background: #F57C00;
+    }
+
+    .upload-button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .upload-status {
+      margin-top: 0;
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: none;
+      flex: 1;
+      min-width: 200px;
+      border: 2px solid #FFC107;
+    }
+
+    .upload-status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: block;
+    }
+
+    .upload-status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
+
+    .upload-status.info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+      display: block;
+    }
+
+    .media-grid-container {
+      margin-top: 0 !important;
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: 3px solid #00BCD4;
+      gap: 0;
+    }
+
+    .slideshow-area {
+      flex: 0 0 80%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slideshow-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .slideshow-media {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .slideshow-empty {
+      text-align: center;
+      color: #999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .thumbnail-reel-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thumbnail-scroll-btn:hover {
+      background: #F57C00 !important;
+      box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+    }
+
+    .thumbnail-scroll-btn:active {
+      transform: translateY(-50%) scale(0.95) !important;
+    }
+
+    .thumbnail-item {
+      flex: 0 0 auto;
+      width: 80px;
+      height: 80px;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 3px solid #999;
+      background: #ddd;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .thumbnail-item.active {
+      border-color: #FF9800;
+      transform: scale(1.05);
+    }
+
+    .thumbnail-item:hover {
+      border-color: #FF9800;
+      transform: scale(1.05);
+    }
+
+    .thumbnail-item img,
+    .thumbnail-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    main {
+      border: 2px solid #A52A2A;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    body {
+      padding: 0 !important;
+    }
+  </style>
+</head>
+<body>
+  <%- include('header.ejs') %>
+  <main style="height: 100vh; display: flex; flex-direction: column; margin: 0; padding: 0; background: none;">
+    <div class="media-grid-container">
+      <div class="slideshow-area">
+        <div class="slideshow-container">
+          <% if (tripMedia && tripMedia.length > 0) { %>
+            <% const firstMedia = tripMedia[0]; %>
+            <% if (firstMedia.fileType && firstMedia.fileType.startsWith('image')) { %>
+              <img id="slideshowImage" class="slideshow-media" src="<%= firstMedia.fileUrl %>" alt="Current">
+            <% } else if (firstMedia.fileType && firstMedia.fileType.startsWith('video')) { %>
+              <video id="slideshowVideo" class="slideshow-media" controls>
+                <source src="<%= firstMedia.fileUrl %>" type="<%= firstMedia.fileType %>">
+              </video>
+            <% } %>
+          <% } else { %>
+            <div class="slideshow-empty">
+              <div style="font-size: 48px; margin-bottom: 16px;">📷</div>
+              <p>No media uploaded yet</p>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="thumbnail-reel-wrapper" style="flex: 0 0 20%; display: flex; align-items: center; background: #f5f5f5; border-top: 2px solid #00BCD4; gap: 0; position: relative;">
+        <button class="thumbnail-scroll-btn thumbnail-scroll-left" onclick="scrollThumbnails(-1)" style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); background: #FF9800; color: white; border: none; width: 36px; height: 36px; border-radius: 4px; cursor: pointer; font-size: 18px; padding: 0; display: flex; align-items: center; justify-content: center; z-index: 10; font-weight: bold;">❮</button>
+
+        <div class="thumbnail-reel" id="thumbnailReel" style="flex: 1; display: flex; gap: 8px; padding: 8px 44px 8px 44px; overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth;">
+          <% if (tripMedia && tripMedia.length > 0) { %>
+            <% tripMedia.forEach((media, index) => { %>
+              <div class="thumbnail-item <%= index === 0 ? 'active' : '' %>" onclick="switchToMedia(<%= index %>)">
+                <% if (media.fileType && media.fileType.startsWith('image')) { %>
+                  <img src="<%= media.fileUrl %>" alt="Thumb <%= index %>">
+                <% } else if (media.fileType && media.fileType.startsWith('video')) { %>
+                  <video style="width: 100%; height: 100%; object-fit: cover;">
+                    <source src="<%= media.fileUrl %>" type="<%= media.fileType %>">
+                  </video>
+                <% } %>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+
+        <button class="thumbnail-scroll-btn thumbnail-scroll-right" onclick="scrollThumbnails(1)" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); background: #FF9800; color: white; border: none; width: 36px; height: 36px; border-radius: 4px; cursor: pointer; font-size: 18px; padding: 0; display: flex; align-items: center; justify-content: center; z-index: 10; font-weight: bold;">❯</button>
+      </div>
+    </div>
+
+    <div class="upload-form-container" style="display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding: 0 12px 0 12px; min-height: 44px; height: 44px; margin: 0;">
+      <form id="mediaUploadForm" enctype="multipart/form-data" style="display: flex; align-items: center; gap: 10px; flex: 1 1 auto; margin: 0;">
+        <label for="mediaFile" style="margin: 0 8px 0 0; font-weight: 600; font-size: 13px; white-space: nowrap;">Select Photo(s) or Video(s)</label>
+        <input type="file" id="mediaFile" name="mediaFile" accept="image/*,video/*" multiple style="flex: 1 1 0; min-width: 0; height: 28px; font-size: 13px; padding: 4px 8px; margin: 0; border-radius: 4px; border: 2px solid #4CAF50;">
+      </form>
+      <div class="upload-controls">
+        <button type="submit" form="mediaUploadForm" class="upload-button" style="height: 32px; min-width: 100px; font-size: 13px; padding: 0 18px; margin: 0; align-self: center;">Upload Media</button>
+        <a href="/trip/<%= trip.id %>" class="btn media-back-btn" style="height: 32px; min-width: 100px; font-size: 13px; margin: 0; align-self: center; display: flex; align-items: center; justify-content: center; background: #eee; border: 2px solid #FF9800; border-radius: 4px; text-decoration: none; color: #333; font-weight: 600;">Back to Trip</a>
+      </div>
+      <div id="uploadStatus" style="display: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; white-space: nowrap;"></div>
+    </div>
+  </main>
+
+  <%- include('footer.ejs') %>
+
+  <script>
+    const mediaList = [
+      <% tripMedia.forEach((media, index) => { %>
+        {
+          url: '<%= media.fileUrl %>',
+          type: '<%= media.fileType %>',
+          key: '<%= media.fileKey %>',
+          uploadedBy: '<%= media.uploadedBy %>'
+        }<%= index < tripMedia.length - 1 ? ',' : '' %>
+      <% }); %>
+    ];
+
+    let currentMediaIndex = 0;
+
+    function scrollThumbnails(direction) {
+      const reel = document.getElementById('thumbnailReel');
+      if (!reel) return;
+
+      const scrollAmount = 250;
+      const newScrollLeft = reel.scrollLeft + (direction * scrollAmount);
+      reel.scrollLeft = newScrollLeft;
+    }
+
+    function switchToMedia(index) {
+      currentMediaIndex = index;
+      const media = mediaList[index];
+      const slideshowContainer = document.querySelector('.slideshow-container');
+
+      document.querySelectorAll('.thumbnail-item').forEach((thumb, i) => {
+        thumb.classList.toggle('active', i === index);
+      });
+
+      slideshowContainer.innerHTML = '';
+      if (media.type.startsWith('image')) {
+        const img = document.createElement('img');
+        img.src = media.url;
+        img.alt = 'Current';
+        img.className = 'slideshow-media';
+        slideshowContainer.appendChild(img);
+      } else if (media.type.startsWith('video')) {
+        const video = document.createElement('video');
+        video.className = 'slideshow-media';
+        video.controls = true;
+        const source = document.createElement('source');
+        source.src = media.url;
+        source.type = media.type;
+        video.appendChild(source);
+        slideshowContainer.appendChild(video);
+      }
+    }
+
+    document.getElementById('mediaUploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const fileInput = document.getElementById('mediaFile');
+      const files = fileInput.files;
+      const statusDiv = document.getElementById('uploadStatus');
+
+      if (files.length === 0) {
+        statusDiv.textContent = 'Please select at least one file';
+        statusDiv.className = 'upload-status error';
+        statusDiv.style.display = 'block';
+        return;
+      }
+
+      const uploadBtn = document.querySelector('.upload-button');
+      uploadBtn.disabled = true;
+      statusDiv.style.display = 'block';
+      statusDiv.textContent = `Uploading ${files.length} file(s)...`;
+      statusDiv.className = 'upload-status info';
+      statusDiv.style.background = '#d1ecf1';
+      statusDiv.style.color = '#0c5460';
+      statusDiv.style.border = '1px solid #bee5eb';
+
+      try {
+        let successCount = 0;
+        let failCount = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          const formData = new FormData();
+          formData.append('media', files[i]);
+
+          try {
+            const response = await fetch('/upload-trip-media/<%= trip.id %>', {
+              method: 'POST',
+              body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+              successCount++;
+            } else {
+              failCount++;
+              console.error(`File ${i + 1} failed: ${data.message}`);
+            }
+          } catch (fileError) {
+            failCount++;
+            console.error(`File ${i + 1} error:`, fileError);
+          }
+        }
+
+        if (failCount === 0) {
+          statusDiv.textContent = `${successCount} file(s) uploaded successfully!`;
+          statusDiv.className = 'upload-status success';
+          statusDiv.style.background = '#d4edda';
+          statusDiv.style.color = '#155724';
+          statusDiv.style.border = '1px solid #c3e6cb';
+          fileInput.value = '';
+          setTimeout(() => location.reload(), 2000);
+        } else {
+          statusDiv.textContent = `${successCount} uploaded, ${failCount} failed`;
+          statusDiv.className = 'upload-status error';
+          statusDiv.style.background = '#f8d7da';
+          statusDiv.style.color = '#721c24';
+          statusDiv.style.border = '1px solid #f5c6cb';
+        }
+      } catch (error) {
+        console.error('Upload error:', error);
+        statusDiv.textContent = 'An error occurred during upload';
+        statusDiv.className = 'upload-status error';
+        statusDiv.style.background = '#f8d7da';
+        statusDiv.style.color = '#721c24';
+        statusDiv.style.border = '1px solid #f5c6cb';
+       } finally {
+         uploadBtn.disabled = false;
+       }
+     });
+   </script>
+ </body>
+ </html>

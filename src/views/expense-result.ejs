@@ -7,27 +7,21 @@
   <style>
     body { 
       font-family: Arial, sans-serif; 
-      background-color: #f0f0f0; 
-      margin: 0 !important; 
-      padding: 0 !important; 
-      display: flex; 
-      flex-direction: column; 
-      height: 100vh;
-      overflow: hidden;
+      background-color: #f0f0f0;
     }
     
     main { 
       flex: 1 !important;
+      width: 100% !important;
+      min-height: 0 !important;
       display: flex !important; 
       flex-direction: column !important; 
       align-items: center !important; 
-      justify-content: center !important; 
-      padding: 6px;
-      margin-top: 70px;
-      margin-bottom: 60px;
-      height: calc(100vh - 130px);
-      overflow: hidden;
-      box-sizing: border-box;
+      justify-content: flex-start !important; 
+      padding: 10px !important;
+      gap: 10px !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
     }
     
     h1 { 
@@ -35,28 +29,29 @@
       text-align: center; 
       width: 100% !important; 
       margin: 0 !important;
-      padding: 3px 0;
-      font-size: 19.36px;
+      padding: 8px 0 !important;
+      font-size: 1.3em !important;
+      font-weight: 600 !important;
       flex-shrink: 0;
-      margin-bottom: 10px !important;
     }
     
     .content { 
-      max-width: 70%;
-      width: 70% !important; 
-      background: white; 
-      padding: 10.56px; 
-      border-radius: 8px; 
-      border: 3px solid #FF9800; 
-      box-shadow: 0 0 10px rgba(0,0,0,0.1); 
-      margin: 10px auto !important;
-      flex: 0 1 auto;
+      width: 100% !important;
+      max-width: 800px;
+      background: white !important;
+      padding: 10px !important;
+      border-radius: 8px !important;
+      border: 3px solid #FF9800;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1) !important;
+      margin: 0 auto !important;
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
       overflow-y: auto;
       min-height: 0;
+      box-sizing: border-box;
     }
     
     .expense-details { 
@@ -92,10 +87,11 @@
       gap: 7.92px;
       justify-content: center;
       flex-wrap: nowrap;
-      width: 50%;
+      width: 100%;
+      max-width: 800px;
       flex-shrink: 0;
-      padding-bottom: 2.64px;
-      margin-top: 10px !important;
+      padding: 8px 0 !important;
+      margin: 0 auto !important;
       align-items: stretch;
     }
     
@@ -183,7 +179,7 @@
       <% if (tripId) { %>
         <a href="/trip-expense-list/<%= tripId %>">View Expense List</a>
         <a href="/trip-expenses/<%= tripId %>">Enter Another Expense</a>
-        <a href="/edit-tribe/<%= tribeId %>" class="back-button">Back to Tribe</a>
+        <a href="/tribe-trips/<%= tribeId %>" class="back-button">Back to Trips</a>
       <% } else { %>
         <a href="/expense-list/<%= tribeId %>">View Expense List</a>
         <a href="/page3/<%= tribeId %>">Enter Another Expense</a>

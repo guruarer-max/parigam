@@ -32,7 +32,7 @@
         <ul>
           <% members.forEach(member => { %>
             <li>
-              <div class="member-avatar" data-user-id="<%= member.user.id %>">
+              <div class="member-avatar clickable-avatar" data-name="<%= member.user.name %>" data-photo="<%= member.user.profilePhotoUrl || '' %>">
                 <% if (member.user.profilePhotoUrl) { %>
                   <img src="<%= member.user.profilePhotoUrl %>" alt="<%= member.user.name %>" onerror="this.src='/api/profile-photo/<%= member.user.id %>'; this.onerror=null;">
                 <% } else { %>

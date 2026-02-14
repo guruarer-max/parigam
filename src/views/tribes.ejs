@@ -501,9 +501,9 @@
   <main>
     <div class="user-header">
       <% if (typeof profilePhotoUrl !== 'undefined' && profilePhotoUrl) { %>
-        <img src="<%= profilePhotoUrl %>" alt="User" class="user-avatar" onerror="this.onerror=null; this.replaceWith(document.createElement('div')); this.className='user-avatar'; this.textContent='<%= user.name.charAt(0).toUpperCase() %>'">
+        <img src="<%= profilePhotoUrl %>" alt="User" class="user-avatar clickable-avatar" data-name="<%= user.name %>" data-photo="<%= profilePhotoUrl %>" onerror="this.onerror=null; this.replaceWith(document.createElement('div')); this.className='user-avatar clickable-avatar'; this.setAttribute('data-name', '<%= user.name %>'); this.textContent='<%= user.name.charAt(0).toUpperCase() %>'">
       <% } else { %>
-        <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+        <div class="user-avatar clickable-avatar" data-name="<%= user.name %>" data-photo=""><%= user.name.charAt(0).toUpperCase() %></div>
       <% } %>
       <h1><%= user.name %>'s Tribes</h1>
       <span class="tribe-name"><%= user.name %>'s Tribes</span>

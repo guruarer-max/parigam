@@ -40,7 +40,7 @@
               <% members.forEach(member => { %>
                 <div class="member-item">
                   <input type="checkbox" id="member_<%= member.id %>" name="members" value="<%= member.id %>">
-                  <div class="member-avatar">
+                  <div class="member-avatar clickable-avatar" data-name="<%= member.name %>" data-photo="<%= member.profilePhotoUrl || '' %>" onclick="event.stopPropagation(); openAvatarModal('<%= member.profilePhotoUrl || '' %>', '<%= member.name %>')">
                     <% if (member.profilePhotoUrl) { %>
                       <img src="<%= member.profilePhotoUrl %>" alt="<%= member.name %>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                       <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= member.name.charAt(0).toUpperCase() %></div>

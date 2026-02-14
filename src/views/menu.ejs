@@ -207,7 +207,7 @@
   <div class="main-container" id="mainContainer">
     <!-- Section 1: User Avatar and Welcome Message -->
     <div class="section section-1">
-      <div class="user-avatar">
+      <div class="user-avatar clickable-avatar" data-name="<%= userName %>" data-photo="<%= typeof profilePhotoUrl !== 'undefined' && profilePhotoUrl ? profilePhotoUrl : '' %>">
         <% if (typeof profilePhotoUrl !== 'undefined' && profilePhotoUrl) { %>
           <img src="<%= profilePhotoUrl %>" alt="<%= userName %>" onerror="this.onerror=null; this.parentElement.innerHTML='<%= (userName && userName.length > 0) ? userName.charAt(0).toUpperCase() : 'U' %>'">
         <% } else { %>

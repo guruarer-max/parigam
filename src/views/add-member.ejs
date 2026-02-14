@@ -162,7 +162,7 @@
             <% availableUsers.forEach(user => { %>
               <div class="user-item">
                 <div class="user-info">
-                  <div class="user-avatar" data-user-id="<%= user.id %>">
+                  <div class="user-avatar clickable-avatar" data-name="<%= user.name %>" data-photo="<%= user.profilePhotoUrl || '' %>">
                     <% if (user.profilePhotoUrl) { %>
                       <img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" onerror="this.src='/api/profile-photo/<%= user.id %>'; this.onerror=null;">
                     <% } else { %>

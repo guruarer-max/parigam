@@ -695,41 +695,6 @@ async function main() {
     }
   });
 
-  // Get user profile data for avatar popups
-  app.get('/api/user/profile/:userId', async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId, 10);
-      if (isNaN(userId)) {
-        return res.status(400).json({ error: 'Invalid user ID' });
-      }
-
-      const user = await userRepo.findOne({ where: { id: userId } });
-      if (!user) {
-        return res.status(404).json({ error: 'User not found' });
-      }
-
-      // Build profile photo URL
-      let profilePhotoUrl = '';
-      if (user.profilePhotoUrl) {
-        profilePhotoUrl = user.profilePhotoUrl.startsWith('http') 
-          ? user.profilePhotoUrl 
-          : `/api/profile-photo/${user.id}`;
-      }
-
-      res.json({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        description: user.description || '',
-        profilePhotoUrl: profilePhotoUrl,
-        hasProfilePhoto: !!user.profilePhotoUrl
-      });
-    } catch (error) {
-      console.error('Error fetching user profile:', error);
-      res.status(500).json({ error: 'Server error' });
-    }
-  });
-
   // Alias: /friends renders the friends page
   app.get('/friends', async (req, res) => {
     if (!req.session.loggedIn) {

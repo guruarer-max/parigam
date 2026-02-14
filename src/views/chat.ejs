@@ -480,7 +480,7 @@
           <% if (friends && friends.length > 0) { %>
             <% friends.forEach(u => { %>
               <div class="chat-item" onclick="startChat(<%= u.id %>)" data-user-id="<%= u.id %>" data-chat-id="<%= u.id %>">
-                <div class="chat-item-avatar" data-user-id="<%= u.id %>" onclick="event.stopPropagation();">
+                <div class="chat-item-avatar clickable-avatar" data-name="<%= u.name %>" data-photo="<%= u.profilePhotoUrl || '' %>" onclick="event.stopPropagation(); openAvatarModal('<%= u.profilePhotoUrl || '' %>', '<%= u.name %>')">
                   <% if (u.profilePhotoUrl) { %>
                     <img src="<%= u.profilePhotoUrl %>" alt="<%= u.name %>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                     <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= u.name.charAt(0).toUpperCase() %></div>

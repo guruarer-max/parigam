@@ -1,3 +1,13 @@
+<!-- Global Avatar Profile Popup Modal -->
+<div id="avatarProfileModal" class="avatar-modal-overlay">
+  <div class="avatar-modal-content">
+    <button class="avatar-modal-close" onclick="closeAvatarModal()">&times;</button>
+    <div class="avatar-modal-body">
+      <div class="avatar-modal-image" id="avatarModalImage"></div>
+    </div>
+  </div>
+</div>
+
 <footer class="main-footer">
   <div class="footer-container">
     <p>&copy; 2026 Parigam. All rights reserved.</p>
@@ -5,6 +15,49 @@
 </footer>
 
 <script>
+  // Global Avatar Modal Functions
+  function openAvatarModal(photoUrl, userName) {
+    const modal = document.getElementById('avatarProfileModal');
+    const imageContainer = document.getElementById('avatarModalImage');
+    
+    if (photoUrl) {
+      imageContainer.innerHTML = `<img src="${photoUrl}" alt="${userName || 'User Profile'}" onerror="this.onerror=null; this.src='/api/profile-photo/<%= typeof userId !== 'undefined' ? userId : 0 %>'">`;
+    } else {
+      const initials = userName ? userName.charAt(0).toUpperCase() : 'U';
+      imageContainer.innerHTML = `<div class="avatar-modal-placeholder">${initials}</div>`;
+    }
+    
+    modal.classList.add('active');
+  }
+
+  function closeAvatarModal() {
+    const modal = document.getElementById('avatarProfileModal');
+    modal.classList.remove('active');
+  }
+
+  // Close modal when clicking outside
+  document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('avatarProfileModal');
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeAvatarModal();
+        }
+      });
+    }
+
+    // Add click handlers to all clickable avatars
+    document.querySelectorAll('.clickable-avatar').forEach(avatar => {
+      avatar.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const photoUrl = avatar.dataset.photo || null;
+        const userName = avatar.dataset.name || 'User';
+        openAvatarModal(photoUrl, userName);
+      });
+    });
+  });
+
     // This script should be included in a global layout or on pages where notifications are relevant.
     document.addEventListener('DOMContentLoaded', () => {
       <% if (typeof user !== 'undefined' && user) { %>

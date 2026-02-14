@@ -490,7 +490,7 @@
               <div class="participants-list">
                 <% participants.forEach((participant, index) => { %>
                   <div class="participant-item">
-                    <div class="participant-avatar">
+                    <div class="participant-avatar" data-user-id="<%= participant.id %>">
                       <% if (participant.profilePhotoUrl) { %>
                         <img src="<%= participant.profilePhotoUrl %>" alt="<%= participant.name %>" onerror="this.src='/api/profile-photo/<%= participant.id %>'; this.onerror=null;">
                       <% } else { %>

@@ -27,7 +27,7 @@
     <ul>
       <% users.forEach(user => { %>
         <li>
-          <div class="user-avatar">
+          <div class="user-avatar" data-user-id="<%= user.id %>">
             <% if (user.profilePhotoUrl) { %>
               <img src="<%= user.profilePhotoUrl %>" alt="<%= user.name %>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
               <div style="display:none; width: 100%; height: 100%; align-items: center; justify-content: center;"><%= user.name.charAt(0).toUpperCase() %></div>

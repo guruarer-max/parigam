@@ -46,7 +46,7 @@
               <% participants.forEach(member => { %>
                 <div class="member-item">
                   <input type="checkbox" id="member_<%= member.id %>" name="members" value="<%= member.id %>">
-                  <div class="member-avatar">
+                  <div class="member-avatar" data-user-id="<%= member.id %>">
                     <% if (member.profilePhotoUrl) { %>
                       <img src="<%= member.profilePhotoUrl %>" alt="<%= member.name %>" onerror="this.src='/api/profile-photo/<%= member.id %>'; this.onerror=null;">
                     <% } else { %>

@@ -177,7 +177,7 @@
             <% members.forEach(member => { %>
               <div class="member-item">
                 <div class="member-info">
-                  <div class="member-avatar">
+                  <div class="member-avatar" data-user-id="<%= member.user.id %>">
                     <% if (member.user.profilePhotoUrl) { %>
                       <img src="<%= member.user.profilePhotoUrl %>" alt="<%= member.user.name %>" onerror="this.src='/api/profile-photo/<%= member.user.id %>'; this.onerror=null;">
                     <% } else { %>

@@ -35,13 +35,6 @@
  * --footer-height: 60px
  * --header-bg: #FF9800
  * --footer-bg: #FF9800
- * 
- * Debug Outlines (Color-coded layout visualization):
- * 🔴 body: RED dashed outline
- * 🟢 main: GREEN dashed outline
- * 🔵 .user-header: BLUE dashed outline
- * 🟠 .tribes-container: ORANGE dashed outline
- * 🟣 .tribe-item: PURPLE dashed outline
  * ═══════════════════════════════════════════════════════════════════════════════ */
 
 /* Consistent Header and Footer Styles */
@@ -56,7 +49,7 @@
   --footer-padding: 20px;
 }
 
-/* ========== DEFAULT PAGE LAYOUT - 60% CENTERED WITH DEBUG OUTLINES ========== */
+/* ========== DEFAULT PAGE LAYOUT - 60% CENTERED ========== */
 /* 
  * This is the GLOBAL DEFAULT layout applied to ALL pages
  * Any new page created will automatically use this layout
@@ -390,10 +383,9 @@ main {
   min-height: 0 !important;
   padding: 0 !important;
   position: relative !important;
-  outline: 5px dashed #00FF00 !important;  /* GREEN: Main container DEBUG */
 }
 
-/* DEFAULT: User header - 100% of body width with debug outline */
+/* DEFAULT: User header - 100% of body width */
 .user-header {
   position: relative;
   display: flex;
@@ -414,10 +406,9 @@ main {
   height: 32px;
   font-size: 1.1em;
   padding: 0 10px;
-  outline: 5px dashed #0066FF !important;  /* BLUE: User header */
 }
 
-/* DEFAULT: Tribes container - scrollable with debug outline */
+/* DEFAULT: Tribes container - scrollable */
 .tribes-container {
   border-radius: 0;
   padding-top: 0;
@@ -434,16 +425,14 @@ main {
   border: none;
   background: white;
   width: 100%;
-  outline: 5px dashed #FF6600 !important;  /* ORANGE: Tribes container */
 }
 
-/* DEFAULT: Generic container class with debug outline */
+/* DEFAULT: Generic container class */
 .container {
   width: 100% !important;
-  outline: 5px dashed #FF6600 !important;  /* ORANGE: Generic container */
 }
 
-/* DEFAULT: Tribe item - 50% width with debug outline */
+/* DEFAULT: Tribe item - 50% width */
 .tribe-item { 
   display: flex; 
   flex-direction: column;
@@ -456,78 +445,52 @@ main {
   border: none;
   width: calc(50% - 20px);
   max-width: 50%;
-  outline: 3px dashed #9900FF !important;  /* PURPLE: Tribe items */
 }
 
-/* DEFAULT: Tribe info - nested info with debug outline */
+/* DEFAULT: Tribe info - nested info */
 .tribe-info { 
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
   gap: 6px;
-  outline: 3px dashed #00CCFF !important;  /* CYAN: Tribe info */
 }
 
-/* DEFAULT: Tribe actions - flex layout with debug outline */
+/* DEFAULT: Tribe actions - flex layout */
 .tribe-actions { 
   display: flex; 
   gap: 10px;
-  outline: 3px dashed #00FF00 !important;  /* GREEN: Tribe actions */
 }
 
-/* DEFAULT: Empty state - full width with debug outline */
+/* DEFAULT: Empty state - full width */
 .empty-state { 
   text-align: center; 
   padding: 40px 20px; 
   color: #666;
-  outline: 5px dashed #FFB300 !important;  /* GOLD: Empty state */
 }
 
-/* DEFAULT: Generic content area with debug outline */
+/* DEFAULT: Generic content area */
 .content, .page-content {
   width: 100%;
-  outline: 5px dashed #9900FF !important;  /* PURPLE: Content area */
 }
 
-/* DEFAULT: Flex containers with debug outline */
+/* DEFAULT: Flex containers */
 .flex-container {
   display: flex !important;
   width: 100%;
-  outline: 3px dashed #FF00FF !important;  /* MAGENTA: Flex container */
 }
 
-/* DEFAULT: Row containers with debug outline */
+/* DEFAULT: Row containers */
 .row {
   display: flex;
   flex-direction: row;
   width: 100%;
-  outline: 3px dashed #00FF00 !important;  /* GREEN: Row */
 }
 
-/* DEFAULT: Column containers with debug outline */
+/* DEFAULT: Column containers */
 .col {
   display: flex;
   flex-direction: column;
-  outline: 3px dashed #0066FF !important;  /* BLUE: Column */
-}
-
-@media (min-width: 768px) {
-  main,
-  .user-header,
-  .tribes-container,
-  .container,
-  .tribe-item,
-  .tribe-info,
-  .tribe-actions,
-  .empty-state,
-  .content,
-  .page-content,
-  .flex-container,
-  .row,
-  .col {
-    outline: none !important;
-  }
 }
 
 /* Global Button Styles - Orange theme with centered text */

@@ -349,7 +349,7 @@
       position: relative;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: center;
       gap: 15px;
       padding: 8px 15px;
       background: white;
@@ -357,7 +357,7 @@
       z-index: 10;
       width: 100%;
       margin: 0;
-      text-align: left;
+      text-align: center;
       height: auto;
       min-height: 50px;
       box-sizing: border-box;
@@ -368,7 +368,7 @@
       flex: 1;
       font-size: 20px;
       display: block;
-      text-align: left;
+      text-align: center;
     }
 
     .user-avatar {
@@ -380,7 +380,7 @@
       flex-shrink: 0;
       background: #FF9800;
       color: white;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       font-weight: bold;
@@ -812,11 +812,6 @@
   <%- include('header.ejs') %>
   <main>
     <div class="user-header">
-      <% if (tribe.creator && tribe.creator.profilePhotoUrl) { %>
-        <img src="<%= tribe.creator.profilePhotoUrl %>" alt="User" class="user-avatar" onerror="this.onerror=null; this.replaceWith(document.createElement('div')); this.className='user-avatar'; this.textContent='<%= tribe.creator.name.charAt(0).toUpperCase() %>'">
-      <% } else if (tribe.creator) { %>
-        <div class="user-avatar"><%= tribe.creator.name.charAt(0).toUpperCase() %></div>
-      <% } %>
       <h1>Edit Tribe: <%= tribe.name %></h1>
     </div>
     <div class="tribe-members-section">

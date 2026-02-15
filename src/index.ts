@@ -4632,6 +4632,51 @@ async function main() {
     });
   });
 
+  app.get('/trip-media/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+
+    const tripId = parseInt(req.params.id);
+    const trip = await tripRepo.findOne({ where: { id: tripId }, relations: ['tribe'] });
+    if (!trip) {
+      return res.redirect('/tribes');
+    }
+
+    const isCreator = trip.creatorId === currentUser.id;
+    let isParticipant = false;
+    if (trip.participants) {
+      try {
+        const participantIds: number[] = JSON.parse(trip.participants);
+        isParticipant = participantIds.includes(currentUser.id);
+      } catch (e) {
+        isParticipant = false;
+      }
+    }
+
+    if (!isCreator && !isParticipant) {
+      return res.redirect(`/trip/${tripId}`);
+    }
+
+    const tripMedia = await tribeMediaRepo.find({
+      where: { tripId },
+      relations: ['uploader'],
+      order: { uploadedAt: 'DESC' }
+    });
+
+    res.render('upload-trip-media', {
+      trip,
+      tripMedia: tripMedia || [],
+      currentUserId: currentUser.id,
+      viewOnly: true
+    });
+  });
+
   app.get('/tribe-details/:id', async (req, res) => {
     if (!req.session.loggedIn) {
       return res.redirect('/');

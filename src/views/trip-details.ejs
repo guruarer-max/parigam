@@ -511,10 +511,10 @@
           </div>
 
           <div class="action-buttons">
-            <a href="/tribe-trips/<%= trip.tribeId %>" class="btn btn-secondary">Back to Trips</a>
+            <a href="/trip-media/<%= trip.id %>" class="btn">Media</a>
+            <a href="/tribe-trips/<%= trip.tribeId %>" class="btn">Back to Trips</a>
             <a href="/edit-trip/<%= trip.id %>" class="btn">Edit Trip</a>
             <a href="/trip-expense-list/<%= trip.id %>" class="btn">View Expenses</a>
-            <button onclick="confirmDeleteTrip()" class="btn btn-danger">Delete Trip</button>
           </div>
         </div>
     </div>

@@ -36,17 +36,8 @@
 <body>
   <%- include('header.ejs') %>
   <main>
-    <div class="header-section">
-      <h1>Expense List - <%= tripName %></h1>
-      <div class="export-options">
-        <div class="export-group">
-          <input type="text" id="fileName" class="file-name-input" placeholder="Enter file name" value="expenses">
-        </div>
-        <button onclick="exportToExcel()" class="btn btn-export btn-small">📊 Export XLS</button>
-        <button onclick="exportToPDF()" class="btn btn-export btn-small">📄 Export PDF</button>
-      </div>
-    </div>
-    <div class="content">
+    <h1 class="page-header">Expense List - <%= tripName %></h1>
+    <div class="page-content">
       <% 
         const formatDate = (dateStr) => {
           const date = new Date(dateStr);
@@ -101,6 +92,9 @@
       <% } %>
     </div>
     <div class="button-section">
+      <input type="text" id="fileName" class="file-name-input" placeholder="Enter file name" value="expenses" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; flex: 0 1 auto;">
+      <button onclick="exportToExcel()" class="btn btn-primary" style="flex: 0 1 auto; padding: 8px 16px;">📊 Export XLS</button>
+      <button onclick="exportToPDF()" class="btn btn-primary" style="flex: 0 1 auto; padding: 8px 16px;">📄 Export PDF</button>
       <a href="/trip-expenses/<%= tripId %>" class="btn btn-primary">+ Enter New Expense</a>
       <a href="/trip/<%= tripId %>" class="btn btn-secondary">Back to Trip</a>
     </div>

@@ -1637,9 +1637,90 @@ html.debug-enabled .message {
 
 /* ═══════════════════════════════════════════════════════════════════════════════
  * Layout Debug JavaScript API (Run in browser console)
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * STANDARDIZED PAGE LAYOUT - 3-PART STRUCTURE
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * 
+ * All pages should follow this structure:
+ * 
+ * <main>
+ *   <h1 class="page-header">Title</h1>  <!-- or .page-title -->
+ *   <div class="page-content">           <!-- Main content area, scrollable -->
+ *     <!-- Your content here -->
+ *   </div>
+ *   <div class="button-section">         <!-- Action buttons at bottom -->
+ *     <a href="#" class="btn">Action</a>
+ *   </div>
+ * </main>
+ * 
+ * CSS CLASSES:
+ * - main: Flex container for 3-part layout
+ * - .page-header: Title area (flex-shrink: 0)
+ * - .page-content: Content area (flex: 1, scrollable)
+ * - .button-section: Action buttons (flex-shrink: 0)
  * ═══════════════════════════════════════════════════════════════════════════════ */
 
-/* Note: The following functions are initialized via inline script in layout-debug.js
+/* Main container for 3-part layout */
+main {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  padding: 10px !important;
+  gap: 10px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+
+/* Page header/title area - does not shrink */
+.page-header, h1 {
+  flex-shrink: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 8px 0 !important;
+  color: #333 !important;
+  text-align: center !important;
+  font-size: 1.3em !important;
+  font-weight: 600 !important;
+}
+
+/* Main content area - takes available space and scrolls if needed */
+.page-content, .content {
+  flex: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  background: white !important;
+  padding: 10px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 0 8px rgba(0,0,0,0.1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+
+/* Action buttons area - fixed at bottom, does not shrink */
+.button-section {
+  flex-shrink: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  gap: 8px !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  padding: 8px 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * Note: The following functions are initialized via inline script in layout-debug.js
  * or can be injected when this stylesheet loads
  * 
  * Available Commands:

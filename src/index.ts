@@ -3093,41 +3093,46 @@ async function main() {
     res.set('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
     res.set('Pragma', 'no-cache');
     res.set('Expires', '0');
+    
+    const perfStart = Date.now();
+    
     const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
     if (!currentUser) {
       return res.redirect('/');
     }
+    console.log(`[/tribes] T1 - User lookup: ${Date.now() - perfStart}ms`);
     
-    // Get tribes where user is creator
-    const createdTribes = await tribeRepo.find({ where: { creatorId: currentUser.id }, relations: ['members', 'members.user'] });
-    
-    // Get tribes where user is a member
-    const memberTribes = await tribeMemberRepo.find({ where: { userId: currentUser.id }, relations: ['tribe', 'tribe.members', 'tribe.members.user'] });
-    
-    // Combine tribes and remove duplicates using Set
-    const tribeIdSet = new Set<number>();
-    const allTribes: any[] = [];
-    
-    createdTribes.forEach(tribe => {
-      if (!tribeIdSet.has(tribe.id)) {
-        tribeIdSet.add(tribe.id);
-        allTribes.push(tribe);
-      }
+    // Get tribe IDs: created and member
+    const t2Start = Date.now();
+    const createdTribeIds = await tribeRepo.find({ 
+      where: { creatorId: currentUser.id },
+      select: ['id']
+    });
+    const membershipRecords = await tribeMemberRepo.find({ 
+      where: { userId: currentUser.id },
+      select: ['tribeId']
     });
     
-    memberTribes.forEach(tm => {
-      if (!tribeIdSet.has(tm.tribe.id)) {
-        tribeIdSet.add(tm.tribe.id);
-        allTribes.push(tm.tribe);
-      }
-    });
+    const allTribeIds = [...new Set([
+      ...createdTribeIds.map(t => t.id),
+      ...membershipRecords.map(m => m.tribeId)
+    ])];
+    console.log(`[/tribes] T2 - Get tribe IDs: ${Date.now() - t2Start}ms (found ${allTribeIds.length} tribes)`);
     
-    // Sort by creation date - latest on top
-    allTribes.sort((a, b) => {
-      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return dateB - dateA; // Latest first
-    });
+    // Load all tribes with their members in one query
+    const t3Start = Date.now();
+    const allTribes = allTribeIds.length > 0
+      ? await tribeRepo.find({ 
+          where: { id: In(allTribeIds) },
+          relations: ['members', 'members.user']
+        })
+      : [];
+    console.log(`[/tribes] T3 - Load tribes with members: ${Date.now() - t3Start}ms`);
+    
+    // Sort by ID descending (newer tribes tend to have higher IDs)
+    allTribes.sort((a, b) => b.id - a.id);
+    
+    console.log(`[/tribes] TOTAL TIME: ${Date.now() - perfStart}ms`);
     
     res.render('tribes', { 
       tribes: allTribes,

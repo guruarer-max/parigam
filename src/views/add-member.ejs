@@ -26,16 +26,7 @@
       flex-shrink: 0 !important;
     }
 
-    .layout-wrapper {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      overflow: hidden;
-    }
-
-    .content {
+    .page-content {
       flex: 1;
       width: 100%;
       background: white !important;
@@ -151,11 +142,10 @@
 <body>
   <%- include('header.ejs') %>
   <main>
-    <h1>Add Tribe Member</h1>
+    <h1 class="page-header">Add Tribe Member</h1>
 
-    <div class="layout-wrapper">
-      <div class="content">
-        <div id="message" class="message" style="display: none;"></div>
+    <div class="page-content">
+      <div id="message" class="message" style="display: none;"></div>
 
         <% if(availableUsers && availableUsers.length > 0) { %>
           <div class="user-list">
@@ -180,11 +170,10 @@
             <p>No users available to add. All users are already members of this tribe.</p>
           </div>
         <% } %>
-      </div>
+    </div>
 
-      <div class="back-button-section">
-        <a href="/edit-tribe/<%= tribe.id %>" class="btn">Back to Tribe</a>
-      </div>
+    <div class="button-section">
+      <a href="/edit-tribe/<%= tribe.id %>" class="btn btn-secondary">Back to Tribe</a>
     </div>
   </main>
 

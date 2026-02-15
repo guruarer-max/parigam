@@ -27,55 +27,62 @@
       font-family: Arial, sans-serif !important;
     }
     
-    h1 { color: #333; text-align: center; margin: 0; padding: 8px 0; font-size: 1.3em; font-weight: 600; }
+    h1 { 
+      color: #333; 
+      text-align: center; 
+      margin: 0;
+      font-size: 1.3em;
+      padding: 8px 0;
+    }
+    
+    body {
+      padding: 10px;
+    }
     
     /* Main container positioned between header and footer - DEBUG: Dashed Blue Border */
     main { 
-      flex: 1 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      overflow: hidden !important;
-      min-height: 0 !important;
-      padding: 10px !important;
-      gap: 10px !important;
-      position: relative !important;
-      width: 100% !important;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+      padding: 10px;
+      position: relative;
+      gap: 10px;
     }
     
     /* Page header/title area - DEBUG: Solid Red Border */
     .page-header {
-      position: relative !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: flex-start !important;
-      gap: 15px !important;
-      padding: 8px 15px !important;
-      background: white !important;
-      flex-shrink: 0 !important;
-      z-index: 10 !important;
-      width: 100% !important;
-      margin: 0 !important;
-      text-align: left !important;
-      height: auto !important;
-      min-height: 50px !important;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 15px;
+      padding: 8px 15px;
+      background: white;
+      flex-shrink: 0;
+      z-index: 10;
+      margin: 0;
+      text-align: left;
+      height: auto;
+      min-height: 50px;
     }
 
     /* Backward compatibility alias - same as page-header */
     .user-header {
-      position: relative !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: flex-start !important;
-      gap: 15px !important;
-      padding: 8px 15px !important;
-      background: white !important;
-      flex-shrink: 0 !important;
-      z-index: 10 !important;
-      width: 100% !important;
-      margin: 0 !important;
-      text-align: left !important;
-      height: auto !important;
-      min-height: 50px !important;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 15px;
+      padding: 8px 15px;
+      background: white;
+      flex-shrink: 0;
+      z-index: 10;
+      margin: 0;
+      text-align: left;
+      height: auto;
+      min-height: 50px;
     }
     
     .page-header img,

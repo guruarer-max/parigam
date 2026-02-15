@@ -1538,6 +1538,15 @@ html.debug-enabled .message {
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  min-height: 50px !important;
+  max-width: 50px !important;
+  max-height: 50px !important;
+  flex-shrink: 0 !important;
+  flex-grow: 0 !important;
+  flex-basis: 50px !important;
 }
 
 .clickable-avatar:hover {

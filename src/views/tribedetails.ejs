@@ -5,52 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
-    body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
-    main { flex: 1; }
-    h1 { color: #333; text-align: center; }
-    .content { max-width: 800px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-    ul { list-style: none; padding: 0; }
-    li { padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 12px; }
-    li:last-child { border-bottom: none; }
-    .member-avatar { width: 40px; height: 40px; border-radius: 8px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
-    .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .member-info { flex: 1; }
-    .member-name { font-weight: 600; color: #333; margin: 0; }
-    .member-email { font-size: 12px; color: #666; margin: 4px 0 0; }
-    a { display: block; text-align: center; margin-top: 20px; color: #2196F3; text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f5f5f5; min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; -webkit-touch-callout: none; user-select: none; }
+    main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 100%; overflow-y: auto; background: white; }
+    .page-header { width: 100%; padding: 8px 12px; background: white; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14px; color: #333; border-bottom: 1px solid #e0e0e0; }
+    .tribe-details-section { padding: 0; display: flex; flex-direction: column; }
+    .tribe-members-section { width: 100%; margin: 0 auto; padding: 0; display: flex; flex-direction: column; flex: 1; }
+    .tribe-members-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; padding: 0; margin: 0; background: white; }
+    .user-card { padding: 12px; border-bottom: 1px solid #f0f0f0; border-right: 1px solid #f0f0f0; background: white; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .user-card:nth-child(odd) { border-right: none; }
+    .user-avatar { width: 50px; height: 50px; border-radius: 8px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; overflow: hidden; font-size: 18px; }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .user-info { flex: 1; width: 100%; }
+    .user-name { font-weight: 600; color: #333; font-size: 13px; margin: 0; }
+    .user-email { font-size: 11px; color: #666; margin: 2px 0 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .action-section { width: 100%; display: flex; gap: 0; padding: 0; margin: 0; border-top: 1px solid #e0e0e0; background: white; flex-wrap: nowrap; }
+    .action-btn { flex: 1; padding: 12px 8px; border: none; background: white; color: #2196F3; font-weight: 500; font-size: 12px; cursor: pointer; border-right: 1px solid #f0f0f0; }
+    .action-btn:last-child { border-right: none; }
+    .action-btn:active { background: #f5f5f5; }
+    .empty-state { padding: 20px; text-align: center; color: #999; font-size: 13px; }
   </style>
 </head>
 <body>
-  <%- include('header.ejs') %>
+  <%- include('header.ejs', { showTribeHeader: true, tribeName: tribe ? tribe.name : 'Tribe' }) %>
   <main>
-    <h1>Tribe Details</h1>
-    <div class="content">
-      <% if (tribe) { %>
-        <h2><%= tribe.name %></h2>
-        <h3>Members:</h3>
-        <ul>
-          <% members.forEach(member => { %>
-            <li>
-              <div class="member-avatar clickable-avatar" data-name="<%= member.user.name %>" data-photo="<%= member.user.profilePhotoUrl || '' %>">
-                <% if (member.user.profilePhotoUrl) { %>
-                  <img src="<%= member.user.profilePhotoUrl %>" alt="<%= member.user.name %>" onerror="this.src='/api/profile-photo/<%= member.user.id %>'; this.onerror=null;">
-                <% } else { %>
-                  <%= member.user.name.charAt(0).toUpperCase() %>
-                <% } %>
+    <% if (tribe && members && members.length > 0) { %>
+      <div class="tribe-details-section">
+        <div class="tribe-members-section">
+          <div class="tribe-members-grid">
+            <% members.forEach(member => { %>
+              <div class="user-card">
+                <div class="user-avatar">
+                  <% if (member.user.profilePhotoUrl) { %>
+                    <img src="<%= member.user.profilePhotoUrl %>" alt="<%= member.user.name %>" onerror="this.src='/api/profile-photo/<%= member.user.id %>'; this.onerror=null;">
+                  <% } else { %>
+                    <%= member.user.name.charAt(0).toUpperCase() %>
+                  <% } %>
+                </div>
+                <div class="user-info">
+                  <div class="user-name"><%= member.user.name %></div>
+                  <div class="user-email"><%= member.user.email %></div>
+                </div>
               </div>
-              <div class="member-info">
-                <div class="member-name"><%= member.user.name %></div>
-                <div class="member-email"><%= member.user.email %></div>
-              </div>
-            </li>
-          <% }) %>
-        </ul>
-      <% } else { %>
-        <p>You haven't created a tribe yet.</p>
-      <% } %>
-    </div>
-    <a href="/menu" class="back-button">Back to Menu</a>
+            <% }) %>
+          </div>
+        </div>
+        <div class="action-section">
+          <button class="action-btn" onclick="window.location.href='/edit-tribe/<%= tribe.id %>'">Edit</button>
+          <button class="action-btn" onclick="window.location.href='/menu'">Back</button>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <p>No tribe or members found</p>
+        <button onclick="window.location.href='/menu'" style="margin-top: 10px; padding: 8px 16px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer;">Back to Menu</button>
+      </div>
+    <% } %>
   </main>
   <%- include('footer.ejs') %>
 </body>

@@ -67,6 +67,13 @@
             <% } %>
           </div>
         </div>
+      <% } else if (typeof showTribeHeader !== 'undefined' && showTribeHeader && tribeName) { %>
+        <div class="header-title-stack">
+          <span class="header-name">Parigam</span>
+          <div class="header-tribe-info" style="text-align: center; flex: 1; display: flex; align-items: center; justify-content: center;">
+            <span class="header-tribe-name" title="<%= tribeName %>" style="font-size: 12px; font-weight: 600; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= tribeName %></span>
+          </div>
+        </div>
       <% } else { %>
         <span class="header-name">Parigam</span>
       <% } %>

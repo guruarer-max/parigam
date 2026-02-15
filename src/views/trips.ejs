@@ -27,7 +27,17 @@
       font-family: Arial, sans-serif;
     }
     
-    h1 { color: #333; text-align: center; margin: 0; }
+    h1 { 
+      color: #333; 
+      text-align: center; 
+      margin: 0;
+      font-size: 1.3em;
+      padding: 8px 0;
+    }
+    
+    body {
+      padding: 10px;
+    }
     
       .fab-menu {
         gap: 4px !important;
@@ -42,26 +52,29 @@
         gap: 4px !important;
       }
     
-    /* Main container positioned between header and footer */
+    /* Main container positioned between header and footer - DEBUG: Blue Dashed Border */
     main { 
       flex: 1;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       min-height: 0;
-      padding: 0;
+      padding: 10px;
       position: relative;
+      gap: 10px;
+      border: 3px dashed blue;
     }
     
-    .user-header {
+    /* Page header section with user/trip info - DEBUG: Red Solid Border */
+    .page-header {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 15px;
-      padding: 0 20px;
+      padding: 8px 0;
       background: white;
-      border: none;
+      border: 3px solid red;
       flex-shrink: 0;
       z-index: 10;
       margin: 0;
@@ -70,6 +83,26 @@
       min-height: 50px;
     }
     
+    /* Backward compatibility alias */
+    .user-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      padding: 8px 0;
+      background: white;
+      border: 3px solid red;
+      flex-shrink: 0;
+      z-index: 10;
+      margin: 0;
+      text-align: center;
+      height: auto;
+      min-height: 50px;
+    }
+    
+    .page-header img,
+    .page-header .user-avatar,
     .user-header img,
     .user-avatar {
       width: 50px;
@@ -80,6 +113,7 @@
       flex-shrink: 0;
     }
     
+    .page-header .user-avatar,
     .user-avatar {
       background: #FF9800;
       color: white;
@@ -90,6 +124,7 @@
       font-size: 24px;
     }
     
+    .page-header h1,
     .user-header h1 {
       margin: 0;
       flex: 1;
@@ -97,6 +132,7 @@
       display: block;
     }
 
+    .page-header .trip-name,
     .user-header .trip-name {
       margin: 0;
       flex: 1;
@@ -104,18 +140,36 @@
       display: none;
     }
 
-    .trips-container {
+    /* Page content section with scroll - DEBUG: Green Solid Border */
+    .page-content {
       border-radius: 0;
-      padding: 0 20px 12px 20px;
-      border: none;
+      padding: 10px 20px 12px 20px;
+      border: 3px solid green;
       background: white;
-      margin-top: -55px;
       flex: 1;
       overflow-y: auto;
       overflow-x: hidden;
       min-height: 0;
       position: relative;
       z-index: 5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Backward compatibility alias */
+    .trips-container {
+      border-radius: 0;
+      padding: 10px 20px 12px 20px;
+      border: 3px solid green;
+      background: white;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 0;
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
     }
     
     .trip-item { 
@@ -172,6 +226,20 @@
     .trip-actions { display: flex; gap: 8px; }
     .empty-state { text-align: center; padding: 40px 20px; color: #666; }
     .empty-state p { font-size: 16px; margin-bottom: 20px; }
+    
+    /* Action buttons section - DEBUG: Solid Cyan Border */
+    .button-section {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 8px 0;
+      flex-shrink: 0;
+      border: 3px solid cyan !important;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    
     .back-menu-container { 
       text-align: center; 
       padding: 15px 20px;
@@ -179,6 +247,85 @@
       border-top: 1px solid #eee;
       flex-shrink: 0;
       display: none;
+    }
+
+    /* Floating Action Button - DEBUG: Orange Border */
+    .fab-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+      border: 3px solid orange !important;
+      padding: 8px;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .fab-container > * {
+      pointer-events: auto;
+    }
+
+    .fab-button {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      min-height: 56px;
+      border-radius: 50%;
+      background: #FF9800;
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 12px rgba(255, 152, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .fab-button:hover {
+      background: #FB8C00;
+      box-shadow: 0 6px 16px rgba(255, 152, 0, 0.6);
+    }
+
+    .fab-button:active {
+      transform: scale(0.95);
+    }
+
+    .fab-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: white;
+      padding: 8px;
+      border-radius: 6px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+
+    .fab-menu-item {
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 14px;
+      color: #333;
+      background: #f5f5f5;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fab-menu-item:hover {
+      background: #FF9800;
+      color: white;
+      transform: translateX(-5px);
     }
 
     /* Web view adjustments */
@@ -190,6 +337,7 @@
 
     /* Mobile view adjustments */
     @media (max-width: 767px) {
+      .page-header,
       .user-header {
         top: 0 !important;
         right: auto !important;
@@ -199,10 +347,12 @@
         gap: 15px !important;
       }
 
+      .page-header h1,
       .user-header h1 {
         display: block !important;
       }
 
+      .page-header .trip-name,
       .user-header .trip-name {
         display: none !important;
       }
@@ -225,6 +375,7 @@
         z-index: 9999 !important;
         pointer-events: auto !important;
         overflow: visible !important;
+        border: 3px solid orange !important;
       }
 
       .fab-container > * {
@@ -269,6 +420,7 @@
         margin: 0 !important;
       }
 
+      .page-content,
       .trips-container {
         margin: 0 !important;
         padding-top: 10px !important;

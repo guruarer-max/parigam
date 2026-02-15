@@ -5,16 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/views/styles.css">
   <style>
-    body { font-family: Arial, sans-serif; background-color: white; }
-    .header-section { display: none; }
+    body { font-family: Arial, sans-serif; background-color: #f0f0f0; }
+    main { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 10px; gap: 10px; box-sizing: border-box; }
+    h1 { color: #333; text-align: center; width: 100%; margin: 5px 0; font-size: 1.3em; font-weight: 600; }
+    .header-section { width: 100%; background: white; padding: 10px; border-radius: 8px; box-shadow: 0 0 8px rgba(0,0,0,0.1); box-sizing: border-box; }
+    .export-options { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+    .export-group { display: flex; gap: 8px; align-items: center; }
+    .file-name-input { padding: 6px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; width: 150px; }
+    .content { width: 100%; background: white; padding: 10px; border-radius: 8px; box-shadow: 0 0 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; max-height: calc(100vh - 280px); min-height: 200px; box-sizing: border-box; overflow: hidden; }
+    table { width: max-content; min-width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 12px; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; white-space: nowrap; }
+    th { background-color: #FF9800; color: white; font-weight: bold; position: sticky; top: 0; z-index: 10; }
+    tr:nth-child(even) { background-color: #f9f9f9; }
+    tr:hover { background-color: #f5f5f5; }
+    .amount { text-align: right; }
+    .member-share { text-align: center; }
+    .button-section { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 3px; }
+    .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: background-color 0.3s; font-size: 13px; font-weight: 500; color: white; }
+    .btn-primary { background-color: #FF9800; }
+    .btn-primary:hover { background-color: #F57C00; }
+    .btn-secondary { background-color: #2196F3; }
+    .btn-secondary:hover { background-color: #1976D2; }
+    .btn-export { background-color: #4CAF50; padding: 8px 12px; font-size: 12px; }
+    .btn-export:hover { background-color: #45a049; }
+    .btn-small { padding: 6px 12px; font-size: 12px; }
+    .empty-message { text-align: center; color: #999; padding: 20px; font-size: 14px; }
     .table-wrapper { flex: 1; width: 100%; box-sizing: border-box; overflow-x: auto; overflow-y: auto; min-height: 0; padding-right: 6px; }
   </style>
 </head>
 <body>
   <%- include('header.ejs') %>
   <main>
-    <h1 class="page-header">Expense List - <%= tribe.name %></h1>
-    <div class="page-content">
+    <div class="header-section">
+      <h1>Expense List - <%= tribe.name %></h1>
+      <div class="export-options">
+        <div class="export-group">
+          <input type="text" id="fileName" class="file-name-input" placeholder="Enter file name" value="expenses">
+        </div>
+        <button onclick="exportToExcel()" class="btn btn-export btn-small">📊 Export XLS</button>
+        <button onclick="exportToPDF()" class="btn btn-export btn-small">📄 Export PDF</button>
+      </div>
+    </div>
+    <div class="content">
       <% 
         const formatDate = (dateStr) => {
           const date = new Date(dateStr);
@@ -65,9 +97,6 @@
       <% } %>
     </div>
     <div class="button-section">
-      <input type="text" id="fileName" class="file-name-input" placeholder="Enter file name" value="expenses" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; flex: 0 1 auto;">
-      <button onclick="exportToExcel()" class="btn btn-primary" style="flex: 0 1 auto; padding: 8px 16px;">📊 Export XLS</button>
-      <button onclick="exportToPDF()" class="btn btn-primary" style="flex: 0 1 auto; padding: 8px 16px;">📄 Export PDF</button>
       <a href="/tribe-expenses/<%= tribeId %>" class="btn btn-primary">+ Enter New Expense</a>
       <a href="/edit-tribe/<%= tribeId %>" class="btn btn-secondary">Back to Tribe</a>
     </div>

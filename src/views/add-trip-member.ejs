@@ -6,6 +6,9 @@
   <link rel="stylesheet" href="/views/styles.css">
   <style>
     body { font-family: Arial, sans-serif; background-color: white; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; max-width: 600px; margin: 0 auto; width: 100%; padding: 20px; }
+    h1 { color: #333; text-align: center; margin-top: 20px; }
+    .content { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-top: 20px; }
     .form-group { margin-bottom: 20px; }
     label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
     .members-list { border: 1px solid #ddd; border-radius: 4px; padding: 15px; max-height: 400px; overflow-y: auto; }
@@ -15,19 +18,20 @@
     .member-avatar { width: 32px; height: 32px; border-radius: 6px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; }
     .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .member-name { font-size: 1em; color: #333; cursor: pointer; }
-    .empty-state { text-align: center; padding: 40px 20px; color: #999; }
-    .btn { padding: 10px 30px; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; font-weight: bold; }
+    .action-buttons { display: flex; gap: 10px; margin-top: 30px; justify-content: center; }
+    button { padding: 10px 30px; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; font-weight: bold; }
     .btn-submit { background: #FF9800; color: white; }
     .btn-submit:hover { background: #F57C00; }
     .btn-cancel { background: #666; color: white; }
     .btn-cancel:hover { background: #555; }
+    .empty-state { text-align: center; padding: 40px 20px; color: #999; }
   </style>
 </head>
 <body>
   <%- include('header.ejs') %>
   <main>
-    <h1 class="page-header">Add Members to <%= trip.name %></h1>
-    <div class="page-content">
+    <h1>Add Members to <%= trip.name %></h1>
+    <div class="content">
       <% if (members && members.length > 0) { %>
         <form method="POST">
           <div class="form-group">
@@ -49,6 +53,10 @@
               <% }); %>
             </div>
           </div>
+          <div class="action-buttons">
+            <button type="submit" class="btn-submit">Add Selected Members</button>
+            <a href="/trip/<%= trip.id %>" style="padding: 10px 30px; background: #666; color: white; text-decoration: none; border-radius: 4px; display: inline-block;" class="btn-cancel">Cancel</a>
+          </div>
         </form>
       <% } else { %>
         <div class="empty-state">
@@ -56,10 +64,6 @@
           <a href="/trip/<%= trip.id %>" style="color: #FF9800; text-decoration: none;">Back to Trip</a>
         </div>
       <% } %>
-    </div>
-    <div class="button-section">
-      <button type="submit" form="trip-form" class="btn btn-submit">Add Selected Members</button>
-      <a href="/trip/<%= trip.id %>" class="btn btn-cancel">Cancel</a>
     </div>
   </main>
   <%- include('footer.ejs') %>

@@ -4550,6 +4550,44 @@ async function main() {
     });
   });
 
+  app.get('/tribe-media/:id', async (req, res) => {
+    if (!req.session.loggedIn) {
+      return res.redirect('/');
+    }
+    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    if (!currentUser) {
+      return res.redirect('/');
+    }
+
+    const tribeId = parseInt(req.params.id);
+    const tribe = await tribeRepo.findOne({ where: { id: tribeId }, relations: ['creator'] });
+    if (!tribe) {
+      return res.redirect('/tribes');
+    }
+
+    // Check if current user is the creator or a member
+    const isMember = await tribeMemberRepo.findOne({ where: { userId: currentUser.id, tribeId: tribeId } });
+    const isCreator = tribe.creatorId === currentUser.id;
+    
+    if (!isCreator && !isMember) {
+      return res.redirect('/tribes');
+    }
+
+    // Get tribe media with uploader information
+    const tribeMedia = await tribeMediaRepo.find({ 
+      where: { tribeId: tribeId },
+      relations: ['uploader'],
+      order: { uploadedAt: 'DESC' }
+    });
+
+    res.render('upload-tribe-media', { 
+      tribe, 
+      tribeMedia: tribeMedia || [],
+      currentUserId: currentUser.id,
+      viewOnly: true
+    });
+  });
+
   app.get('/upload-trip-media/:id', async (req, res) => {
     if (!req.session.loggedIn) {
       return res.redirect('/');

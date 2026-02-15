@@ -583,6 +583,7 @@
       </div>
     </div>
     <!-- Upload Form (now above footer, outside green container) -->
+    <% if (!viewOnly) { %>
     <div class="upload-form-container" style="display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding: 0 12px 0 12px; min-height: 44px; height: 44px; margin: 0;">
       <form id="mediaUploadForm" enctype="multipart/form-data" style="display: flex; align-items: center; gap: 10px; flex: 1 1 auto; margin: 0;">
         <label for="mediaFile" style="margin: 0 8px 0 0; font-weight: 600; font-size: 13px; white-space: nowrap;">Select Photo(s) or Video(s)</label>
@@ -594,6 +595,7 @@
       </div>
       <div id="uploadStatus" style="display: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; white-space: nowrap;"></div>
     </div>
+    <% } %>
   </main>
 
   <%- include('footer.ejs') %>

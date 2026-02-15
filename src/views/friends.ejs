@@ -39,7 +39,7 @@
 
     h2 { color: #555; margin: 0; border: none; padding: 0; font-size: 16px; }
     
-    /* Main container - flex column layout */
+    /* Main container - flex column layout - DEBUG: Blue Dashed Border */
     main {
       flex: 1;
       display: flex !important;
@@ -48,9 +48,12 @@
       min-height: 0;
       width: 100%;
       gap: 10px;
+      border: 3px dashed blue !important;
+      padding: 10px;
+      box-sizing: border-box;
     }
 
-    /* Page header section */
+    /* Page header section - DEBUG: Red Solid Border */
     .page-header {
       display: flex;
       align-items: center;
@@ -58,6 +61,7 @@
       gap: 15px;
       padding: 8px 15px;
       background: white;
+      border: 3px solid red !important;
       flex-shrink: 0;
       z-index: 10;
       margin: 0;
@@ -68,11 +72,12 @@
       box-sizing: border-box;
     }
 
-    /* Page content section with scroll */
+    /* Page content section with scroll - DEBUG: Green Solid Border */
     .page-content {
       border-radius: 0;
       padding: 0;
       background: white;
+      border: 3px solid green !important;
       flex: 1;
       overflow-y: auto;
       overflow-x: hidden;
@@ -82,26 +87,109 @@
       display: flex;
       flex-direction: column;
     }
-    .tab-btn { flex: 1 1 0; width: auto; min-width: 0; background: none; border: none; margin: 0 !important; padding: 4px 2px !important; cursor: pointer; font-size: 11px; color: #666; border-bottom: 3px solid transparent; white-space: normal; word-break: break-word; transition: color 0.2s; text-align: center; height: 26.6px !important; border-radius: 0; position: relative; overflow: hidden; box-sizing: border-box; }
+    
+    /* Tabs - Mobile Responsive - DEBUG: Cyan Solid Border */
+    .tabs { 
+      display: flex; 
+      gap: 2px; 
+      margin: 0 !important; 
+      padding: 0 !important;
+      width: 100% !important;
+      border-bottom: 2px solid #eee; 
+      background: #fff;
+      border: 3px solid cyan !important;
+      flex-shrink: 0;
+      height: auto;
+      min-height: 0;
+    }
+    
+    .tab-btn { 
+      flex: 1 1 0; 
+      width: auto; 
+      min-width: 0; 
+      background: none; 
+      border: 3px solid orange !important;
+      margin: 0 !important; 
+      padding: 4px 2px !important; 
+      cursor: pointer; 
+      font-size: 11px; 
+      color: #666; 
+      border-bottom: 3px solid transparent; 
+      white-space: normal; 
+      word-break: break-word; 
+      transition: color 0.2s; 
+      text-align: center; 
+      height: 26.6px !important; 
+      border-radius: 0; 
+      position: relative; 
+      overflow: hidden; 
+      box-sizing: border-box; 
+    }
     .tab-btn:last-child { margin-right: 0 !important; }
     .tab-btn .request-badge { position: absolute; top: 2px; right: 6px; z-index: 2; background: #f44336 !important; color: white !important; border-radius: 50% !important; width: 20px !important; height: 20px !important; display: flex !important; align-items: center !important; justify-content: center !important; font-size: 11px !important; font-weight: bold !important; }
     .tab-btn .request-badge.hidden { display: none !important; }
     .tab-btn.active { color: #FF9800; border-bottom-color: #FF9800; }
-    .tab-content { display: none; flex: 1 1 auto; overflow: hidden; min-height: 0; flex-direction: column; }
-    .tab-content.active { display: flex; flex-direction: column; min-height: 0; }
+    .tab-content { 
+      display: none; 
+      flex: 1 1 auto; 
+      overflow: hidden; 
+      min-height: 0; 
+      flex-direction: column;
+      border: 3px solid purple !important;
+    }
+    .tab-content.active { 
+      display: flex; 
+      flex-direction: column; 
+      min-height: 0;
+      border: 3px solid purple !important;
+    }
     
-    /* Tab header styling */
-    .tab-header { padding: 0 12px; flex-shrink: 0; margin: 0 !important; display: flex; align-items: center; }
+    /* Tab header styling - DEBUG: Yellow Solid Border */
+    .tab-header { 
+      padding: 0 12px; 
+      flex-shrink: 0; 
+      margin: 0 !important; 
+      display: flex; 
+      align-items: center;
+      border: 3px solid yellow !important;
+    }
     
-    /* Tab list container - scrollable */
-    .tab-list-container { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; min-height: 0; }
+    /* Tab list container - scrollable - DEBUG: Magenta Solid Border */
+    .tab-list-container { 
+      flex: 1 1 auto; 
+      overflow-y: auto; 
+      display: flex; 
+      flex-direction: column; 
+      min-height: 0;
+      border: 3px solid magenta !important;
+    }
     
-    /* Tab footer with action buttons */
-    .tab-footer { padding: 0 !important; margin: 0 !important; background: #fff; text-align: right; display: flex; gap: 0; justify-content: flex-end; flex-shrink: 0; align-items: center; }
+    /* Tab footer with action buttons - DEBUG: Lime Solid Border */
+    .tab-footer { 
+      padding: 0 !important; 
+      margin: 0 !important; 
+      background: #fff; 
+      text-align: right; 
+      display: flex; 
+      gap: 0; 
+      justify-content: flex-end; 
+      flex-shrink: 0; 
+      align-items: center;
+      border: 3px solid lime !important;
+    }
     
-    /* Table for mobile/tablet */
-    .tab-table-view { display: block; overflow-y: auto; }
-    .tab-cards-view { display: none; }
+    /* Table for mobile/tablet - DEBUG: Teal Solid Border */
+    .tab-table-view { 
+      display: block; 
+      overflow-y: auto;
+      border: 3px solid teal !important;
+    }
+    
+    /* Cards view - DEBUG: Navy Solid Border */
+    .tab-cards-view { 
+      display: none;
+      border: 3px solid navy !important;
+    }
 
     /* User Details Modal (global: all viewports) */
     .modal-overlay {

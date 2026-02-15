@@ -1,8 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, Index } from "typeorm";
 import { Tribe } from "./Tribe";
 import { User } from "./User";
 
 @Entity()
+@Index(['userId'])
+@Index(['tribeId'])
 export class TribeMember {
   @PrimaryGeneratedColumn()
   id: number;

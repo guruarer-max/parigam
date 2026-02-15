@@ -3087,7 +3087,7 @@ async function main() {
   });
 
   app.get('/tribes', async (req, res) => {
-    if (!req.session.loggedIn) {
+    if (!req.session.loggedIn || !req.session.userId) {
       return res.redirect('/');
     }
     res.set('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
@@ -3095,23 +3095,28 @@ async function main() {
     res.set('Expires', '0');
     
     const perfStart = Date.now();
+    const userId = req.session.userId;
     
-    const currentUser = await userRepo.findOne({ where: { name: req.session.userName } });
+    // Get user data for rendering
+    const userStart = Date.now();
+    const currentUser = await userRepo.findOne({ where: { id: userId } });
     if (!currentUser) {
       return res.redirect('/');
     }
-    console.log(`[/tribes] T1 - User lookup: ${Date.now() - perfStart}ms`);
+    console.log(`[/tribes] T1 - User lookup by ID: ${Date.now() - userStart}ms`);
     
-    // Get tribe IDs: created and member
+    // Get tribe IDs: created and member - run both queries in parallel
     const t2Start = Date.now();
-    const createdTribeIds = await tribeRepo.find({ 
-      where: { creatorId: currentUser.id },
-      select: ['id']
-    });
-    const membershipRecords = await tribeMemberRepo.find({ 
-      where: { userId: currentUser.id },
-      select: ['tribeId']
-    });
+    const [createdTribeIds, membershipRecords] = await Promise.all([
+      tribeRepo.find({ 
+        where: { creatorId: userId },
+        select: ['id']
+      }),
+      tribeMemberRepo.find({ 
+        where: { userId: userId },
+        select: ['tribeId']
+      })
+    ]);
     
     const allTribeIds = [...new Set([
       ...createdTribeIds.map(t => t.id),
@@ -3124,13 +3129,11 @@ async function main() {
     const allTribes = allTribeIds.length > 0
       ? await tribeRepo.find({ 
           where: { id: In(allTribeIds) },
-          relations: ['members', 'members.user']
+          relations: ['members', 'members.user'],
+          order: { id: 'DESC' }
         })
       : [];
     console.log(`[/tribes] T3 - Load tribes with members: ${Date.now() - t3Start}ms`);
-    
-    // Sort by ID descending (newer tribes tend to have higher IDs)
-    allTribes.sort((a, b) => b.id - a.id);
     
     console.log(`[/tribes] TOTAL TIME: ${Date.now() - perfStart}ms`);
     

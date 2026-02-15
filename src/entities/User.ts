@@ -1,8 +1,9 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany, Index } from "typeorm";
 import { FriendRequest } from "./FriendRequest";
 import { Friend } from "./Friend";
 
 @Entity()
+@Index(['name'])
 export class User {
     @Column({ type: 'text', nullable: true })
     description?: string;

@@ -20,7 +20,7 @@
     .form-group { margin: 0 auto 5px auto; padding: 10px; width: 100%; max-width: 500px; }
     label { display: block; margin-bottom: 5px; font-weight: bold; }
     input[type="text"], input[type="date"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
-    input[type="date"]:disabled { background-color: #f5f5f5; color: #999; cursor: not-allowed; }
+    input[type="date"]:disabled { background-color: white; color: #999; cursor: not-allowed; }
     .members-list { border: 1px solid #ccc; border-radius: 4px; padding: 0; max-height: 300px; overflow-y: auto; width: 100%; max-width: 500px; margin: 0 auto; }
     .member-item { display: flex; align-items: center; padding: 4px 3px; border-bottom: 1px solid #eee; height: 44px; gap: 2px; }
     .member-item:last-child { border-bottom: none; }
@@ -106,7 +106,7 @@
     </div>
     <div class="button-section">
       <button type="submit" form="trip-form" class="btn btn-primary">Create Trip</button>
-      <a href="/tribe-trips/<%= tribe.id %>" class="btn btn-secondary">Cancel</a>
+      <a href="/tribe-details/<%= tribe.id %>" class="btn btn-secondary">Cancel</a>
     </div>
   </main>
   <%- include('footer.ejs') %>
@@ -173,7 +173,7 @@
         // Disable end date if start date is cleared
         endDateInput.disabled = true;
         endDateInput.value = '';
-        endDateInput.style.backgroundColor = '#f5f5f5';
+        endDateInput.style.backgroundColor = 'white';
         endDateInput.style.color = '#999';
         endDateInput.style.cursor = 'not-allowed';
         endDateInput.setAttribute('min', minDate);

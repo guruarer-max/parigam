@@ -7,7 +7,7 @@
   <style>
     body { 
       font-family: Arial, sans-serif; 
-      background-color: #f0f0f0; 
+      background-color: white; 
     }
     
     main { 
@@ -38,17 +38,17 @@
     .content { 
       flex: 1;
       width: 100%;
-      max-width: 800px;
-      margin: 0 auto;
+      max-width: 100% !important;
+      margin: 0 !important;
       background: white !important; 
-      padding: 10px !important; 
+      padding: 0 !important; 
       border-radius: 8px !important; 
       box-shadow: 0 0 8px rgba(0,0,0,0.1) !important; 
       display: flex !important;
       flex-direction: column !important;
       justify-content: flex-start !important;
       align-items: stretch !important;
-      overflow-y: auto !important;
+      overflow: hidden !important;
       min-height: 0 !important;
       box-sizing: border-box !important;
     }
@@ -57,8 +57,15 @@
       margin: 0 !important;
       width: 100% !important;
       display: flex !important;
+      max-width: 100% !important;
+      align-self: stretch !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      height: 100% !important;
       flex-direction: column !important;
       gap: 8px !important;
+      padding: 8px 16px 16px 8px !important;
+      box-sizing: border-box !important;
     }
     
     label { 
@@ -68,16 +75,31 @@
       font-weight: 500 !important; 
       color: #333 !important; 
       font-size: 13px !important;
+      min-height: 36px !important;
+      padding: 2px 0 !important;
+    }
+
+    .content form > label { 
+      display: flex !important; 
+      align-items: center !important;
+      gap: 8px !important;
+      white-space: nowrap !important;
+    }
+
+    .content form > label input,
+    .content form > label select {
+      flex: 1 1 auto !important;
     }
     
     input, select { 
       width: 100% !important; 
-      padding: 6px !important; 
+      padding: 10px !important; 
       border: 1px solid #ccc !important; 
       border-radius: 4px !important; 
       margin-bottom: 0 !important; 
       box-sizing: border-box !important; 
       font-size: 13px !important;
+      min-height: 36px !important;
     }
     
     input:focus, select:focus { 
@@ -99,6 +121,9 @@
       margin-bottom: 4px !important; 
       font-weight: 500 !important;
       font-size: 13px !important;
+      min-height: 18px !important;
+      padding: 0 !important;
+      line-height: 1.1 !important;
     }
     
     .checkbox-group label { 
@@ -107,6 +132,7 @@
       margin: 0 !important;
       font-weight: normal !important; 
       font-size: 12px !important;
+      padding: 2px 0 !important;
     }
     
     .checkbox-group input { 
@@ -120,14 +146,27 @@
       background: #FF9800 !important; 
       color: white !important; 
       border: none !important; 
-      padding: 8px 16px !important; 
+      padding: 0 !important; 
       border-radius: 4px !important; 
       cursor: pointer !important; 
       font-size: 13px !important; 
       font-weight: 500 !important; 
       transition: background-color 0.3s !important; 
       width: 100% !important;
-      margin-top: 8px !important;
+      margin-top: auto !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      line-height: 1 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .content form button.add-expense-btn { 
+      padding: 0 !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      line-height: 1 !important;
     }
     
     button:hover { 
@@ -203,7 +242,7 @@
             <% }); %>
           <% } %>
         </div>
-        <button type="submit">Add Expense</button>
+        <button type="submit" class="add-expense-btn" style="padding: 0 !important; height: 32px !important; min-height: 32px !important; line-height: 1 !important; display: flex !important; align-items: center !important; justify-content: center !important;">Add Expense</button>
       </form>
     </div>
     <div class="button-section">
@@ -212,5 +251,24 @@
     </div>
   </main>
   <%- include('footer.ejs') %>
+  <script>
+    console.log('=== TRIP EXPENSES PAGE LOADED ===');
+    setTimeout(() => {
+      const btn = document.querySelector('.content form button.add-expense-btn');
+      if (btn) {
+        const rect = btn.getBoundingClientRect();
+        const styles = window.getComputedStyle(btn);
+        console.log('ADD EXPENSE BUTTON FOUND');
+        console.log('Size:', rect.width + 'px × ' + rect.height + 'px');
+        console.log('Padding:', styles.padding);
+        console.log('Height style:', styles.height);
+        console.log('Min-height style:', styles.minHeight);
+        console.log('Line-height:', styles.lineHeight);
+        console.log('Display:', styles.display);
+      } else {
+        console.log('Button NOT FOUND');
+      }
+    }, 1000);
+  </script>
 </body>
 </html>

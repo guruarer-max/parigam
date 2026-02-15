@@ -85,7 +85,7 @@
     }
 
     .chat-header {
-      background: white;
+      background: #f0f0f0;
       padding: 0px 8px;
       margin: 0 !important;
       border-bottom: 1px solid #ddd;
@@ -96,7 +96,6 @@
       flex-shrink: 0;
       justify-content: flex-start;
       height: 50px;
-      border: 2px solid #FFE66D !important;
     }
 
     .back-btn {
@@ -200,7 +199,6 @@
       overscroll-behavior-x: none;
       touch-action: pan-y;
       margin: 0 !important;
-      border: 2px solid #95E1D3 !important;
     }
 
     .message {
@@ -208,7 +206,6 @@
       gap: 4px;
       margin-bottom: 2px; /* Reduced margin */
       flex-shrink: 0; /* Prevent messages from shrinking */
-      border: 1px solid #AA96DA !important;
     }
 
     @keyframes slideIn {
@@ -244,7 +241,6 @@
     .message.sent .message-bubble {
       background: #FFF3E0;
       color: #333;
-      border: 1px solid #FFE0B2;
     }
 
     .message.received .message-bubble {
@@ -310,7 +306,7 @@
     }
 
     .input-area {
-      background: white;
+      background: #f0f0f0;
       padding: 0 8px;
       margin: 0 !important;
       border-top: 1px solid #ddd;
@@ -323,7 +319,6 @@
       height: 45px;
       box-sizing: border-box;
       width: 100%;
-      border: 2px solid #F38181 !important;
     }
 
     .message-input {
@@ -345,7 +340,6 @@
 
     .message-input:focus {
       outline: none;
-      border-color: #FF9800;
     }
 
     .send-btn:hover {
@@ -527,7 +521,7 @@
         width: 100% !important;
         flex-shrink: 0;
         z-index: 1100 !important;
-        background: white !important;
+        background: #f0f0f0 !important;
         box-sizing: border-box !important;
         margin: 0 !important;
       }
@@ -617,7 +611,7 @@
       }
 
       .chat-header {
-        background: white;
+        background: #f0f0f0;
         padding: 0px 8px;
         border-bottom: 1px solid #ddd;
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
@@ -664,7 +658,7 @@
         left: auto !important;
         right: auto !important;
         z-index: 1100 !important;
-        background: white !important;
+        background: #f0f0f0 !important;
         box-sizing: border-box !important;
         margin: 0 !important;
       }
@@ -738,7 +732,7 @@
     }
 
     .modal-content {
-      background: white;
+      background: #f0f0f0;
       border-radius: 12px;
       max-width: 90vw;
       max-height: 90vh;
@@ -748,8 +742,6 @@
       flex-direction: column;
       align-items: center;
       padding: 0;
-      box-shadow: 0 8px 32px rgba(255, 152, 0, 0.25);
-      border: 2px solid #FF9800;
     }
 
     .modal-header {
@@ -758,8 +750,6 @@
       justify-content: space-between;
       align-items: center;
       padding: 16px 20px;
-      border-bottom: 3px solid #FF9800;
-      background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
     }
 
     .modal-title {
@@ -795,9 +785,8 @@
     }
 
     .modal-header .modal-btn {
-      background: white;
+      background: #f0f0f0;
       color: #FF9800;
-      border: 2px solid #FF9800;
       border-radius: 50%;
       width: 40px;
       height: 40px;
@@ -833,7 +822,7 @@
       padding: 24px;
       overflow: auto;
       max-height: calc(100vh - 300px);
-      background: #f9f9f9;
+      background: #f0f0f0;
     }
 
     .modal-body img {
@@ -841,7 +830,6 @@
       max-height: 100%;
       object-fit: contain;
       border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(255, 152, 0, 0.2);
     }
 
     @media (max-width: 600px) {
@@ -1010,7 +998,7 @@
           <label for="attachFileInput" style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%;">
             <div style="font-size: 16px; font-weight: 600; color: #333;">Choose a file</div>
             <input type="file" id="attachFileInput" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar" style="display: none;" />
-            <div style="padding: 20px; border: 2px dashed #FF9800; border-radius: 12px; width: 100%; color: #FF9800; font-size: 14px; transition: all 0.2s;">
+            <div style="padding: 20px; border-radius: 12px; width: 100%; color: #FF9800; font-size: 14px; transition: all 0.2s;">
               Click to select file or drag & drop
             </div>
           </label>

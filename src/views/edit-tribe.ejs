@@ -32,7 +32,7 @@
           width: 100%;
           max-width: 375px;
           padding: 12px 20px;
-          border: 2px solid #FF5722;
+          border: 1px solid #ddd;
           border-radius: 4px;
           margin-bottom: auto;
         }
@@ -55,7 +55,7 @@
           height: 52px;
           min-height: 52px;
           padding: 0;
-          border: 2px solid #4CAF50;
+          border: 1px solid #ddd;
           cursor: pointer;
           transition: transform 0.2s, box-shadow 0.2s;
         }
@@ -179,9 +179,8 @@
       display: flex; 
       flex-direction: column;
       overflow: hidden;
-      background-color: #f0f0f0; 
+      background-color: white; 
       font-family: Arial, sans-serif;
-      border: 3px solid #FF0000;
     }
     
     h1 { color: #333; text-align: left; margin: 0; }
@@ -195,7 +194,6 @@
       min-height: 0;
       padding: 0;
       position: relative;
-      border: 3px solid #00FF00;
     }
     .user-header h1 {
       margin: 0;
@@ -215,14 +213,14 @@
       overflow: visible;
     }
     .members { margin-top: 16px; margin-left: 20px; margin-right: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-    .member { padding: 8px; border: 1px solid #ddd; border-radius: 8px; text-align: center; background: #f9f9f9; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .member { padding: 8px; border: 1px solid #ddd; border-radius: 8px; text-align: center; background: white; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .member-avatar { width: 72px; height: 72px; border-radius: 10px; background: #FF9800; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; overflow: hidden; font-size: 30px; }
     .member-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .member-name { font-weight: 600; color: #333; margin: 0; }
     button { background: #FF9800; color: white; border: none; padding: 2px 4px; border-radius: 3px; cursor: pointer; font-size: 9px; font-weight: normal; transition: background-color 0.3s ease; }
     button:hover { background: #F57C00; }
     .action-buttons { display: flex; gap: 12px; margin-top: 30px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; justify-content: center; }
-    .btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: background-color 0.3s; font-size: 12px; white-space: nowrap; font-weight: 600; background-color: #FF9800; color: white; flex-shrink: 0; border: 2px solid #FFB84D; }
+    .btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: background-color 0.3s; font-size: 12px; white-space: nowrap; font-weight: 600; background-color: #FF9800; color: white; flex-shrink: 0; }
     .btn:hover { background-color: #F57C00; }
     .btn-expense { background-color: #FF9800; color: white; }
     .btn-expense:hover { background-color: #F57C00; }
@@ -233,11 +231,11 @@
     .media-item { position: relative; border-radius: 4px; overflow: visible; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s ease; width: 100%; }
     .media-item:hover { transform: scale(1.05); }
     .media-item img, .media-item video { width: 100%; height: 120px; object-fit: cover; display: block; border-radius: 4px 4px 0 0; }
-    .media-info { padding: 8px; background: #f0f0f0; font-size: 12px; color: #666; border-radius: 0 0 4px 4px; }
+    .media-info { padding: 8px; background: white; font-size: 12px; color: #666; border-radius: 0 0 4px 4px; }
     .media-uploader { margin-bottom: 8px; }
     .delete-media-btn { width: 24px; height: 24px; background: #d32f2f; color: white; border: none; border-radius: 50%; cursor: pointer; font-size: 14px; padding: 0; display: flex; align-items: center; justify-content: center; transition: background-color 0.3s ease; margin-top: 4px; }
     .delete-media-btn:hover { background: #b71c1c; }
-    .upload-form { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px; }
+    .upload-form { background: white; padding: 15px; border-radius: 4px; margin-top: 15px; }
     .upload-form label { display: block; margin-bottom: 10px; font-weight: bold; }
     .upload-form input[type="file"] { padding: 8px; margin-bottom: 10px; }
     .submit-btn { background: #FF9800; color: white; padding: 2px 4px; font-size: 9px; font-weight: normal; transition: background-color 0.3s ease; border: none; border-radius: 3px; cursor: pointer; }
@@ -353,7 +351,6 @@
       gap: 15px;
       padding: 0 20px;
       background: white;
-      border: 2px solid #0066FF;
       flex-shrink: 0;
       z-index: 10;
       width: calc(100% + 24px);
@@ -402,7 +399,6 @@
       flex-direction: column;
       width: calc(100% + 24px);
       height: 100%;
-      border: 2px solid #2196F3;
     }
     
     /* Floating Action Button */
@@ -519,7 +515,7 @@
       max-width: 50px;
       max-height: 50px;
       background: white;
-      border: 2px solid #FF9800;
+      border: 1px solid #ddd;
       color: #FF9800;
       border-radius: 50%;
       cursor: pointer;
@@ -551,7 +547,7 @@
       margin: 0 !important;
       outline: none !important;
       box-shadow: none !important;
-      border: 2px solid #FF9800 !important;
+      border: 1px solid #ddd !important;
     }
     
     .fab-button:hover {
@@ -640,8 +636,6 @@
       width: calc(100% + 24px);
       padding: 12px 20px;
       box-sizing: border-box;
-      border-top: 2px solid #FF9800;
-      border: 2px solid #E91E63;
       background: #f9f9f9;
       position: relative;
     }
@@ -1000,7 +994,7 @@
         <span class="detail-label">Location</span>
         <span class="detail-value"><span id="modalCity">City</span>, <span id="modalState">State</span></span>
       </div>
-      <div style="margin: 20px 0 10px; font-weight: bold; color: #333; font-size: 14px; border-bottom: 2px solid #FF9800; padding-bottom: 5px; display: inline-block;">Activity & Statistics</div>
+      <div style="margin: 20px 0 10px; font-weight: bold; color: #333; font-size: 14px; padding-bottom: 5px; display: inline-block;">Activity & Statistics</div>
       <div class="detail-row">
         <span class="detail-label">Trips Completed</span>
         <span class="detail-value" id="modalTripsCompleted">0</span>

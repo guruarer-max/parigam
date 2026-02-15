@@ -15,7 +15,7 @@
     input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
     textarea { resize: vertical; min-height: 80px; }
     .members-list { border: 1px solid #ccc; border-radius: 4px; padding: 10px; max-height: 300px; overflow-y: auto; }
-    .member-item { padding: 8px; border-bottom: 1px solid #eee; }
+    .member-item { padding: 12px 8px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
     .member-item:last-child { border-bottom: none; }
     button { background: #FF9800; color: white; border: none; padding: 12px 30px; border-radius: 4px; cursor: pointer; font-size: 16px; }
     button:hover { background: #F57C00; }
@@ -35,7 +35,7 @@
 
         <div class="form-group">
           <label for="description">Description:</label>
-          <textarea id="description" name="description" placeholder="Enter trip description (optional)"><%= trip.description || '' %></textarea>
+          <input type="text" id="description" name="description" placeholder="Enter trip description (optional)" value="<%= trip.description || '' %>">
         </div>
 
         <div class="form-group">
@@ -61,23 +61,23 @@
         </div>
 
         <div class="form-group">
-          <label>Participants (Tribe Members):</label>
-          <div class="members-list">
-            <% if (tribe.creator) { %>
-              <div class="member-item">
-                <input type="checkbox" id="member_<%= tribe.creator.id %>" name="participants" value="<%= tribe.creator.id %>" <%= participants && participants.find(p => p.id === tribe.creator.id) ? 'checked' : '' %>>
-                <label for="member_<%= tribe.creator.id %>" style="display: inline; margin: 0; cursor: pointer; font-weight: normal;">
+          <label>Add Participants (Tribe Members):</label>
+          <div class="members-list" id="membersList">
+            <% if (tribe.creator && !participants.find(p => p.id === tribe.creator.id)) { %>
+              <div class="member-item" style="display: flex; justify-content: space-between; align-items: center;">
+                <span>
                   <%= tribe.creator.name %> (Creator)
-                </label>
+                </span>
+                <button type="button" class="add-member-btn" data-member-id="<%= tribe.creator.id %>" style="padding: 6px 16px; font-size: 14px;">Add</button>
               </div>
             <% } %>
             <% members.forEach(member => { %>
-              <div class="member-item">
-                <input type="checkbox" id="member_<%= member.id %>" name="participants" value="<%= member.id %>" <%= participants && participants.find(p => p.id === member.id) ? 'checked' : '' %>>
-                <label for="member_<%= member.id %>" style="display: inline; margin: 0; cursor: pointer; font-weight: normal;">
-                  <%= member.name %>
-                </label>
-              </div>
+              <% if (!participants.find(p => p.id === member.id)) { %>
+                <div class="member-item" style="display: flex; justify-content: space-between; align-items: center;">
+                  <span><%= member.name %></span>
+                  <button type="button" class="add-member-btn" data-member-id="<%= member.id %>" style="padding: 6px 16px; font-size: 14px;">Add</button>
+                </div>
+              <% } %>
             <% }); %>
           </div>
         </div>
@@ -152,6 +152,40 @@
         e.preventDefault();
         return false;
       }
+    });
+
+    // Handle add member buttons
+    const tripId = '<%= trip.id %>';
+    const addMemberButtons = document.querySelectorAll('.add-member-btn');
+    
+    addMemberButtons.forEach(button => {
+      button.addEventListener('click', async function(e) {
+        e.preventDefault();
+        const memberId = this.getAttribute('data-member-id');
+        const memberItem = this.parentElement;
+        
+        try {
+          const response = await fetch(`/add-trip-member/${tripId}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              members: [memberId]
+            })
+          });
+          
+          if (response.ok) {
+            // Remove the member item from the list
+            memberItem.remove();
+          } else {
+            alert('Failed to add member to trip');
+          }
+        } catch (error) {
+          console.error('Error adding member:', error);
+          alert('Error adding member to trip');
+        }
+      });
     });
   </script>
 </body>

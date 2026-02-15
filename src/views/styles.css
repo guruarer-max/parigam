@@ -81,11 +81,14 @@ body {
   height: calc(100vh - var(--header-height) - var(--footer-height)) !important;
   width: 60% !important;
   margin: var(--header-height) auto var(--footer-height) auto !important;
-  padding: 0 !important;
+  padding: 10px !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
-  background-color: #f0f0f0 !important;
+  background-image: url('/uploads/background.jpg') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
   font-family: Arial, sans-serif !important;
   outline: none !important;
   overflow-x: hidden !important;
@@ -303,7 +306,7 @@ body {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-top: 2px solid #FF9800 !important;
+  border-top: 1px solid #ddd !important;
   position: fixed !important;
   bottom: 0 !important;
   left: 0 !important;
@@ -383,6 +386,7 @@ main {
   min-height: 0 !important;
   padding: 0 !important;
   position: relative !important;
+  background-color: #f0f0f0 !important;
 }
 
 /* DEFAULT: User header - 100% of body width */
@@ -393,7 +397,7 @@ main {
   justify-content: center;
   gap: 15px;
   padding: 0 20px;
-  background: white;
+  background: #f0f0f0;
   border: none;
   flex-shrink: 0;
   z-index: 10;
@@ -423,7 +427,7 @@ main {
   margin-top: 0;
   position: relative;
   border: none;
-  background: white;
+  background: #f0f0f0;
   width: 100%;
 }
 
@@ -438,7 +442,7 @@ main {
   flex-direction: column;
   align-items: flex-start;
   padding: 20px; 
-  background: white; 
+  background: #f0f0f0; 
   border-radius: 8px; 
   box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
   margin: 12px 10px;
@@ -493,6 +497,38 @@ main {
   flex-direction: column;
 }
 
+/* Ensure all elements inside main have grey background */
+main * {
+  background-color: #f0f0f0 !important;
+}
+
+/* Preserve button colors */
+main button, main .btn, main input[type="submit"], main input[type="button"] {
+  background-color: #FF9800 !important;
+}
+
+main button:hover, main .btn:hover, main input[type="submit"]:hover, main input[type="button"]:hover {
+  background-color: #F57C00 !important;
+}
+
+/* Preserve action button colors */
+main .action-btn {
+  background-color: #FF9800 !important;
+}
+
+main .action-btn:hover {
+  background-color: #F57C00 !important;
+}
+
+/* Preserve FAB button colors */
+main .fab-button {
+  background-color: #FF9800 !important;
+}
+
+main .fab-button:hover {
+  background-color: #F57C00 !important;
+}
+
 /* Global Button Styles - Orange theme with centered text */
 button, .btn, input[type="submit"], input[type="button"] {
   background-color: #FF9800 !important;
@@ -508,6 +544,19 @@ button, .btn, input[type="submit"], input[type="button"] {
   font-size: 14px !important;
   line-height: 1.5 !important;
   box-sizing: border-box !important;
+}
+
+/* Override for Add Expense buttons in form - must be after global button styles */
+.add-expense-btn {
+  padding: 0 !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin-top: auto !important;
 }
 
 button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover {

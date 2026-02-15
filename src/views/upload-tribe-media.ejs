@@ -582,6 +582,12 @@
         <% } %>
       </div>
     </div>
+    <!-- Back Button for Read-Only Mode -->
+    <% if (viewOnly) { %>
+    <div class="upload-form-container" style="display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 12px; min-height: 44px; height: 44px; margin: 0;">
+      <a href="/edit-tribe/<%= tribe.id %>" class="btn" style="height: 32px; min-width: 100px; font-size: 13px; padding: 0 18px; display: flex; align-items: center; justify-content: center; background: #FF9800; color: white; border: none; border-radius: 4px; text-decoration: none; font-weight: 600; cursor: pointer;">Back to Tribe</a>
+    </div>
+    <% } %>
     <!-- Upload Form (now above footer, outside green container) -->
     <% if (!viewOnly) { %>
     <div class="upload-form-container" style="display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding: 0 12px 0 12px; min-height: 44px; height: 44px; margin: 0;">

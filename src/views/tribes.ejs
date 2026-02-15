@@ -51,7 +51,26 @@
       justify-content: flex-start !important;
       gap: 15px !important;
       padding: 8px 15px !important;
-      background: transparent !important;
+      background: white !important;
+      border: 3px solid red !important;
+      flex-shrink: 0 !important;
+      z-index: 10 !important;
+      width: 100% !important;
+      margin: 0 !important;
+      text-align: left !important;
+      height: auto !important;
+      min-height: 50px !important;
+    }
+
+    /* Backward compatibility alias - same as page-header */
+    .user-header {
+      position: relative !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 15px !important;
+      padding: 8px 15px !important;
+      background: white !important;
       border: 3px solid red !important;
       flex-shrink: 0 !important;
       z-index: 10 !important;
@@ -91,14 +110,16 @@
       font-size: 24px !important;
     }
     
-    .page-header h1 {
+    .page-header h1,
+    .user-header h1 {
       margin: 0;
       flex: 1;
       font-size: 24px;
       display: block;
     }
 
-    .page-header .tribe-name {
+    .page-header .tribe-name,
+    .user-header .tribe-name {
       margin: 0;
       flex: 1;
       font-size: 14px;
